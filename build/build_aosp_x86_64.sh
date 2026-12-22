@@ -22,15 +22,17 @@ if [[ ! -d "$ROOT/build/make" || ! -f "$ROOT/build/envsetup.sh" ]]; then
   exit 1
 fi
 
+bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$ROOT"
+
 cd "$ROOT"
 source build/envsetup.sh
-lunch aosp_x86_64-userdebug
+lunch iceos_x86_64-userdebug
 m -j"$JOBS"
 
 echo
-echo "AOSP x86_64 build command completed."
+echo "IceOS x86_64 development/emulator build command completed."
 echo "Expected output: $PRODUCT_OUT"
-echo "NOTICE: This is an AOSP x86_64 development/emulator target, NOT a ThinkPad T530 installer or bootable PC ISO."
+echo "NOTICE: This inherits AOSP generic x86_64 emulator configuration. It is NOT a ThinkPad T530 kernel, installer, or bootable bare-metal PC ISO."
 
 if [[ -f "$SCRIPT_DIR/validate_aosp_output.sh" ]]; then
   bash "$SCRIPT_DIR/validate_aosp_output.sh" "$PRODUCT_OUT"
