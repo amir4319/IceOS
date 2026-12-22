@@ -4,6 +4,8 @@ This stage validates the generic AOSP x86_64 product output after a successful s
 
 ## Run
 
+The full build pipeline is available as `bash build/iceos.sh`. It expects an initialized AOSP source tree at `~/iceos-aosp` by default. Use `--sync` only on a capable Linux host when ready to download the full AOSP source tree.
+
 From the IceOS repository:
 
 ```bash
