@@ -60,10 +60,16 @@ def main():
             categories = {node.attrib.get(ANDROID + "name")
                           for filt in activity.findall("intent-filter")
                           for node in filt.findall("category")}
-            if ("android.intent.action.MAIN" in actions
-                    and "android.intent.category.LAUNCHER" in categories):
+            is_entrypoint = (
+                "android.intent.action.MAIN" in actions
+                and (
+                    "android.intent.category.LAUNCHER" in categories
+                    or "android.intent.category.HOME" in categories
+                )
+            )
+            if is_entrypoint:
                 launchers.append(activity)
-        require(launchers, f"{module}: launcher activity missing")
+        require(launchers, f"{module}: HOME/LAUNCHER entry activity missing")
         require(all(a.attrib.get(ANDROID + "exported") == "true" for a in launchers),
                 f"{module}: launcher activity must explicitly be exported=true")
 
