@@ -9,7 +9,8 @@ This registry tracks source prototypes in the repository. Presence in this list 
 | IceSettings | Settings dashboard linking to Android settings pages | IceOS-specific settings and hardware integration |
 | IceDock | Standalone shortcut launcher | Persistent desktop taskbar, running-app indicators, drag/drop, autohide |
 | IceControlCenter | Quick links to Android connectivity, display, sound, and battery settings | Direct system toggles and privileged system-service integration |
-| IceNotes | Touch/stylus sketch canvas, line/rectangle/ellipse tools, PNG export | Editable note format, pressure sensitivity, undo/redo, multipage, PDF annotation |
+| IceNotes | Touch/stylus sketch canvas, pressure-aware strokes, line/rectangle/ellipse tools, undo/redo, PNG export | Editable note format, multipage, shape snapping, PDF annotation |
+| IcePDF | PDF open/render/page navigation, freehand markup, undo/redo, annotated-page PNG export | Write annotations back into a PDF, multipage annotation persistence, text and shape tools |
 
 ## Build and integration status
 
