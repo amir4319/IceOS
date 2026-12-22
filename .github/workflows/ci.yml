@@ -39,7 +39,7 @@ jobs:
           grep -q "x86_64" README.md
           grep -q "IceOS" docs/ARCHITECTURE.md
           grep -q "ThinkPad T530" docs/T530_HARDWARE.md
-          grep -q "NOT a ThinkPad T530 installer" docs/BUILD_STATUS.md
+          grep -q "development/emulator target" docs/BUILD_STATUS.md
 
       - name: Validate shell scripts
         run: |
