@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
         bar.addView(tool("خط", () -> drawing.setMode(DrawingView.LINE)));
         bar.addView(tool("مستطیل", () -> drawing.setMode(DrawingView.RECT)));
         bar.addView(tool("دایره", () -> drawing.setMode(DrawingView.CIRCLE)));
+        bar.addView(tool("بازگشت", () -> drawing.undo()));
+        bar.addView(tool("انجام دوباره", () -> drawing.redo()));
         bar.addView(tool("پاک‌کردن", () -> drawing.clear()));
         bar.addView(tool("ذخیره", () -> save()));
         root.addView(bar);
@@ -78,6 +80,7 @@ public class MainActivity extends Activity {
         static final int PEN = 0, LINE = 1, RECT = 2, CIRCLE = 3;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final java.util.ArrayList<Stroke> strokes = new java.util.ArrayList<>();
+        private final java.util.ArrayList<Stroke> undone = new java.util.ArrayList<>();
         private Stroke active;
         private int mode = PEN;
         private final int ink = Color.rgb(25, 45, 70);
@@ -93,7 +96,15 @@ public class MainActivity extends Activity {
         }
 
         void setMode(int value) { mode = value; }
-        void clear() { strokes.clear(); active = null; invalidate(); }
+        void clear() { strokes.clear(); undone.clear(); active = null; invalidate(); }
+        void undo() {
+            if (!strokes.isEmpty()) undone.add(strokes.remove(strokes.size() - 1));
+            invalidate();
+        }
+        void redo() {
+            if (!undone.isEmpty()) strokes.add(undone.remove(undone.size() - 1));
+            invalidate();
+        }
 
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
@@ -119,20 +130,26 @@ public class MainActivity extends Activity {
             float x = event.getX(), y = event.getY();
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    active = new Stroke(mode, x, y, ink, paint.getStrokeWidth());
+                    active = new Stroke(mode, x, y, ink, strokeWidth(event));
                     active.path.moveTo(x, y);
                     invalidate();
                     return true;
                 case MotionEvent.ACTION_MOVE:
-                    if (active != null && mode == PEN) active.path.lineTo(x, y);
-                    if (active != null) { active.x2 = x; active.y2 = y; }
+                    if (active != null && active.mode == PEN) active.path.lineTo(x, y);
+                    if (active != null) {
+                        active.x2 = x; active.y2 = y;
+                        if (event.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS) {
+                            active.width = strokeWidth(event);
+                        }
+                    }
                     invalidate();
                     return true;
                 case MotionEvent.ACTION_UP:
                     if (active != null) {
                         active.x2 = x; active.y2 = y;
-                        if (mode == PEN) active.path.lineTo(x, y);
+                        if (active.mode == PEN) active.path.lineTo(x, y);
                         strokes.add(active);
+                        undone.clear();
                         active = null;
                     }
                     invalidate();
@@ -143,6 +160,13 @@ public class MainActivity extends Activity {
                     return true;
             }
             return true;
+        }
+
+        private float strokeWidth(MotionEvent event) {
+            float base = dp(3);
+            if (event.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) return base;
+            float pressure = Math.max(0.15f, Math.min(1.0f, event.getPressure()));
+            return base * (0.55f + pressure * 0.9f);
         }
 
         android.graphics.Bitmap exportBitmap() {
@@ -158,7 +182,8 @@ public class MainActivity extends Activity {
 
     private static class Stroke {
         final int mode, color;
-        final float width, x1, y1;
+        float width;
+        final float x1, y1;
         float x2, y2;
         final Path path = new Path();
         Stroke(int mode, float x, float y, int color, float width) {
