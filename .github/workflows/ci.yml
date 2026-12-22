@@ -33,6 +33,8 @@ jobs:
           test -f build/collect_t530_hardware.sh
           test -f build/build_aosp_x86_64.sh
           test -f build/validate_aosp_output.sh
+          test -f build/test_validate_aosp_output.sh
+          test -f build/record_build_manifest.sh
           test -f docs/EMULATOR_TESTING.md
 
       - name: Validate architecture metadata
@@ -50,11 +52,14 @@ jobs:
           bash -n build/collect_t530_hardware.sh
           bash -n build/build_aosp_x86_64.sh
           bash -n build/validate_aosp_output.sh
+          bash -n build/test_validate_aosp_output.sh
+          bash -n build/record_build_manifest.sh
 
       - name: Validate helper command interfaces
         run: |
           bash build/fetch_aosp.sh --help
           bash build/validate_aosp_output.sh --help
+          bash build/test_validate_aosp_output.sh
 
       - name: Report success
         run: echo "IceOS repository and build tooling validation passed."
