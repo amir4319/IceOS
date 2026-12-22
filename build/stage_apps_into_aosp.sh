@@ -49,6 +49,10 @@ DEST_PRODUCTS="$DEST_ROOT/products"
 DEST_DEVICE="$AOSP_ROOT/device/iceos/x86_64"
 
 APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF)
+[[ -f "$SOURCE_ROOT/apps/Android.bp" ]] || {
+  echo "Missing Soong namespace declaration: apps/Android.bp" >&2
+  exit 1
+}
 for app in "${APPS[@]}"; do
   [[ -f "$SOURCE_ROOT/apps/$app/Android.bp" ]] || {
     echo "Missing Android.bp for $app" >&2
@@ -64,6 +68,7 @@ for required in AndroidProducts.mk device.mk iceos_x86_64.mk; do
 done
 
 mkdir -p "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_DEVICE"
+cp "$SOURCE_ROOT/apps/Android.bp" "$DEST_APPS/Android.bp"
 for app in "${APPS[@]}"; do
   mkdir -p "$DEST_APPS/$app"
   cp -R "$SOURCE_ROOT/apps/$app/." "$DEST_APPS/$app/"
