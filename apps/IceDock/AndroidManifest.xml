@@ -5,6 +5,10 @@
         <package android:name="com.iceos.home" />
         <package android:name="com.iceos.explorer" />
         <package android:name="com.iceos.settings" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
     <application android:allowBackup="false" android:label="IceDock"
         android:theme="@android:style/Theme.Material.NoActionBar">
