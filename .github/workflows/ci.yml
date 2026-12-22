@@ -148,6 +148,8 @@ jobs:
           grep -q 'void undo()' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'path.addRect' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'path.addOval' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
+          grep -q 'switchPage(pageIndex)' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
+          grep -q 'resetDocument()' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'ACTION_CREATE_DOCUMENT' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
 
       - name: Validate shell scripts
