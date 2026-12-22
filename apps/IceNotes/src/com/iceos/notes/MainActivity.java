@@ -1,6 +1,7 @@
 package com.iceos.notes;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -13,6 +14,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.Toast;
 import java.io.OutputStream;
 
@@ -37,22 +39,53 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(0xFF101A2B);
 
+        HorizontalScrollView toolbarScroll = new HorizontalScrollView(this);
+        toolbarScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.addView(tool("قلم", () -> drawing.setMode(DrawingView.PEN)));
         bar.addView(tool("خط", () -> drawing.setMode(DrawingView.LINE)));
         bar.addView(tool("مستطیل", () -> drawing.setMode(DrawingView.RECT)));
         bar.addView(tool("دایره", () -> drawing.setMode(DrawingView.CIRCLE)));
+        bar.addView(tool("رنگ", () -> chooseColor()));
+        bar.addView(tool("ضخامت", () -> chooseWidth()));
+        bar.addView(tool("پاک‌کن", () -> drawing.setInkColor(Color.WHITE)));
         bar.addView(tool("بازگشت", () -> drawing.undo()));
         bar.addView(tool("انجام دوباره", () -> drawing.redo()));
-        bar.addView(tool("پاک‌کردن", () -> drawing.clear()));
+        bar.addView(tool("پاک‌کردن", () -> confirmClear()));
         bar.addView(tool("ذخیره", () -> save()));
-        root.addView(bar);
+        toolbarScroll.addView(bar);
+        root.addView(toolbarScroll, new LinearLayout.LayoutParams(-1, -2));
 
         drawing = new DrawingView();
         root.addView(drawing, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(root);
+    }
+
+    private void chooseColor() {
+        String[] names = {"مشکی", "آبی", "قرمز", "سبز", "نارنجی"};
+        int[] colors = {Color.BLACK, Color.rgb(25, 90, 190), Color.RED,
+                Color.rgb(20, 145, 85), Color.rgb(235, 125, 25)};
+        new AlertDialog.Builder(this).setTitle("رنگ قلم")
+                .setItems(names, (dialog, which) -> drawing.setInkColor(colors[which]))
+                .setNegativeButton("بستن", null).show();
+    }
+
+    private void chooseWidth() {
+        String[] labels = {"نازک", "معمولی", "ضخیم"};
+        float[] widths = {dp(2), dp(4), dp(7)};
+        new AlertDialog.Builder(this).setTitle("ضخامت قلم")
+                .setItems(labels, (dialog, which) -> drawing.setBaseWidth(widths[which]))
+                .setNegativeButton("بستن", null).show();
+    }
+
+    private void confirmClear() {
+        new AlertDialog.Builder(this).setTitle("پاک‌کردن صفحه")
+                .setMessage("تمام خطوط این صفحه پاک شوند؟")
+                .setNegativeButton("لغو", null)
+                .setPositiveButton("پاک‌کردن", (dialog, which) -> drawing.clear())
+                .show();
     }
 
     private void save() {
@@ -83,19 +116,23 @@ public class MainActivity extends Activity {
         private final java.util.ArrayList<Stroke> undone = new java.util.ArrayList<>();
         private Stroke active;
         private int mode = PEN;
-        private final int ink = Color.rgb(25, 45, 70);
+        private int ink = Color.BLACK;
+        private float baseWidth;
 
         DrawingView() {
             super(MainActivity.this);
             setBackgroundColor(Color.WHITE);
+            baseWidth = dp(3);
             paint.setColor(ink);
-            paint.setStrokeWidth(dp(3));
+            paint.setStrokeWidth(baseWidth);
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStrokeJoin(Paint.Join.ROUND);
             paint.setStyle(Paint.Style.STROKE);
         }
 
         void setMode(int value) { mode = value; }
+        void setInkColor(int value) { ink = value; }
+        void setBaseWidth(float value) { baseWidth = value; }
         void clear() { strokes.clear(); undone.clear(); active = null; invalidate(); }
         void undo() {
             if (!strokes.isEmpty()) undone.add(strokes.remove(strokes.size() - 1));
@@ -163,7 +200,7 @@ public class MainActivity extends Activity {
         }
 
         private float strokeWidth(MotionEvent event) {
-            float base = dp(3);
+            float base = baseWidth;
             if (event.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) return base;
             float pressure = Math.max(0.15f, Math.min(1.0f, event.getPressure()));
             return base * (0.55f + pressure * 0.9f);
@@ -176,6 +213,7 @@ public class MainActivity extends Activity {
             Canvas canvas = new Canvas(bitmap);
             canvas.drawColor(Color.WHITE);
             for (Stroke s : strokes) drawStroke(canvas, s);
+            if (active != null) drawStroke(canvas, active);
             return bitmap;
         }
     }
