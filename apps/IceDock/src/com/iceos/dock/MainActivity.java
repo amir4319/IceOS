@@ -1,49 +1,214 @@
 package com.iceos.dock;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class MainActivity extends Activity {
-    private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
+    private static final String PREFS = "ice_dock";
+    private static final String KEY_PINS = "pinned_packages";
+    private LinearLayout pinRow;
+    private TextView status;
 
-    private void launch(String packageName, String label) {
-        Intent intent = getPackageManager().getLaunchIntentForPackage(packageName);
-        if (intent == null) {
-            Toast.makeText(this, label + " هنوز نصب نشده است.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        startActivity(intent);
-    }
-
-    private Button item(String label, String pkg) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setAllCaps(false);
-        b.setOnClickListener(v -> launch(pkg, label));
-        return b;
+    private int dp(float value) {
+        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        getWindow().setStatusBarColor(Color.rgb(13, 23, 39));
+        getWindow().setNavigationBarColor(Color.rgb(13, 23, 39));
+
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.HORIZONTAL);
-        root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(12), dp(8), dp(12), dp(8));
-        root.setBackgroundColor(0xE61A2940);
-        root.addView(item("خانه", "com.iceos.home"));
-        root.addView(item("فایل‌ها", "com.iceos.explorer"));
-        root.addView(item("تنظیمات", "com.iceos.settings"));
-        TextView hint = new TextView(this);
-        hint.setText("IceDock • نوار میان‌بر نمونه");
-        hint.setTextColor(0xFFFFFFFF);
-        hint.setPadding(dp(8), 0, dp(8), 0);
-        root.addView(hint);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(12), dp(10), dp(12), dp(10));
+        root.setBackground(background(0xF21A2940, 22));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = label("IceDock", 19, Color.WHITE, true);
+        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        Button add = button("+ افزودن برنامه");
+        add.setOnClickListener(v -> showAppPicker());
+        header.addView(add);
+        root.addView(header);
+
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        pinRow = new LinearLayout(this);
+        pinRow.setGravity(Gravity.CENTER_VERTICAL);
+        pinRow.setOrientation(LinearLayout.HORIZONTAL);
+        scroll.addView(pinRow);
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(-1, -2);
+        scrollParams.topMargin = dp(8);
+        root.addView(scroll, scrollParams);
+
+        status = label("برای حذف میان‌بر، آن را چند لحظه نگه دار.", 11, 0xFFD1DFEC, false);
+        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
+        statusParams.topMargin = dp(6);
+        root.addView(status, statusParams);
         setContentView(root);
+        renderPins();
+    }
+
+    private GradientDrawable background(int color, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+        shape.setStroke(dp(1), 0x446F91B0);
+        return shape;
+    }
+
+    private TextView label(String value, int size, int color, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        if (bold) view.setTypeface(android.graphics.Typeface.DEFAULT,
+                android.graphics.Typeface.BOLD);
+        return view;
+    }
+
+    private Button button(String value) {
+        Button b = new Button(this);
+        b.setText(value);
+        b.setAllCaps(false);
+        b.setTextSize(12);
+        b.setTextColor(Color.WHITE);
+        b.setBackground(background(0x334D7698, 15));
+        return b;
+    }
+
+    private List<ResolveInfo> installedLaunchers() {
+        Intent query = new Intent(Intent.ACTION_MAIN);
+        query.addCategory(Intent.CATEGORY_LAUNCHER);
+        PackageManager manager = getPackageManager();
+        List<ResolveInfo> apps = new ArrayList<>(
+                manager.queryIntentActivities(query, 0));
+        Collections.sort(apps, new Comparator<ResolveInfo>() {
+            @Override public int compare(ResolveInfo left, ResolveInfo right) {
+                return String.valueOf(left.loadLabel(manager)).compareToIgnoreCase(
+                        String.valueOf(right.loadLabel(manager)));
+            }
+        });
+        return apps;
+    }
+
+    private Set<String> getPins() {
+        String stored = getSharedPreferences(PREFS, MODE_PRIVATE)
+                .getString(KEY_PINS, "com.iceos.home,com.iceos.explorer,com.iceos.settings");
+        Set<String> pins = new HashSet<>();
+        if (stored != null && !stored.trim().isEmpty()) {
+            for (String item : stored.split(",")) {
+                if (!item.trim().isEmpty()) pins.add(item.trim());
+            }
+        }
+        return pins;
+    }
+
+    private void savePins(Set<String> pins) {
+        StringBuilder value = new StringBuilder();
+        for (String pkg : pins) {
+            if (value.length() > 0) value.append(',');
+            value.append(pkg);
+        }
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString(KEY_PINS, value.toString()).apply();
+        renderPins();
+    }
+
+    private String appLabel(String packageName) {
+        try {
+            return String.valueOf(getPackageManager()
+                    .getApplicationLabel(getPackageManager().getApplicationInfo(packageName, 0)));
+        } catch (Exception ex) {
+            return packageName;
+        }
+    }
+
+    private void renderPins() {
+        if (pinRow == null) return;
+        pinRow.removeAllViews();
+        Set<String> pins = getPins();
+        int shown = 0;
+        for (String pkg : pins) {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch == null) continue;
+            String name = appLabel(pkg);
+            Button item = button(name);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(52));
+            params.rightMargin = dp(6);
+            pinRow.addView(item, params);
+            item.setOnClickListener(v -> {
+                try {
+                    startActivity(launch);
+                } catch (Exception ex) {
+                    Toast.makeText(this, "اجرای برنامه ممکن نشد.", Toast.LENGTH_SHORT).show();
+                }
+            });
+            item.setOnLongClickListener(v -> {
+                new AlertDialog.Builder(this).setTitle("حذف میان‌بر")
+                        .setMessage("میان‌بر «" + name + "» از IceDock حذف شود؟")
+                        .setNegativeButton("لغو", null)
+                        .setPositiveButton("حذف", (dialog, which) -> {
+                            Set<String> updated = getPins();
+                            updated.remove(pkg);
+                            savePins(updated);
+                        }).show();
+                return true;
+            });
+            shown++;
+        }
+        if (shown == 0) {
+            pinRow.addView(label("هنوز میان‌بری اضافه نشده است.", 13,
+                    0xFFD1DFEC, false));
+        }
+    }
+
+    private void showAppPicker() {
+        List<ResolveInfo> apps = installedLaunchers();
+        if (apps.isEmpty()) {
+            Toast.makeText(this, "برنامهٔ قابل اجرایی پیدا نشد.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        PackageManager manager = getPackageManager();
+        ArrayList<ResolveInfo> available = new ArrayList<>();
+        ArrayList<String> names = new ArrayList<>();
+        Set<String> pins = getPins();
+        for (ResolveInfo app : apps) {
+            String pkg = app.activityInfo.packageName;
+            if (pins.contains(pkg)) continue;
+            available.add(app);
+            names.add(String.valueOf(app.loadLabel(manager)));
+        }
+        if (available.isEmpty()) {
+            Toast.makeText(this, "تمام برنامه‌های قابل نمایش اضافه شده‌اند.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle("افزودن به IceDock")
+                .setItems(names.toArray(new String[0]), (dialog, which) -> {
+                    Set<String> updated = getPins();
+                    updated.add(available.get(which).activityInfo.packageName);
+                    savePins(updated);
+                }).setNegativeButton("بستن", null).show();
     }
 }
