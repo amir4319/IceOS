@@ -1,0 +1,34 @@
+name: IceOS CI
+
+on:
+push:
+branches: [main]
+pull_request:
+branches: [main]
+workflow_dispatch:
+
+permissions:
+contents: read
+
+jobs:
+validate:
+name: Validate IceOS scaffold
+runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout source
+    uses: actions/checkout@v4
+
+  - name: Check required project files
+    run: |
+      test -f README.md
+      test -f docs/ARCHITECTURE.md
+
+  - name: Validate architecture metadata
+    run: |
+      grep -q "AOSP" README.md
+      grep -q "x86_64" README.md
+      grep -q "IceOS" docs/ARCHITECTURE.md
+
+  - name: Report success
+    run: echo "IceOS scaffold validation passed."
