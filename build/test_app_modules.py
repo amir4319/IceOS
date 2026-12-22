@@ -33,9 +33,9 @@ def main():
             require(path.is_file(), f"{module}: missing {path.relative_to(ROOT)}")
 
         bp = bp_path.read_text(encoding="utf-8")
-        require(re.search(r"android_app\\s*\\{", bp) is not None,
+        require(re.search(r"android_app\s*\{", bp) is not None,
                 f"{module}: not an android_app module")
-        module_pattern = r'name:\\s*"' + re.escape(module) + r'"'
+        module_pattern = r'name:\s*"' + re.escape(module) + r'"'
         require(re.search(module_pattern, bp) is not None,
                 f"{module}: Android.bp module name mismatch")
         require('manifest: "AndroidManifest.xml"' in bp,
@@ -60,18 +60,15 @@ def main():
             categories = {node.attrib.get(ANDROID + "name")
                           for filt in activity.findall("intent-filter")
                           for node in filt.findall("category")}
-            is_launcher = (
-                "android.intent.action.MAIN" in actions
-                and "android.intent.category.LAUNCHER" in categories
-            )
-            if is_launcher:
+            if ("android.intent.action.MAIN" in actions
+                    and "android.intent.category.LAUNCHER" in categories):
                 launchers.append(activity)
         require(launchers, f"{module}: launcher activity missing")
         require(all(a.attrib.get(ANDROID + "exported") == "true" for a in launchers),
                 f"{module}: launcher activity must explicitly be exported=true")
 
         java = java_path.read_text(encoding="utf-8")
-        package_pattern = r"^\\s*package\\s+" + re.escape(package) + r"\\s*;"
+        package_pattern = r"^\s*package\s+" + re.escape(package) + r"\s*;"
         require(re.search(package_pattern, java, re.MULTILINE) is not None,
                 f"{module}: Java package declaration mismatch")
         require("class MainActivity" in java,
