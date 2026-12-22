@@ -1,0 +1,225 @@
+package com.iceos.pdf;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.pdf.PdfRenderer;
+import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
+import android.view.View;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.io.OutputStream;
+
+public class MainActivity extends Activity {
+    private static final int OPEN_PDF = 6101;
+    private static final int SAVE_PAGE = 6102;
+    private ParcelFileDescriptor file;
+    private PdfRenderer renderer;
+    private PdfRenderer.Page page;
+    private int pageIndex = 0;
+    private Bitmap pageBitmap;
+    private ImageView pageImage;
+    private MarkupView markup;
+    private TextView pageLabel;
+
+    private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
+
+    private Button button(String label, Runnable action) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setAllCaps(false);
+        b.setOnClickListener(v -> action.run());
+        return b;
+    }
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF101A2B);
+        LinearLayout bar = new LinearLayout(this);
+        bar.addView(button("باز کردن PDF", () -> choosePdf()));
+        bar.addView(button("صفحه قبل", () -> showPage(pageIndex - 1)));
+        bar.addView(button("صفحه بعد", () -> showPage(pageIndex + 1)));
+        bar.addView(button("پاک‌کردن یادداشت", () -> { if (markup != null) markup.clear(); }));
+        bar.addView(button("خروجی صفحه", () -> savePage()));
+        root.addView(bar);
+        pageLabel = new TextView(this);
+        pageLabel.setTextColor(Color.WHITE);
+        pageLabel.setPadding(dp(10), dp(6), dp(10), dp(6));
+        root.addView(pageLabel);
+
+        FrameLayout canvas = new FrameLayout(this);
+        pageImage = new ImageView(this);
+        pageImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        canvas.addView(pageImage, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        markup = new MarkupView();
+        canvas.addView(markup, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.addView(canvas, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(root);
+        pageLabel.setText("یک فایل PDF باز کن.");
+    }
+
+    private void choosePdf() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/pdf");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(i, OPEN_PDF);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        if (requestCode == OPEN_PDF) {
+            closePdf();
+            try {
+                try { getContentResolver().takePersistableUriPermission(
+                        data.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+                catch (SecurityException | IllegalArgumentException ignored) { }
+                file = getContentResolver().openFileDescriptor(data.getData(), "r");
+                if (file == null) throw new IllegalStateException("PDF file unavailable");
+                renderer = new PdfRenderer(file);
+                pageIndex = 0;
+                showPage(pageIndex);
+            } catch (Exception ex) {
+                closePdf();
+                Toast.makeText(this, "باز کردن PDF ناموفق بود.", Toast.LENGTH_SHORT).show();
+            }
+        } else if (requestCode == SAVE_PAGE) {
+            try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                Bitmap result = composePage();
+                if (out != null) result.compress(Bitmap.CompressFormat.PNG, 100, out);
+                Toast.makeText(this, "تصویر صفحه ذخیره شد.", Toast.LENGTH_SHORT).show();
+            } catch (Exception ex) {
+                Toast.makeText(this, "ذخیره‌سازی ناموفق بود.", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void showPage(int index) {
+        if (renderer == null) return;
+        if (index < 0 || index >= renderer.getPageCount()) return;
+        try {
+            if (page != null) page.close();
+            if (pageBitmap != null) pageBitmap.recycle();
+            pageIndex = index;
+            page = renderer.openPage(index);
+            int width = Math.max(1, page.getWidth() * 2);
+            int height = Math.max(1, page.getHeight() * 2);
+            pageBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            pageBitmap.eraseColor(Color.WHITE);
+            page.render(pageBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+            pageImage.setImageBitmap(pageBitmap);
+            markup.clear();
+            pageLabel.setText("صفحه " + (pageIndex + 1) + " از " + renderer.getPageCount()
+                    + " • یادداشت‌ها با خروجی PNG ذخیره می‌شوند.");
+        } catch (Exception ex) {
+            Toast.makeText(this, "نمایش صفحه ناموفق بود.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void savePage() {
+        if (pageBitmap == null) {
+            Toast.makeText(this, "ابتدا یک PDF باز کن.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("image/png");
+        i.putExtra(Intent.EXTRA_TITLE, "IcePDF-page-" + (pageIndex + 1) + ".png");
+        startActivityForResult(i, SAVE_PAGE);
+    }
+
+    private Bitmap composePage() {
+        Bitmap result = Bitmap.createBitmap(pageBitmap.getWidth(), pageBitmap.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(result);
+        c.drawBitmap(pageBitmap, 0, 0, null);
+        markup.drawOn(c, pageBitmap.getWidth(), pageBitmap.getHeight());
+        return result;
+    }
+
+    private void closePdf() {
+        if (page != null) { page.close(); page = null; }
+        if (renderer != null) { renderer.close(); renderer = null; }
+        if (file != null) {
+            try { file.close(); } catch (Exception ignored) { }
+            file = null;
+        }
+        if (pageBitmap != null) { pageBitmap.recycle(); pageBitmap = null; }
+    }
+
+    @Override protected void onDestroy() {
+        closePdf();
+        super.onDestroy();
+    }
+
+    private class MarkupView extends View {
+        private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+        private final java.util.ArrayList<Path> marks = new java.util.ArrayList<>();
+        private final java.util.ArrayList<Path> undone = new java.util.ArrayList<>();
+        private float scaleX = 1f, scaleY = 1f;
+
+        MarkupView() {
+            super(MainActivity.this);
+            setBackgroundColor(Color.TRANSPARENT);
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+            pen.setColor(Color.RED);
+            pen.setStrokeWidth(dp(3));
+            pen.setStrokeCap(Paint.Cap.ROUND);
+            pen.setStrokeJoin(Paint.Join.ROUND);
+            pen.setStyle(Paint.Style.STROKE);
+        }
+
+        void clear() { marks.clear(); undone.clear(); path.reset(); invalidate(); }
+
+        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+            float x = e.getX(), y = e.getY();
+            if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+                path.moveTo(x, y); invalidate(); return true;
+            }
+            if (e.getActionMasked() == android.view.MotionEvent.ACTION_MOVE) {
+                path.lineTo(x, y); invalidate(); return true;
+            }
+            if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
+                path.lineTo(x, y);
+                Path saved = new Path(path);
+                marks.add(saved);
+                undone.clear();
+                path.reset();
+                invalidate();
+                return true;
+            }
+            return true;
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            super.onDraw(c);
+            pen.setColor(Color.RED);
+            for (Path p : marks) c.drawPath(p, pen);
+            c.drawPath(path, pen);
+        }
+
+        void drawOn(Canvas c, int targetWidth, int targetHeight) {
+            if (getWidth() <= 0 || getHeight() <= 0) return;
+            c.save();
+            c.scale((float) targetWidth / getWidth(), (float) targetHeight / getHeight());
+            pen.setColor(Color.RED);
+            for (Path p : marks) c.drawPath(p, pen);
+            c.restore();
+        }
+    }
+}
