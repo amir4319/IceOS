@@ -21,7 +21,8 @@ Build Infrastructure
 
 - GitHub Actions for lightweight CI
 - Dedicated Linux cloud build host planned
-- AOSP compilation is not yet configured
+- Registered `iceos_x86_64-userdebug` product based on the upstream generic x86_64 emulator configuration
+- Full AOSP source compilation has not yet been run; T530 bare-metal support remains unimplemented
 
 Project Status
 
@@ -35,9 +36,9 @@ Safety
 
 Next Milestones
 
-1. Repository initialization
-2. CI setup
-3. AOSP source synchronization
-4. T530 hardware investigation
-5. Kernel and device integration
-6. First bootable build
+1. Synchronize AOSP sources on a capable Linux build host
+2. Stage the IceOS modules and registered x86_64 product with `build/stage_apps_into_aosp.sh`
+3. Run `build/build_aosp_x86_64.sh` and fix any Soong/product integration issues
+4. Boot-test the development image in a compatible emulator
+5. Collect and verify actual T530 hardware information
+6. Develop and validate a separate T530 kernel, boot chain, and installer
