@@ -25,7 +25,7 @@ Build Infrastructure
 
 Project Status
 
-The repository now contains build-preparation scripts, CI checks (including Java compilation against the Android 35 SDK), and Java source prototypes for IceHome, IceExplorer, IceSettings, IceDock, IceControlCenter, IceNotes, and IcePDF. These application modules have not yet been compiled against AOSP or tested on the T530. No bootable ISO or complete OS image has been produced yet.
+The repository now contains build-preparation scripts, a registered generic x86_64 development product, CI checks (including Java compilation against the Android 35 SDK), and Java source prototypes for IceHome, IceExplorer, IceSettings, IceDock, IceControlCenter, IceNotes, and IcePDF. These application modules have not yet been compiled against AOSP or tested on the T530. No bootable ISO or complete OS image has been produced yet.
 
 Safety
 
