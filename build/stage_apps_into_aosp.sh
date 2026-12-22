@@ -6,12 +6,13 @@ usage() {
 Usage:
   bash build/stage_apps_into_aosp.sh --aosp-root PATH
 
-Copies IceOS Android app modules into vendor/iceos/apps in an initialized
-AOSP source tree and writes vendor/iceos/products/iceos_apps.mk.
+Copies IceOS Android app modules, the Soong namespace, and the registered
+generic x86_64 development product into an initialized AOSP source tree.
+It generates vendor/iceos/products/iceos_apps.mk, which the IceOS product
+configuration includes.
 
-This does not edit a device product file, compile AOSP, or modify partitions.
-The device/product maintainer must include the generated makefile from the
-actual IceOS product configuration.
+This does not modify upstream product files, configure T530 hardware, compile
+AOSP, or alter disk partitions.
 USAGE
 }
 
