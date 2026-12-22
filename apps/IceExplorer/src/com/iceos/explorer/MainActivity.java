@@ -2,6 +2,8 @@ package com.iceos.explorer;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.database.Cursor;
+import android.provider.DocumentsContract;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
@@ -17,6 +19,10 @@ public class MainActivity extends Activity {
     private static final int REQUEST_FILE = 4102;
     private TextView status;
     private LinearLayout recentList;
+    private LinearLayout folderContents;
+    private Uri treeUri;
+    private String currentDocumentId;
+    private final java.util.ArrayList<String> navigationStack = new java.util.ArrayList<>();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -70,6 +76,12 @@ public class MainActivity extends Activity {
         root.addView(text("IceExplorer فقط به فایل‌ها و پوشه‌هایی دسترسی می‌گیرد که خودت انتخاب می‌کنی. "
                 + "برای دسترسی پایدار به پوشه، مجوز انتخاب‌شده در دستگاه ذخیره می‌شود.", 13));
 
+        root.addView(text("محتویات پوشه", 17));
+        root.addView(button("بازگشت به پوشهٔ قبلی", v -> goUp()));
+        folderContents = new LinearLayout(this);
+        folderContents.setOrientation(LinearLayout.VERTICAL);
+        root.addView(folderContents);
+
         root.addView(text("موارد اخیر", 17));
         recentList = new LinearLayout(this);
         recentList.setOrientation(LinearLayout.VERTICAL);
@@ -115,7 +127,11 @@ public class MainActivity extends Activity {
             getSharedPreferences("ice_explorer", MODE_PRIVATE).edit()
                     .putString("tree_uri", uri.toString()).apply();
             status.setText("پوشهٔ انتخاب‌شده:\n" + uri);
+            treeUri = uri;
+            currentDocumentId = DocumentsContract.getTreeDocumentId(uri);
+            navigationStack.clear();
             addRecent("پوشه", uri);
+            listFolderContents();
         } else if (requestCode == REQUEST_FILE) {
             status.setText("فایل انتخاب‌شده:\n" + uri);
             addRecent("فایل", uri);
@@ -133,7 +149,85 @@ public class MainActivity extends Activity {
     private void showSavedFolder() {
         String saved = getSharedPreferences("ice_explorer", MODE_PRIVATE)
                 .getString("tree_uri", null);
-        if (saved != null) status.setText("پوشهٔ ذخیره‌شده:\n" + saved);
+        if (saved != null) {
+            try {
+                treeUri = Uri.parse(saved);
+                currentDocumentId = DocumentsContract.getTreeDocumentId(treeUri);
+                status.setText("پوشهٔ ذخیره‌شده:\n" + saved);
+                listFolderContents();
+            } catch (Exception ex) {
+                status.setText("دسترسی پوشهٔ ذخیره‌شده معتبر نیست؛ دوباره پوشه را انتخاب کن.");
+            }
+        }
+    }
+
+    private void listFolderContents() {
+        folderContents.removeAllViews();
+        if (treeUri == null || currentDocumentId == null) return;
+        Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
+                treeUri, currentDocumentId);
+        String[] columns = {
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE,
+                DocumentsContract.Document.COLUMN_SIZE
+        };
+        try (Cursor cursor = getContentResolver().query(childrenUri, columns,
+                null, null, DocumentsContract.Document.COLUMN_DISPLAY_NAME + " COLLATE NOCASE ASC")) {
+            if (cursor == null) throw new IllegalStateException("Folder query returned no cursor");
+            int idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID);
+            int nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME);
+            int typeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE);
+            int sizeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_SIZE);
+            int count = 0;
+            while (cursor.moveToNext()) {
+                String id = cursor.getString(idCol);
+                String name = cursor.getString(nameCol);
+                String mime = cursor.getString(typeCol);
+                long size = cursor.isNull(sizeCol) ? -1 : cursor.getLong(sizeCol);
+                boolean directory = DocumentsContract.Document.MIME_TYPE_DIR.equals(mime);
+                Button item = button((directory ? "📁  " : "📄  ") + name
+                        + (!directory && size >= 0 ? "  •  " + readableSize(size) : ""),
+                        v -> openDocument(id, mime, name));
+                item.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+                folderContents.addView(item);
+                count++;
+            }
+            if (count == 0) folderContents.addView(text("این پوشه خالی است.", 13));
+            status.setText("موارد نمایش‌داده‌شده: " + count);
+        } catch (Exception ex) {
+            folderContents.addView(text("خواندن محتویات پوشه ممکن نشد. ممکن است ارائه‌دهندهٔ فایل دسترسی را لغو کرده باشد.", 13));
+        }
+    }
+
+    private String readableSize(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024L * 1024) return (bytes / 1024) + " KB";
+        return (bytes / (1024L * 1024)) + " MB";
+    }
+
+    private void openDocument(String documentId, String mime, String name) {
+        if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
+            navigationStack.add(currentDocumentId);
+            currentDocumentId = documentId;
+            listFolderContents();
+            return;
+        }
+        Uri documentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId);
+        Intent view = new Intent(Intent.ACTION_VIEW);
+        view.setDataAndType(documentUri, mime == null ? "*/*" : mime);
+        view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(view);
+        } catch (android.content.ActivityNotFoundException ex) {
+            status.setText("برنامه‌ای برای بازکردن «" + name + "» پیدا نشد.");
+        }
+    }
+
+    private void goUp() {
+        if (navigationStack.isEmpty()) return;
+        currentDocumentId = navigationStack.remove(navigationStack.size() - 1);
+        listFolderContents();
     }
 
     private void addRecent(String kind, Uri uri) {
