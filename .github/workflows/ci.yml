@@ -63,6 +63,10 @@ jobs:
           test -f apps/IceNotes/AndroidManifest.xml
           test -f apps/IceNotes/src/com/iceos/notes/MainActivity.java
           test -f apps/IceNotes/README.md
+          test -f apps/IcePDF/Android.bp
+          test -f apps/IcePDF/AndroidManifest.xml
+          test -f apps/IcePDF/src/com/iceos/pdf/MainActivity.java
+          test -f apps/IcePDF/README.md
 
       - name: Validate architecture metadata
         run: |
@@ -100,6 +104,12 @@ jobs:
           grep -q 'drawOval' apps/IceNotes/src/com/iceos/notes/MainActivity.java
           grep -q 'void undo()' apps/IceNotes/src/com/iceos/notes/MainActivity.java
           grep -q 'strokeWidth(MotionEvent' apps/IceNotes/src/com/iceos/notes/MainActivity.java
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IcePDF/AndroidManifest.xml")'
+          grep -q 'name: "IcePDF"' apps/IcePDF/Android.bp
+          grep -q 'package="com.iceos.pdf"' apps/IcePDF/AndroidManifest.xml
+          grep -q 'new PdfRenderer' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
+          grep -q 'void undo()' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
+          grep -q 'ACTION_CREATE_DOCUMENT' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
 
       - name: Validate shell scripts
         run: |
