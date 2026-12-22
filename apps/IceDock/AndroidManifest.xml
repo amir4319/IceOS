@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.iceos.dock">
     <uses-sdk android:minSdkVersion="29" />
+    <queries>
+        <package android:name="com.iceos.home" />
+        <package android:name="com.iceos.explorer" />
+        <package android:name="com.iceos.settings" />
+    </queries>
     <application android:allowBackup="false" android:label="IceDock"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
