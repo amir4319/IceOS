@@ -23,6 +23,12 @@ public class MainActivity extends Activity {
     private static final int BG_BOTTOM = Color.rgb(34, 67, 94);
     private TextView clockView;
     private TextView dateView;
+    private final Runnable clockUpdater = new Runnable() {
+        @Override public void run() {
+            updateClock();
+            if (clockView != null) clockView.postDelayed(this, 30000);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -32,6 +38,20 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(0);
         setContentView(createDesktop());
         updateClock();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (clockView != null) {
+            clockView.removeCallbacks(clockUpdater);
+            updateClock();
+            clockView.postDelayed(clockUpdater, 30000);
+        }
+    }
+
+    @Override protected void onPause() {
+        if (clockView != null) clockView.removeCallbacks(clockUpdater);
+        super.onPause();
     }
 
     private View createDesktop() {
@@ -176,7 +196,6 @@ public class MainActivity extends Activity {
             clockView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(now));
             dateView.setText(DateFormat.getDateInstance(DateFormat.MEDIUM).format(now));
         }
-        clockView.postDelayed(this::updateClock, 30000);
     }
 
     private TextView text(String value, int size, int color, boolean bold) {
