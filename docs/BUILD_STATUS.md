@@ -1,0 +1,26 @@
+# IceOS build status
+
+## Completed repository preparation
+- AOSP source initialization/download helper.
+- Linux build-host preflight script.
+- ThinkPad T530 hardware inventory script.
+- CI checks for required files and shell syntax.
+- Reproducible AOSP x86_64 prototype build command.
+
+## Current milestone: source-build preparation
+The build script targets `aosp_x86_64-userdebug`. This is an AOSP x86_64 development/emulator target. It is useful for validating the source build and early IceOS framework work, but it does not produce a verified bare-metal ThinkPad T530 installer.
+
+## Required before a T530 boot image
+1. Run hardware inventory on the actual T530 and review the report locally.
+2. Select and pin an AOSP release/manifest after checking target availability.
+3. Build and validate a PC kernel with the required Intel graphics, storage, input, audio and network drivers.
+4. Create a dedicated x86_64 device/product configuration and boot chain.
+5. Test UEFI and legacy boot from removable media without altering the Windows disk.
+6. Validate suspend/resume, graphics acceleration, Wi-Fi, audio, touchpad and external display.
+7. Only then package a tested installer image.
+
+## Build resource warning
+AOSP builds require a capable Linux host, substantial RAM, disk space and a stable connection. Do not run a full source sync/build on the ThinkPad T530 unless its resources have been independently confirmed adequate. The current GitHub Actions workflow performs lightweight validation only; it does not compile AOSP.
+
+## Safety
+No script in this repository formats disks, changes partitions, installs a bootloader or modifies Windows.
