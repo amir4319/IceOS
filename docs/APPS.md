@@ -17,7 +17,8 @@ This registry tracks source prototypes in the repository. Presence in this list 
 - Each module has an Android.bp file and a manifest.
 - CI checks source presence, manifest XML validity, selected module metadata, shell scripts, and compiles all Java sources against the Android 35 SDK.
 - This SDK compilation is not an AOSP Soong build; the modules still have not been built inside an AOSP source tree.
-- No IceOS product/device configuration currently includes these modules.
+- A registered `iceos_x86_64-userdebug` development product now inherits AOSP's generic x86_64 emulator product and includes the staged app package list.
+- This is not a T530 hardware product and does not imply bare-metal PC support.
 - None of these modules has yet been built, installed, or tested on the ThinkPad T530.
 - `bash build/stage_apps_into_aosp.sh --aosp-root PATH` stages the current app modules under `vendor/iceos/apps` and generates `vendor/iceos/products/iceos_apps.mk`.
 - Include that generated makefile from a real IceOS product makefile before compiling. The helper does not invent or modify a device product configuration.
