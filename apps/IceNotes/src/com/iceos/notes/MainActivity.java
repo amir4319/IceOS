@@ -1,0 +1,169 @@
+package com.iceos.notes;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+import java.io.OutputStream;
+
+public class MainActivity extends Activity {
+    private static final int SAVE_REQUEST = 5201;
+    private DrawingView drawing;
+
+    private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
+
+    private Button tool(String name, Runnable action) {
+        Button b = new Button(this);
+        b.setText(name);
+        b.setAllCaps(false);
+        b.setTextSize(12);
+        b.setOnClickListener(v -> action.run());
+        return b;
+    }
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF101A2B);
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.addView(tool("قلم", () -> drawing.setMode(DrawingView.PEN)));
+        bar.addView(tool("خط", () -> drawing.setMode(DrawingView.LINE)));
+        bar.addView(tool("مستطیل", () -> drawing.setMode(DrawingView.RECT)));
+        bar.addView(tool("دایره", () -> drawing.setMode(DrawingView.CIRCLE)));
+        bar.addView(tool("پاک‌کردن", () -> drawing.clear()));
+        bar.addView(tool("ذخیره", () -> save()));
+        root.addView(bar);
+
+        drawing = new DrawingView();
+        root.addView(drawing, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(root);
+    }
+
+    private void save() {
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("image/png");
+        intent.putExtra(Intent.EXTRA_TITLE, "IceNotes.png");
+        startActivityForResult(intent, SAVE_REQUEST);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != SAVE_REQUEST || resultCode != RESULT_OK || data == null) return;
+        try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+            if (out != null && drawing.exportBitmap().compress(
+                    android.graphics.Bitmap.CompressFormat.PNG, 100, out)) {
+                Toast.makeText(this, "تصویر یادداشت ذخیره شد.", Toast.LENGTH_SHORT).show();
+            }
+        } catch (Exception ex) {
+            Toast.makeText(this, "ذخیره‌سازی ناموفق بود.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private class DrawingView extends View {
+        static final int PEN = 0, LINE = 1, RECT = 2, CIRCLE = 3;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final java.util.ArrayList<Stroke> strokes = new java.util.ArrayList<>();
+        private Stroke active;
+        private int mode = PEN;
+        private final int ink = Color.rgb(25, 45, 70);
+
+        DrawingView() {
+            super(MainActivity.this);
+            setBackgroundColor(Color.WHITE);
+            paint.setColor(ink);
+            paint.setStrokeWidth(dp(3));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+            paint.setStyle(Paint.Style.STROKE);
+        }
+
+        void setMode(int value) { mode = value; }
+        void clear() { strokes.clear(); active = null; invalidate(); }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            for (Stroke s : strokes) drawStroke(canvas, s);
+            if (active != null) drawStroke(canvas, active);
+        }
+
+        private void drawStroke(Canvas canvas, Stroke s) {
+            paint.setColor(s.color);
+            paint.setStrokeWidth(s.width);
+            if (s.mode == PEN) {
+                canvas.drawPath(s.path, paint);
+            } else {
+                RectF r = new RectF(Math.min(s.x1, s.x2), Math.min(s.y1, s.y2),
+                        Math.max(s.x1, s.x2), Math.max(s.y1, s.y2));
+                if (s.mode == LINE) canvas.drawLine(s.x1, s.y1, s.x2, s.y2, paint);
+                else if (s.mode == RECT) canvas.drawRect(r, paint);
+                else canvas.drawOval(r, paint);
+            }
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            float x = event.getX(), y = event.getY();
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    active = new Stroke(mode, x, y, ink, paint.getStrokeWidth());
+                    active.path.moveTo(x, y);
+                    invalidate();
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (active != null && mode == PEN) active.path.lineTo(x, y);
+                    if (active != null) { active.x2 = x; active.y2 = y; }
+                    invalidate();
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    if (active != null) {
+                        active.x2 = x; active.y2 = y;
+                        if (mode == PEN) active.path.lineTo(x, y);
+                        strokes.add(active);
+                        active = null;
+                    }
+                    invalidate();
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    active = null;
+                    invalidate();
+                    return true;
+            }
+            return true;
+        }
+
+        android.graphics.Bitmap exportBitmap() {
+            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
+                    Math.max(1, getWidth()), Math.max(1, getHeight()),
+                    android.graphics.Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            canvas.drawColor(Color.WHITE);
+            for (Stroke s : strokes) drawStroke(canvas, s);
+            return bitmap;
+        }
+    }
+
+    private static class Stroke {
+        final int mode, color;
+        final float width, x1, y1;
+        float x2, y2;
+        final Path path = new Path();
+        Stroke(int mode, float x, float y, int color, float width) {
+            this.mode = mode; this.x1 = x; this.y1 = y;
+            this.x2 = x; this.y2 = y; this.color = color; this.width = width;
+        }
+    }
+}
