@@ -1,6 +1,7 @@
 package com.iceos.explorer;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.provider.DocumentsContract;
@@ -10,6 +11,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -77,6 +79,7 @@ public class MainActivity extends Activity {
                 + "برای دسترسی پایدار به پوشه، مجوز انتخاب‌شده در دستگاه ذخیره می‌شود.", 13));
 
         root.addView(text("محتویات پوشه", 17));
+        root.addView(button("ایجاد پوشه", v -> createFolder()));
         root.addView(button("بازگشت به پوشهٔ قبلی", v -> goUp()));
         folderContents = new LinearLayout(this);
         folderContents.setOrientation(LinearLayout.VERTICAL);
@@ -190,6 +193,7 @@ public class MainActivity extends Activity {
                         + (!directory && size >= 0 ? "  •  " + readableSize(size) : ""),
                         v -> openDocument(id, mime, name));
                 item.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+                item.setOnLongClickListener(v -> { showDocumentActions(id, name, mime); return true; });
                 folderContents.addView(item);
                 count++;
             }
@@ -222,6 +226,73 @@ public class MainActivity extends Activity {
         } catch (android.content.ActivityNotFoundException ex) {
             status.setText("برنامه‌ای برای بازکردن «" + name + "» پیدا نشد.");
         }
+    }
+
+    private void createFolder() {
+        if (treeUri == null || currentDocumentId == null) return;
+        EditText name = new EditText(this);
+        name.setSingleLine(true);
+        name.setHint("نام پوشه");
+        new AlertDialog.Builder(this).setTitle("پوشهٔ جدید")
+                .setView(name)
+                .setNegativeButton("لغو", null)
+                .setPositiveButton("ایجاد", (dialog, which) -> {
+                    String value = name.getText().toString().trim();
+                    if (value.isEmpty()) return;
+                    try {
+                        Uri parent = DocumentsContract.buildDocumentUriUsingTree(treeUri, currentDocumentId);
+                        DocumentsContract.createDocument(getContentResolver(), parent,
+                                DocumentsContract.Document.MIME_TYPE_DIR, value);
+                        listFolderContents();
+                    } catch (Exception ex) {
+                        status.setText("ایجاد پوشه انجام نشد؛ ارائه‌دهنده ممکن است این عملیات را پشتیبانی نکند.");
+                    }
+                }).show();
+    }
+
+    private void showDocumentActions(String documentId, String name, String mime) {
+        String[] actions = {"تغییر نام", "حذف"};
+        new AlertDialog.Builder(this).setTitle(name).setItems(actions, (dialog, which) -> {
+            if (which == 0) renameDocument(documentId, name);
+            else confirmDelete(documentId, name);
+        }).show();
+    }
+
+    private void renameDocument(String documentId, String oldName) {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setText(oldName);
+        new AlertDialog.Builder(this).setTitle("تغییر نام")
+                .setView(input)
+                .setNegativeButton("لغو", null)
+                .setPositiveButton("ذخیره", (dialog, which) -> {
+                    String newName = input.getText().toString().trim();
+                    if (newName.isEmpty()) return;
+                    try {
+                        Uri document = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId);
+                        DocumentsContract.renameDocument(getContentResolver(), document, newName);
+                        listFolderContents();
+                    } catch (Exception ex) {
+                        status.setText("تغییر نام انجام نشد؛ ارائه‌دهنده ممکن است این عملیات را پشتیبانی نکند.");
+                    }
+                }).show();
+    }
+
+    private void confirmDelete(String documentId, String name) {
+        new AlertDialog.Builder(this).setTitle("حذف مورد")
+                .setMessage("«" + name + "» حذف شود؟ این عملیات ممکن است قابل بازگشت نباشد.")
+                .setNegativeButton("لغو", null)
+                .setPositiveButton("حذف", (dialog, which) -> {
+                    try {
+                        Uri document = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId);
+                        if (!DocumentsContract.deleteDocument(getContentResolver(), document)) {
+                            status.setText("ارائه‌دهنده فایل حذف را تأیید نکرد.");
+                        }
+                        listFolderContents();
+                    } catch (Exception ex) {
+                        status.setText("حذف انجام نشد؛ ارائه‌دهنده ممکن است این عملیات را پشتیبانی نکند.");
+                    }
+                }).show();
     }
 
     private void goUp() {
