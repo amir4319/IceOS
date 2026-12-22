@@ -11,6 +11,8 @@ mkdir -p "$TMP/aosp/build"
 
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp"
 
+test -f "$TMP/aosp/vendor/iceos/apps/Android.bp"
+
 for app in IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF; do
   test -f "$TMP/aosp/vendor/iceos/apps/$app/Android.bp"
 done
