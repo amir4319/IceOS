@@ -1,0 +1,3 @@
+// Soong namespace containing the IceOS application modules.
+soong_namespace {
+}
