@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
                 | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         try {
             getContentResolver().takePersistableUriPermission(uri, flags);
-        } catch (SecurityException ignored) {
+        } catch (SecurityException | IllegalArgumentException ignored) {
             // Some document providers grant only temporary access.
         }
 
