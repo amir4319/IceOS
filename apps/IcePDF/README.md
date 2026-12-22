@@ -5,7 +5,7 @@ Initial PDF viewer and markup prototype.
 ## Implemented
 - Open a user-selected PDF through Android's document picker.
 - Render and navigate PDF pages using Android PdfRenderer.
-- Draw freehand red annotations over the displayed page.
+- Draw freehand red annotations, lines, rectangles, and ellipses over the displayed page.
 - Undo/redo, clear annotations, and export the current annotated page as PNG.
 
 ## Important limitations
