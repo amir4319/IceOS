@@ -119,6 +119,9 @@ jobs:
           grep -q 'name: "IceExplorer"' apps/IceExplorer/Android.bp
           grep -q 'package="com.iceos.explorer"' apps/IceExplorer/AndroidManifest.xml
           grep -q 'ACTION_OPEN_DOCUMENT_TREE' apps/IceExplorer/src/com/iceos/explorer/MainActivity.java
+          grep -q 'buildChildDocumentsUriUsingTree' apps/IceExplorer/src/com/iceos/explorer/MainActivity.java
+          grep -q 'listFolderContents()' apps/IceExplorer/src/com/iceos/explorer/MainActivity.java
+          grep -q 'openDocument(String documentId' apps/IceExplorer/src/com/iceos/explorer/MainActivity.java
           grep -q 'name: "IceSettings"' apps/IceSettings/Android.bp
           grep -q 'package="com.iceos.settings"' apps/IceSettings/AndroidManifest.xml
           grep -q 'ACTION_WIFI_SETTINGS' apps/IceSettings/src/com/iceos/settings/MainActivity.java
