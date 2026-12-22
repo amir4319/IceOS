@@ -50,6 +50,8 @@ public class MainActivity extends Activity {
         bar.addView(button("باز کردن PDF", () -> choosePdf()));
         bar.addView(button("صفحه قبل", () -> showPage(pageIndex - 1)));
         bar.addView(button("صفحه بعد", () -> showPage(pageIndex + 1)));
+        bar.addView(button("بازگشت", () -> { if (markup != null) markup.undo(); }));
+        bar.addView(button("انجام دوباره", () -> { if (markup != null) markup.redo(); }));
         bar.addView(button("پاک‌کردن یادداشت", () -> { if (markup != null) markup.clear(); }));
         bar.addView(button("خروجی صفحه", () -> savePage()));
         root.addView(bar);
@@ -185,6 +187,14 @@ public class MainActivity extends Activity {
         }
 
         void clear() { marks.clear(); undone.clear(); path.reset(); invalidate(); }
+        void undo() {
+            if (!marks.isEmpty()) undone.add(marks.remove(marks.size() - 1));
+            invalidate();
+        }
+        void redo() {
+            if (!undone.isEmpty()) marks.add(undone.remove(undone.size() - 1));
+            invalidate();
+        }
 
         @Override public boolean onTouchEvent(android.view.MotionEvent e) {
             float x = e.getX(), y = e.getY();
@@ -215,8 +225,13 @@ public class MainActivity extends Activity {
 
         void drawOn(Canvas c, int targetWidth, int targetHeight) {
             if (getWidth() <= 0 || getHeight() <= 0) return;
+            float fit = Math.min((float) getWidth() / targetWidth,
+                    (float) getHeight() / targetHeight);
+            float left = (getWidth() - targetWidth * fit) / 2f;
+            float top = (getHeight() - targetHeight * fit) / 2f;
             c.save();
-            c.scale((float) targetWidth / getWidth(), (float) targetHeight / getHeight());
+            c.translate(-left / fit, -top / fit);
+            c.scale(1f / fit, 1f / fit);
             pen.setColor(Color.RED);
             for (Path p : marks) c.drawPath(p, pen);
             c.restore();
