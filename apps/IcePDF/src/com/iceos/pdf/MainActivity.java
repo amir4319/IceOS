@@ -19,6 +19,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 public class MainActivity extends Activity {
     private static final int OPEN_PDF = 6101;
@@ -100,6 +102,7 @@ public class MainActivity extends Activity {
                 if (file == null) throw new IllegalStateException("PDF file unavailable");
                 renderer = new PdfRenderer(file);
                 pageIndex = 0;
+                markup.resetDocument();
                 showPage(pageIndex);
             } catch (Exception ex) {
                 closePdf();
@@ -130,7 +133,7 @@ public class MainActivity extends Activity {
             pageBitmap.eraseColor(Color.WHITE);
             page.render(pageBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
             pageImage.setImageBitmap(pageBitmap);
-            markup.clear();
+            markup.switchPage(pageIndex);
             pageLabel.setText("صفحه " + (pageIndex + 1) + " از " + renderer.getPageCount()
                     + " • یادداشت‌ها با خروجی PNG ذخیره می‌شوند.");
         } catch (Exception ex) {
@@ -176,8 +179,11 @@ public class MainActivity extends Activity {
     private class MarkupView extends View {
         private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
-        private final java.util.ArrayList<Path> marks = new java.util.ArrayList<>();
-        private final java.util.ArrayList<Path> undone = new java.util.ArrayList<>();
+        private final ArrayList<Path> marks = new ArrayList<>();
+        private final ArrayList<Path> undone = new ArrayList<>();
+        private final HashMap<Integer, ArrayList<Path>> savedMarks = new HashMap<>();
+        private final HashMap<Integer, ArrayList<Path>> savedUndone = new HashMap<>();
+        private int activePageIndex = -1;
         private float startX, startY;
         private int mode = 0;
 
@@ -195,6 +201,33 @@ public class MainActivity extends Activity {
         }
 
         void clear() { marks.clear(); undone.clear(); path.reset(); invalidate(); }
+
+        void resetDocument() {
+            marks.clear();
+            undone.clear();
+            savedMarks.clear();
+            savedUndone.clear();
+            activePageIndex = -1;
+            path.reset();
+            invalidate();
+        }
+
+        void switchPage(int newIndex) {
+            if (activePageIndex == newIndex) return;
+            if (activePageIndex >= 0) {
+                savedMarks.put(activePageIndex, new ArrayList<>(marks));
+                savedUndone.put(activePageIndex, new ArrayList<>(undone));
+            }
+            marks.clear();
+            undone.clear();
+            ArrayList<Path> pageStrokes = savedMarks.get(newIndex);
+            ArrayList<Path> pageUndone = savedUndone.get(newIndex);
+            if (pageStrokes != null) marks.addAll(pageStrokes);
+            if (pageUndone != null) undone.addAll(pageUndone);
+            activePageIndex = newIndex;
+            path.reset();
+            invalidate();
+        }
         void undo() {
             if (!marks.isEmpty()) undone.add(marks.remove(marks.size() - 1));
             invalidate();
