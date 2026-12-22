@@ -21,3 +21,8 @@ The validator requires a non-empty `system.img` and reports other common artifac
 ## Important boundary
 
 A passing result means only that the expected generic AOSP system image exists. It does not prove that the image boots in an emulator, supports bare-metal PC boot, includes T530 drivers, or is safe to install. Emulator boot testing and T530 hardware validation remain separate milestones.
+
+
+## IceOS product emulator test
+
+After staging the repository into an initialized AOSP source tree, use `lunch iceos_x86_64-userdebug` and build. The product inherits the upstream generic x86_64 emulator configuration. Any generated image must first be tested in a compatible emulator; passing compilation or image validation alone does not establish successful boot or hardware compatibility.
