@@ -3,6 +3,8 @@ package com.iceos.home;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -18,6 +20,10 @@ import android.widget.Toast;
 
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final int BG_TOP = Color.rgb(17, 34, 57);
@@ -196,8 +202,43 @@ public class MainActivity extends Activity {
         } else if ("Display".equals(name)) {
             startSafely(new Intent(Settings.ACTION_DISPLAY_SETTINGS));
         } else if ("All apps".equals(name)) {
-            startSafely(new Intent(Settings.ACTION_APPLICATION_SETTINGS));
+            showAppDrawer();
         }
+    }
+
+    private void showAppDrawer() {
+        Intent query = new Intent(Intent.ACTION_MAIN);
+        query.addCategory(Intent.CATEGORY_LAUNCHER);
+        PackageManager manager = getPackageManager();
+        List<ResolveInfo> apps = new ArrayList<>(
+                manager.queryIntentActivities(query, 0));
+        Collections.sort(apps, new Comparator<ResolveInfo>() {
+            @Override public int compare(ResolveInfo left, ResolveInfo right) {
+                String a = String.valueOf(left.loadLabel(manager));
+                String b = String.valueOf(right.loadLabel(manager));
+                return a.compareToIgnoreCase(b);
+            }
+        });
+        if (apps.isEmpty()) {
+            Toast.makeText(this, "برنامه‌ای برای نمایش پیدا نشد.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[apps.size()];
+        for (int i = 0; i < apps.size(); i++) {
+            labels[i] = String.valueOf(apps.get(i).loadLabel(manager));
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("همهٔ برنامه‌ها")
+                .setItems(labels, (dialog, which) -> {
+                    ResolveInfo selected = apps.get(which);
+                    Intent launch = new Intent(Intent.ACTION_MAIN);
+                    launch.addCategory(Intent.CATEGORY_LAUNCHER);
+                    launch.setClassName(selected.activityInfo.packageName,
+                            selected.activityInfo.name);
+                    startSafely(launch);
+                })
+                .setNegativeButton("بستن", null)
+                .show();
     }
 
     private boolean launchPackage(String packageName) {
