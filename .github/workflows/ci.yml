@@ -110,6 +110,8 @@ jobs:
           grep -q 'android.intent.category.LAUNCHER' apps/IceHome/AndroidManifest.xml
           grep -q 'showAppDrawer()' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'queryIntentActivities' apps/IceHome/src/com/iceos/home/MainActivity.java
+          grep -q 'showThemePicker()' apps/IceHome/src/com/iceos/home/MainActivity.java
+          grep -q 'desktop_theme' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'com.iceos.pdf' apps/IceHome/AndroidManifest.xml
           grep -q 'launchOrMessage("com.iceos.notes"' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'class MainActivity' apps/IceHome/src/com/iceos/home/MainActivity.java
