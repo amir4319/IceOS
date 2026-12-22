@@ -8,6 +8,10 @@
         <package android:name="com.iceos.settings" />
         <package android:name="com.iceos.notes" />
         <package android:name="com.iceos.pdf" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
