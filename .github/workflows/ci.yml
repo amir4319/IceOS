@@ -40,6 +40,14 @@ jobs:
           test -f apps/IceHome/AndroidManifest.xml
           test -f apps/IceHome/src/com/iceos/home/MainActivity.java
           test -f apps/IceHome/README.md
+          test -f apps/IceExplorer/Android.bp
+          test -f apps/IceExplorer/AndroidManifest.xml
+          test -f apps/IceExplorer/src/com/iceos/explorer/MainActivity.java
+          test -f apps/IceExplorer/README.md
+          test -f apps/IceSettings/Android.bp
+          test -f apps/IceSettings/AndroidManifest.xml
+          test -f apps/IceSettings/src/com/iceos/settings/MainActivity.java
+          test -f apps/IceSettings/README.md
 
       - name: Validate architecture metadata
         run: |
@@ -56,6 +64,13 @@ jobs:
           grep -q 'package="com.iceos.home"' apps/IceHome/AndroidManifest.xml
           grep -q 'android.intent.category.HOME' apps/IceHome/AndroidManifest.xml
           grep -q 'class MainActivity' apps/IceHome/src/com/iceos/home/MainActivity.java
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IceExplorer/AndroidManifest.xml"); ET.parse("apps/IceSettings/AndroidManifest.xml")'
+          grep -q 'name: "IceExplorer"' apps/IceExplorer/Android.bp
+          grep -q 'package="com.iceos.explorer"' apps/IceExplorer/AndroidManifest.xml
+          grep -q 'ACTION_OPEN_DOCUMENT_TREE' apps/IceExplorer/src/com/iceos/explorer/MainActivity.java
+          grep -q 'name: "IceSettings"' apps/IceSettings/Android.bp
+          grep -q 'package="com.iceos.settings"' apps/IceSettings/AndroidManifest.xml
+          grep -q 'ACTION_WIFI_SETTINGS' apps/IceSettings/src/com/iceos/settings/MainActivity.java
 
       - name: Validate shell scripts
         run: |
