@@ -25,12 +25,23 @@ jobs:
         run: |
           test -f README.md
           test -f docs/ARCHITECTURE.md
+          test -f docs/T530_HARDWARE.md
+          test -f build/fetch_aosp.sh
+          test -f build/host_preflight.sh
+          test -f build/collect_t530_hardware.sh
 
       - name: Validate architecture metadata
         run: |
           grep -q "AOSP" README.md
           grep -q "x86_64" README.md
           grep -q "IceOS" docs/ARCHITECTURE.md
+          grep -q "ThinkPad T530" docs/T530_HARDWARE.md
+
+      - name: Validate shell scripts
+        run: |
+          bash -n build/fetch_aosp.sh
+          bash -n build/host_preflight.sh
+          bash -n build/collect_t530_hardware.sh
 
       - name: Report success
-        run: echo "IceOS scaffold validation passed."
+        run: echo "IceOS scaffold and build scripts validation passed."
