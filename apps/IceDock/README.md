@@ -1,5 +1,12 @@
 # IceDock
 
-Minimal launcher shortcut prototype for IceOS modules.
+Configurable IceOS shortcut bar prototype.
 
-It can launch IceHome, IceExplorer, and IceSettings when those packages are installed. It is currently a standalone launcher activity, not yet a persistent system overlay or desktop taskbar. It has not been built or tested on target hardware.
+- Lists launchable apps installed on the device.
+- Lets the user add installed apps to the dock.
+- Saves pinned package names between launches.
+- Launches a pinned app with one tap.
+- Long-press a shortcut to remove it after confirmation.
+- Uses a horizontally scrollable, compact desktop-style layout.
+
+The current implementation is a standalone activity. It is not a persistent system overlay, taskbar service, or Android recent-tasks switcher. Those require additional platform integration and target-device testing. No app is installed or removed by pinning/unpinning; only the shortcut list changes.
