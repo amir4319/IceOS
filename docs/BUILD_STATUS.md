@@ -35,5 +35,6 @@ The repository now includes source-level prototypes for:
 - IceDock: standalone shortcut launcher.
 - IceControlCenter: quick links to Android system settings.
 - IceNotes: touch/stylus sketch canvas with PNG export.
+- IcePDF: PDF page viewer with freehand markup and annotated-page PNG export.
 
 These are not yet included in a product image, compiled against the AOSP tree, installed, or tested on the ThinkPad T530. See [APPS.md](APPS.md) for implemented scope and remaining work.
