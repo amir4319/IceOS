@@ -19,7 +19,7 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
     private Set<String> getPins() {
         String stored = getSharedPreferences(PREFS, MODE_PRIVATE)
                 .getString(KEY_PINS, "com.iceos.home,com.iceos.explorer,com.iceos.settings");
-        Set<String> pins = new HashSet<>();
+        Set<String> pins = new LinkedHashSet<>();
         if (stored != null && !stored.trim().isEmpty()) {
             for (String item : stored.split(",")) {
                 if (!item.trim().isEmpty()) pins.add(item.trim());
