@@ -62,6 +62,8 @@ elif [[ ! -f "$WORKSPACE/build/envsetup.sh" ]]; then
   exit 1
 fi
 
+WORKSPACE="$(cd "$WORKSPACE" && pwd)"
+
 AOSP_WORKSPACE="$WORKSPACE" BUILD_JOBS="$JOBS" \
   bash "$SCRIPT_DIR/build_aosp_x86_64.sh"
 
