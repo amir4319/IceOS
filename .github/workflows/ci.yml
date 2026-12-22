@@ -132,6 +132,10 @@ jobs:
           grep -q 'name: "IceDock"' apps/IceDock/Android.bp
           grep -q 'package="com.iceos.dock"' apps/IceDock/AndroidManifest.xml
           grep -q 'getLaunchIntentForPackage' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'showAppPicker()' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'savePins(Set<String>' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'setOnLongClickListener' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'android.intent.category.LAUNCHER' apps/IceDock/AndroidManifest.xml
           grep -q 'com.iceos.home' apps/IceDock/AndroidManifest.xml
           grep -q 'name: "IceControlCenter"' apps/IceControlCenter/Android.bp
           grep -q 'package="com.iceos.controlcenter"' apps/IceControlCenter/AndroidManifest.xml
