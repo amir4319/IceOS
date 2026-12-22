@@ -13,6 +13,7 @@ import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.text.DateFormat;
 import java.util.Date;
@@ -128,20 +129,44 @@ public class MainActivity extends Activity {
     }
 
     private void openSection(String name) {
-        try {
-            Intent intent;
-            if ("Settings".equals(name) || "Display".equals(name)) {
-                intent = new Intent(Settings.ACTION_SETTINGS);
-            } else if ("Files".equals(name)) {
-                intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                intent.setType("*/*");
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-            } else {
-                return;
+        if ("Files".equals(name)) {
+            if (!launchPackage("com.iceos.explorer")) {
+                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                picker.setType("*/*");
+                picker.addCategory(Intent.CATEGORY_OPENABLE);
+                startSafely(picker);
             }
+        } else if ("Settings".equals(name)) {
+            if (!launchPackage("com.iceos.settings")) startSafely(new Intent(Settings.ACTION_SETTINGS));
+        } else if ("Notes".equals(name)) {
+            launchOrMessage("com.iceos.notes", "IceNotes");
+        } else if ("PDF".equals(name)) {
+            launchOrMessage("com.iceos.pdf", "IcePDF");
+        } else if ("Display".equals(name)) {
+            startSafely(new Intent(Settings.ACTION_DISPLAY_SETTINGS));
+        } else if ("All apps".equals(name)) {
+            startSafely(new Intent(Settings.ACTION_APPLICATION_SETTINGS));
+        }
+    }
+
+    private boolean launchPackage(String packageName) {
+        Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
+        if (launch == null) return false;
+        startSafely(launch);
+        return true;
+    }
+
+    private void launchOrMessage(String packageName, String label) {
+        if (!launchPackage(packageName)) {
+            Toast.makeText(this, label + " هنوز در این نسخه نصب نشده است.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void startSafely(Intent intent) {
+        try {
             startActivity(intent);
         } catch (Exception ignored) {
-            // Keep the launcher usable if an optional system activity is unavailable.
+            Toast.makeText(this, "این بخش در نسخهٔ فعلی در دسترس نیست.", Toast.LENGTH_SHORT).show();
         }
     }
 
