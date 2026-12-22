@@ -38,3 +38,8 @@ The repository now includes source-level prototypes for:
 - IcePDF: PDF page viewer with freehand markup and annotated-page PNG export.
 
 These are not yet included in a product image, compiled against the AOSP tree, installed, or tested on the ThinkPad T530. See [APPS.md](APPS.md) for implemented scope and remaining work.
+
+
+## AOSP application staging
+
+A staging helper now copies the seven Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. It deliberately does not edit a product/device configuration automatically. The staging helper has not yet been run because no initialized AOSP source tree is available in this environment.
