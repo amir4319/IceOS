@@ -121,6 +121,8 @@ jobs:
           grep -q 'package="com.iceos.pdf"' apps/IcePDF/AndroidManifest.xml
           grep -q 'new PdfRenderer' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'void undo()' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
+          grep -q 'path.addRect' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
+          grep -q 'path.addOval' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'ACTION_CREATE_DOCUMENT' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
 
       - name: Validate shell scripts
