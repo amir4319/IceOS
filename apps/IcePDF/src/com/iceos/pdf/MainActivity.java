@@ -7,6 +7,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.pdf.PdfRenderer;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
@@ -50,6 +51,10 @@ public class MainActivity extends Activity {
         bar.addView(button("باز کردن PDF", () -> choosePdf()));
         bar.addView(button("صفحه قبل", () -> showPage(pageIndex - 1)));
         bar.addView(button("صفحه بعد", () -> showPage(pageIndex + 1)));
+        bar.addView(button("قلم", () -> markup.setMode(0)));
+        bar.addView(button("خط", () -> markup.setMode(1)));
+        bar.addView(button("مستطیل", () -> markup.setMode(2)));
+        bar.addView(button("بیضی", () -> markup.setMode(3)));
         bar.addView(button("بازگشت", () -> { if (markup != null) markup.undo(); }));
         bar.addView(button("انجام دوباره", () -> { if (markup != null) markup.redo(); }));
         bar.addView(button("پاک‌کردن یادداشت", () -> { if (markup != null) markup.clear(); }));
@@ -173,7 +178,10 @@ public class MainActivity extends Activity {
         private final Path path = new Path();
         private final java.util.ArrayList<Path> marks = new java.util.ArrayList<>();
         private final java.util.ArrayList<Path> undone = new java.util.ArrayList<>();
-        private float scaleX = 1f, scaleY = 1f;
+        private float startX, startY;
+        private int mode = 0;
+
+        void setMode(int value) { mode = value; }
 
         MarkupView() {
             super(MainActivity.this);
@@ -199,13 +207,17 @@ public class MainActivity extends Activity {
         @Override public boolean onTouchEvent(android.view.MotionEvent e) {
             float x = e.getX(), y = e.getY();
             if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
-                path.moveTo(x, y); invalidate(); return true;
+                startX = x; startY = y;
+                path.reset();
+                if (mode == 0) path.moveTo(x, y);
+                invalidate(); return true;
             }
             if (e.getActionMasked() == android.view.MotionEvent.ACTION_MOVE) {
-                path.lineTo(x, y); invalidate(); return true;
+                updateMarkupPath(x, y);
+                invalidate(); return true;
             }
             if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
-                path.lineTo(x, y);
+                updateMarkupPath(x, y);
                 Path saved = new Path(path);
                 marks.add(saved);
                 undone.clear();
@@ -214,6 +226,23 @@ public class MainActivity extends Activity {
                 return true;
             }
             return true;
+        }
+
+        private void updateMarkupPath(float x, float y) {
+            if (mode == 0) {
+                path.lineTo(x, y);
+                return;
+            }
+            path.reset();
+            if (mode == 1) {
+                path.moveTo(startX, startY);
+                path.lineTo(x, y);
+            } else {
+                RectF rect = new RectF(Math.min(startX, x), Math.min(startY, y),
+                        Math.max(startX, x), Math.max(startY, y));
+                if (mode == 2) path.addRect(rect, Path.Direction.CW);
+                else path.addOval(rect, Path.Direction.CW);
+            }
         }
 
         @Override protected void onDraw(Canvas c) {
