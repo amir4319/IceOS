@@ -56,6 +56,10 @@ jobs:
           test -f apps/IceControlCenter/AndroidManifest.xml
           test -f apps/IceControlCenter/src/com/iceos/controlcenter/MainActivity.java
           test -f apps/IceControlCenter/README.md
+          test -f apps/IceNotes/Android.bp
+          test -f apps/IceNotes/AndroidManifest.xml
+          test -f apps/IceNotes/src/com/iceos/notes/MainActivity.java
+          test -f apps/IceNotes/README.md
 
       - name: Validate architecture metadata
         run: |
@@ -86,6 +90,11 @@ jobs:
           grep -q 'name: "IceControlCenter"' apps/IceControlCenter/Android.bp
           grep -q 'package="com.iceos.controlcenter"' apps/IceControlCenter/AndroidManifest.xml
           grep -q 'ACTION_BLUETOOTH_SETTINGS' apps/IceControlCenter/src/com/iceos/controlcenter/MainActivity.java
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IceNotes/AndroidManifest.xml")'
+          grep -q 'name: "IceNotes"' apps/IceNotes/Android.bp
+          grep -q 'package="com.iceos.notes"' apps/IceNotes/AndroidManifest.xml
+          grep -q 'ACTION_CREATE_DOCUMENT' apps/IceNotes/src/com/iceos/notes/MainActivity.java
+          grep -q 'drawOval' apps/IceNotes/src/com/iceos/notes/MainActivity.java
 
       - name: Validate shell scripts
         run: |
