@@ -19,7 +19,7 @@ This registry tracks source prototypes in the repository. Presence in this list 
 - CI does not compile Android Java modules against AOSP.
 - No IceOS product/device configuration currently includes these modules.
 - None of these modules has yet been built, installed, or tested on the ThinkPad T530.
-- `build/stage_apps_into_aosp.sh --aosp-root PATH` stages the current app modules under `vendor/iceos/apps` and generates `vendor/iceos/products/iceos_apps.mk`.
+- `bash build/stage_apps_into_aosp.sh --aosp-root PATH` stages the current app modules under `vendor/iceos/apps` and generates `vendor/iceos/products/iceos_apps.mk`.
 - Include that generated makefile from a real IceOS product makefile before compiling. The helper does not invent or modify a device product configuration.
 
 ## Planned UI direction
