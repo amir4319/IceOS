@@ -36,6 +36,9 @@ jobs:
           test -f build/test_validate_aosp_output.sh
           test -f build/record_build_manifest.sh
           test -f docs/EMULATOR_TESTING.md
+          test -f docs/APPS.md
+          test -f docs/INSTALLER_SAFETY.md
+          test -f device/iceos/t530/README.md
           test -f apps/IceHome/Android.bp
           test -f apps/IceHome/AndroidManifest.xml
           test -f apps/IceHome/src/com/iceos/home/MainActivity.java
