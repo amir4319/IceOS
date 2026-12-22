@@ -137,6 +137,10 @@ jobs:
           grep -q 'drawOval' apps/IceNotes/src/com/iceos/notes/MainActivity.java
           grep -q 'void undo()' apps/IceNotes/src/com/iceos/notes/MainActivity.java
           grep -q 'strokeWidth(MotionEvent' apps/IceNotes/src/com/iceos/notes/MainActivity.java
+          grep -q 'chooseColor()' apps/IceNotes/src/com/iceos/notes/MainActivity.java
+          grep -q 'chooseWidth()' apps/IceNotes/src/com/iceos/notes/MainActivity.java
+          grep -q 'setInkColor(Color.WHITE)' apps/IceNotes/src/com/iceos/notes/MainActivity.java
+          grep -q 'confirmClear()' apps/IceNotes/src/com/iceos/notes/MainActivity.java
           python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IcePDF/AndroidManifest.xml")'
           grep -q 'name: "IcePDF"' apps/IcePDF/Android.bp
           grep -q 'package="com.iceos.pdf"' apps/IcePDF/AndroidManifest.xml
