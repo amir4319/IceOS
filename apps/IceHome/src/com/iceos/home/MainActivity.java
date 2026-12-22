@@ -11,6 +11,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.GridLayout;
@@ -299,6 +300,33 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
             Toast.makeText(this, "این بخش در نسخهٔ فعلی در دسترس نیست.", Toast.LENGTH_SHORT).show();
         }
+    }
+
+
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (event.isCtrlPressed() && event.isAltPressed()) {
+            switch (keyCode) {
+                case KeyEvent.KEYCODE_A:
+                    showAppDrawer();
+                    return true;
+                case KeyEvent.KEYCODE_F:
+                    openSection("Files");
+                    return true;
+                case KeyEvent.KEYCODE_S:
+                    openSection("Settings");
+                    return true;
+                case KeyEvent.KEYCODE_N:
+                    openSection("Notes");
+                    return true;
+                case KeyEvent.KEYCODE_P:
+                    openSection("PDF");
+                    return true;
+                case KeyEvent.KEYCODE_D:
+                    openSection("Display");
+                    return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     private void updateClock() {
