@@ -44,6 +44,7 @@ jobs:
           test -f build/host_preflight.sh
           test -f build/collect_t530_hardware.sh
           test -f build/build_aosp_x86_64.sh
+          test -f build/iceos.sh
           test -f build/validate_aosp_output.sh
           test -f build/test_validate_aosp_output.sh
           test -f build/record_build_manifest.sh
@@ -143,6 +144,7 @@ jobs:
           bash -n build/host_preflight.sh
           bash -n build/collect_t530_hardware.sh
           bash -n build/build_aosp_x86_64.sh
+          bash -n build/iceos.sh
           bash -n build/validate_aosp_output.sh
           bash -n build/test_validate_aosp_output.sh
           bash -n build/record_build_manifest.sh
@@ -153,6 +155,7 @@ jobs:
       - name: Validate helper command interfaces
         run: |
           bash build/fetch_aosp.sh --help
+          bash build/iceos.sh --help
           bash build/validate_aosp_output.sh --help
           bash build/stage_apps_into_aosp.sh --help
           bash build/test_stage_apps_into_aosp.sh
