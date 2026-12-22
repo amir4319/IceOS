@@ -149,6 +149,7 @@ public class MainActivity extends Activity {
             lp.setMargins(dp(5), dp(7), dp(5), dp(7));
             grid.addView(tile, lp);
             tile.setOnClickListener(v -> openSection(name));
+            tile.setOnLongClickListener(v -> { showLaunchOptions(name); return true; });
         }
         LinearLayout.LayoutParams gridParams =
                 new LinearLayout.LayoutParams(-1, -2);
@@ -183,6 +184,10 @@ public class MainActivity extends Activity {
         dock.addView(item, new LinearLayout.LayoutParams(0, dp(46), 1));
         item.setOnClickListener(v -> {
             if (action != null) openSection(action);
+        });
+        item.setOnLongClickListener(v -> {
+            if (action != null) showLaunchOptions(action);
+            return action != null;
         });
     }
 
@@ -223,6 +228,45 @@ public class MainActivity extends Activity {
         setContentView(createDesktop());
         updateClock();
         if (clockView != null) clockView.postDelayed(clockUpdater, 30000);
+    }
+
+
+    private void showLaunchOptions(String sectionName) {
+        new AlertDialog.Builder(this).setTitle(sectionName)
+                .setItems(new String[]{"بازکردن عادی", "بازکردن کنار پنجرهٔ فعلی"}, (dialog, which) -> {
+                    if (which == 0) openSection(sectionName);
+                    else openSectionAdjacent(sectionName);
+                }).setNegativeButton("لغو", null).show();
+    }
+
+    private void openSectionAdjacent(String name) {
+        Intent target = null;
+        if ("Files".equals(name)) {
+            target = getPackageManager().getLaunchIntentForPackage("com.iceos.explorer");
+            if (target == null) {
+                target = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                target.setType("*/*");
+                target.addCategory(Intent.CATEGORY_OPENABLE);
+            }
+        } else if ("Settings".equals(name)) {
+            target = getPackageManager().getLaunchIntentForPackage("com.iceos.settings");
+            if (target == null) target = new Intent(Settings.ACTION_SETTINGS);
+        } else if ("Notes".equals(name)) {
+            target = getPackageManager().getLaunchIntentForPackage("com.iceos.notes");
+        } else if ("PDF".equals(name)) {
+            target = getPackageManager().getLaunchIntentForPackage("com.iceos.pdf");
+        } else if ("Display".equals(name)) {
+            target = new Intent(Settings.ACTION_DISPLAY_SETTINGS);
+        } else if ("All apps".equals(name)) {
+            showAppDrawer();
+            return;
+        }
+        if (target == null) {
+            Toast.makeText(this, "این برنامه در نسخهٔ فعلی نصب نیست.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
+        startSafely(target);
     }
 
     private void openSection(String name) {
