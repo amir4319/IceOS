@@ -50,6 +50,7 @@ jobs:
           test -f build/record_build_manifest.sh
           test -f build/stage_apps_into_aosp.sh
           test -f build/test_stage_apps_into_aosp.sh
+          test -f build/test_app_modules.py
           test -f docs/EMULATOR_TESTING.md
           test -f docs/APPS.md
           test -f docs/INSTALLER_SAFETY.md
@@ -160,6 +161,7 @@ jobs:
           bash build/iceos.sh --help
           bash build/validate_aosp_output.sh --help
           bash build/stage_apps_into_aosp.sh --help
+          python3 build/test_app_modules.py
           bash build/test_stage_apps_into_aosp.sh
           bash build/test_validate_aosp_output.sh
 
