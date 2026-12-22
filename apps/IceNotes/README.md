@@ -4,6 +4,8 @@ Initial sketch and handwriting canvas for IceOS.
 
 ## Implemented
 - Touch/stylus freehand strokes using Android motion events, with pressure-aware width for stylus input.
+- Five ink colors, three selectable base widths, and a white eraser.
+- Horizontally scrollable toolbar for compact displays, plus a confirmation before clearing the page.
 - Line, rectangle, and ellipse tools.
 - Undo/redo, clear canvas, and export the current page as a PNG through Android's document picker.
 - No broad storage permission is requested.
