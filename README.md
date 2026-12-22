@@ -25,7 +25,7 @@ Build Infrastructure
 
 Project Status
 
-This repository is currently in the initial scaffolding phase. No bootable ISO or complete OS image has been produced yet.
+The repository now contains build-preparation scripts, lightweight CI checks, and Java source prototypes for IceHome, IceExplorer, IceSettings, IceDock, IceControlCenter, and IceNotes. These application modules have not yet been compiled against AOSP or tested on the T530. No bootable ISO or complete OS image has been produced yet.
 
 Safety
 
