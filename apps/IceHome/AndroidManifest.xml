@@ -3,6 +3,12 @@
     package="com.iceos.home">
 
     <uses-sdk android:minSdkVersion="29" />
+    <queries>
+        <package android:name="com.iceos.explorer" />
+        <package android:name="com.iceos.settings" />
+        <package android:name="com.iceos.notes" />
+        <package android:name="com.iceos.pdf" />
+    </queries>
 
     <application
         android:allowBackup="false"
