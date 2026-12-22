@@ -15,7 +15,7 @@ fi
 
 if [[ ! -d "$PRODUCT_DIR" ]]; then
   echo "ERROR: AOSP product output directory not found: $PRODUCT_DIR" >&2
-  echo "Build aosp_x86_64-userdebug before validating its output." >&2
+  echo "Build iceos_x86_64-userdebug before validating its output." >&2
   exit 1
 fi
 
@@ -36,5 +36,5 @@ for artifact in ramdisk.img userdata.img vendor.img kernel-ranchu; do
   fi
 done
 
-echo "LIMITATION: This validates an AOSP x86_64 build artifact only."
+echo "LIMITATION: This validates an IceOS generic x86_64 development build artifact only."
 echo "It does NOT establish ThinkPad T530 hardware compatibility or create a PC installer ISO."
