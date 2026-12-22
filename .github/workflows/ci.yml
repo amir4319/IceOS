@@ -111,6 +111,9 @@ jobs:
           grep -q 'showAppDrawer()' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'queryIntentActivities' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'showThemePicker()' apps/IceHome/src/com/iceos/home/MainActivity.java
+          grep -q 'onKeyDown(int keyCode' apps/IceHome/src/com/iceos/home/MainActivity.java
+          grep -q 'KEYCODE_A' apps/IceHome/src/com/iceos/home/MainActivity.java
+          grep -q 'KEYCODE_F' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'desktop_theme' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'com.iceos.pdf' apps/IceHome/AndroidManifest.xml
           grep -q 'launchOrMessage("com.iceos.notes"' apps/IceHome/src/com/iceos/home/MainActivity.java
