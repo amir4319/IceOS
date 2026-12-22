@@ -98,6 +98,8 @@ jobs:
           grep -q 'package="com.iceos.notes"' apps/IceNotes/AndroidManifest.xml
           grep -q 'ACTION_CREATE_DOCUMENT' apps/IceNotes/src/com/iceos/notes/MainActivity.java
           grep -q 'drawOval' apps/IceNotes/src/com/iceos/notes/MainActivity.java
+          grep -q 'void undo()' apps/IceNotes/src/com/iceos/notes/MainActivity.java
+          grep -q 'strokeWidth(MotionEvent' apps/IceNotes/src/com/iceos/notes/MainActivity.java
 
       - name: Validate shell scripts
         run: |
