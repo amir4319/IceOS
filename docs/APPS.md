@@ -14,7 +14,7 @@ This registry tracks source prototypes in the repository. Presence in this list 
 
 ## Build and integration status
 
-- Each module has an Android.bp file and a manifest.
+- Each module has an Android.bp file and a manifest; `apps/Android.bp` declares the shared Soong namespace used by the product package list.
 - CI checks source presence, manifest XML validity, selected module metadata, shell scripts, and compiles all Java sources against the Android 35 SDK.
 - This SDK compilation is not an AOSP Soong build; the modules still have not been built inside an AOSP source tree.
 - A registered `iceos_x86_64-userdebug` development product now inherits AOSP's generic x86_64 emulator product and includes the staged app package list.
