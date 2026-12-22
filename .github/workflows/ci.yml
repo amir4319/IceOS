@@ -52,6 +52,10 @@ jobs:
           test -f docs/APPS.md
           test -f docs/INSTALLER_SAFETY.md
           test -f device/iceos/t530/README.md
+          test -f device/iceos/x86_64/AndroidProducts.mk
+          test -f device/iceos/x86_64/device.mk
+          test -f device/iceos/x86_64/iceos_x86_64.mk
+          test -f device/iceos/x86_64/README.md
           test -f apps/IceHome/Android.bp
           test -f apps/IceHome/AndroidManifest.xml
           test -f apps/IceHome/src/com/iceos/home/MainActivity.java
@@ -88,6 +92,9 @@ jobs:
           grep -q "IceOS" docs/ARCHITECTURE.md
           grep -q "ThinkPad T530" docs/T530_HARDWARE.md
           grep -q "development/emulator target" docs/BUILD_STATUS.md
+          grep -q 'PRODUCT_NAME := iceos_x86_64' device/iceos/x86_64/iceos_x86_64.mk
+          grep -q 'aosp_x86_64.mk' device/iceos/x86_64/iceos_x86_64.mk
+          grep -q 'iceos_x86_64.mk' device/iceos/x86_64/AndroidProducts.mk
 
       - name: Validate IceHome module metadata
         run: |
@@ -139,6 +146,7 @@ jobs:
           bash -n build/test_validate_aosp_output.sh
           bash -n build/record_build_manifest.sh
           bash -n build/stage_apps_into_aosp.sh
+          bash -n build/build_aosp_x86_64.sh
 
       - name: Validate helper command interfaces
         run: |
