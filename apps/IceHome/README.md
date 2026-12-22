@@ -13,9 +13,10 @@ IceHome is the first native Android application module in the IceOS repository. 
 
 - Renders a desktop-inspired home surface.
 - Shows the device-local time and date.
-- Opens Android Settings from Settings and Display tiles.
-- Opens the system document picker from Files.
-- Other tiles are visual placeholders and do not yet launch implemented apps.
+- Opens IceSettings from the Settings tile, with Android Settings as fallback.
+- Opens IceExplorer from Files, with the system document picker as fallback.
+- Opens IceNotes and IcePDF from their workspace tiles when installed.
+- Opens Android display settings and the installed-app settings page from the corresponding tiles.
 
 ## AOSP integration
 
