@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Validate IceOS Android app module metadata without requiring an AOSP checkout."""
+from pathlib import Path
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+APPS = {
+    "IceHome": "com.iceos.home",
+    "IceExplorer": "com.iceos.explorer",
+    "IceSettings": "com.iceos.settings",
+    "IceDock": "com.iceos.dock",
+    "IceControlCenter": "com.iceos.controlcenter",
+    "IceNotes": "com.iceos.notes",
+    "IcePDF": "com.iceos.pdf",
+}
+ANDROID = "{http://schemas.android.com/apk/res/android}"
+
+
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def main():
+    for module, package in APPS.items():
+        folder = ROOT / "apps" / module
+        bp_path = folder / "Android.bp"
+        manifest_path = folder / "AndroidManifest.xml"
+        java_path = folder / "src" / Path(*package.split(".")) / "MainActivity.java"
+        for path in (bp_path, manifest_path, java_path):
+            require(path.is_file(), f"{module}: missing {path.relative_to(ROOT)}")
+
+        bp = bp_path.read_text(encoding="utf-8")
+        require(re.search(r'android_app\\s*\\{', bp), f"{module}: not an android_app module")
+        require(re.search(r'name:\\s*\"" + re.escape(module) + r'"', bp),
+                f"{module}: Android.bp module name mismatch")
+        require('manifest: "AndroidManifest.xml"' in bp,
+                f"{module}: Android.bp manifest path missing")
+        require('srcs: ["src/**/*.java"]' in bp,
+                f"{module}: Java source glob missing")
+
+        root = ET.parse(manifest_path).getroot()
+        require(root.tag == "manifest", f"{module}: invalid manifest root")
+        require(root.attrib.get("package") == package,
+                f"{module}: manifest package mismatch")
+        app = root.find("application")
+        require(app is not None, f"{module}: application element missing")
+        require(app.attrib.get(ANDROID + "label") == module,
+                f"{module}: application label mismatch")
+
+        launchers = []
+        for activity in app.findall("activity"):
+            actions = {node.attrib.get(ANDROID + "name")
+                       for filt in activity.findall("intent-filter")
+                       for node in filt.findall("action")}
+            categories = {node.attrib.get(ANDROID + "name")
+                          for filt in activity.findall("intent-filter")
+                          for node in filt.findall("category")}
+            if "android.intent.action.MAIN" in actions and \\
+                    "android.intent.category.LAUNCHER" in categories:
+                launchers.append(activity)
+        require(launchers, f"{module}: launcher activity missing")
+        require(all(a.attrib.get(ANDROID + "exported") == "true" for a in launchers),
+                f"{module}: launcher activity must explicitly be exported=true")
+
+        java = java_path.read_text(encoding="utf-8")
+        require(re.search(r"^\\s*package\\s+" + re.escape(package) + r"\\s*;",
+                          java, re.MULTILINE),
+                f"{module}: Java package declaration mismatch")
+        require("class MainActivity" in java,
+                f"{module}: MainActivity class missing")
+        print(f"PASS {module} ({package})")
+
+    print(f"Validated {len(APPS)} IceOS Android app modules.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (AssertionError, OSError, ET.ParseError) as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        sys.exit(1)
