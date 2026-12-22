@@ -95,7 +95,7 @@ jobs:
           grep -q 'package="com.iceos.home"' apps/IceHome/AndroidManifest.xml
           grep -q 'android.intent.category.HOME' apps/IceHome/AndroidManifest.xml
           grep -q 'com.iceos.pdf' apps/IceHome/AndroidManifest.xml
-          grep -q 'launchPackage("com.iceos.notes")' apps/IceHome/src/com/iceos/home/MainActivity.java
+          grep -q 'launchOrMessage("com.iceos.notes"' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'class MainActivity' apps/IceHome/src/com/iceos/home/MainActivity.java
           python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IceExplorer/AndroidManifest.xml"); ET.parse("apps/IceSettings/AndroidManifest.xml")'
           grep -q 'name: "IceExplorer"' apps/IceExplorer/Android.bp
