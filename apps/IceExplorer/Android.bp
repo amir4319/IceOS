@@ -1,0 +1,11 @@
+android_app {
+    name: "IceExplorer",
+    srcs: ["src/**/*.java"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    privileged: false,
+    dex_preopt: {
+        enabled: true,
+    },
+}
