@@ -15,6 +15,10 @@ The project README currently identifies the first target as a Lenovo ThinkPad T5
 5. Establish a reproducible boot chain for both UEFI and, if required, legacy BIOS.
 6. Build and test graphics, input, Wi-Fi, audio, suspend/resume, external display, and storage before attempting installation.
 
+## Separation from the first x86_64 product
+
+The repository also has a separate `device/iceos/x86_64` development product. That product inherits the generic AOSP emulator configuration only. It is not a substitute for this T530 bring-up directory and must not be described as T530 support.
+
 ## Current status
 
 No T530-specific kernel configuration, device tree, product makefile, BoardConfig, boot image, or bootable installer exists yet. Do not add guessed hardware IDs or claim support until verified on the actual device.
