@@ -7,7 +7,7 @@ This registry tracks source prototypes in the repository. Presence in this list 
 | IceHome | Launcher-style home screen, clock, tiles, dock-like row, installed-app drawer, persistent two/three-column layout, four saved wallpaper palettes | Desktop window management, app icon grid with drag/drop, settings-backed customization |
 | IceExplorer | User-selected folder and file access through Storage Access Framework | Copy/move, search, tabs, thumbnails |
 | IceSettings | Settings dashboard linking to Android settings pages | IceOS-specific settings and hardware integration |
-| IceDock | Standalone shortcut launcher | Persistent desktop taskbar, running-app indicators, drag/drop, autohide |
+| IceDock | Configurable app shortcut bar, installed-app picker, persistent pinned shortcuts, launch and confirmed unpin actions | Persistent system overlay/taskbar service, running-app indicators, drag/drop, autohide |
 | IceControlCenter | Quick links to Android connectivity, display, sound, and battery settings | Direct system toggles and privileged system-service integration |
 | IceNotes | Touch/stylus sketch canvas, pressure-aware strokes, line/rectangle/ellipse tools, undo/redo, PNG export | Editable note format, multipage, shape snapping, PDF annotation |
 | IcePDF | PDF open/render/page navigation, per-page in-memory annotation and undo state, pen/line/rectangle/ellipse markup, undo/redo, annotated-page PNG export | Write annotations back into a PDF, persistent annotation storage across app restarts, text and shape tools |
