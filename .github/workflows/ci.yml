@@ -47,6 +47,7 @@ jobs:
           test -f build/validate_aosp_output.sh
           test -f build/test_validate_aosp_output.sh
           test -f build/record_build_manifest.sh
+          test -f build/stage_apps_into_aosp.sh
           test -f docs/EMULATOR_TESTING.md
           test -f docs/APPS.md
           test -f docs/INSTALLER_SAFETY.md
@@ -137,11 +138,13 @@ jobs:
           bash -n build/validate_aosp_output.sh
           bash -n build/test_validate_aosp_output.sh
           bash -n build/record_build_manifest.sh
+          bash -n build/stage_apps_into_aosp.sh
 
       - name: Validate helper command interfaces
         run: |
           bash build/fetch_aosp.sh --help
           bash build/validate_aosp_output.sh --help
+          bash build/stage_apps_into_aosp.sh --help
           bash build/test_validate_aosp_output.sh
 
       - name: Report success
