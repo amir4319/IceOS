@@ -36,6 +36,10 @@ jobs:
           test -f build/test_validate_aosp_output.sh
           test -f build/record_build_manifest.sh
           test -f docs/EMULATOR_TESTING.md
+          test -f apps/IceHome/Android.bp
+          test -f apps/IceHome/AndroidManifest.xml
+          test -f apps/IceHome/src/com/iceos/home/MainActivity.java
+          test -f apps/IceHome/README.md
 
       - name: Validate architecture metadata
         run: |
@@ -44,6 +48,14 @@ jobs:
           grep -q "IceOS" docs/ARCHITECTURE.md
           grep -q "ThinkPad T530" docs/T530_HARDWARE.md
           grep -q "development/emulator target" docs/BUILD_STATUS.md
+
+      - name: Validate IceHome module metadata
+        run: |
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IceHome/AndroidManifest.xml")'
+          grep -q 'name: "IceHome"' apps/IceHome/Android.bp
+          grep -q 'package="com.iceos.home"' apps/IceHome/AndroidManifest.xml
+          grep -q 'android.intent.category.HOME' apps/IceHome/AndroidManifest.xml
+          grep -q 'class MainActivity' apps/IceHome/src/com/iceos/home/MainActivity.java
 
       - name: Validate shell scripts
         run: |
