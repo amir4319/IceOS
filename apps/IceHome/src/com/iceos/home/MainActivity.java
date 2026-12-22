@@ -65,9 +65,17 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(28), dp(22), dp(28), dp(18));
+        int theme = getSharedPreferences("ice_home", MODE_PRIVATE)
+                .getInt("desktop_theme", 0);
+        int[][] palettes = {
+                {BG_TOP, BG_BOTTOM},
+                {Color.rgb(12, 18, 34), Color.rgb(38, 48, 70)},
+                {Color.rgb(20, 58, 76), Color.rgb(64, 112, 132)},
+                {Color.rgb(39, 28, 67), Color.rgb(91, 62, 126)}
+        };
+        int[] palette = palettes[Math.max(0, Math.min(theme, palettes.length - 1))];
         root.setBackground(new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{BG_TOP, BG_BOTTOM}));
+                GradientDrawable.Orientation.TOP_BOTTOM, palette));
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -84,6 +92,17 @@ public class MainActivity extends Activity {
         layoutButton.setBackground(roundRect(0x334D7698, 14));
         layoutButton.setOnClickListener(v -> showLayoutPicker());
         header.addView(layoutButton, new LinearLayout.LayoutParams(-2, dp(42)));
+
+        Button themeButton = new Button(this);
+        themeButton.setText("پس‌زمینه");
+        themeButton.setAllCaps(false);
+        themeButton.setTextSize(12);
+        themeButton.setTextColor(Color.WHITE);
+        themeButton.setBackground(roundRect(0x334D7698, 14));
+        themeButton.setOnClickListener(v -> showThemePicker());
+        LinearLayout.LayoutParams themeParams = new LinearLayout.LayoutParams(-2, dp(42));
+        themeParams.leftMargin = dp(5);
+        header.addView(themeButton, themeParams);
 
         LinearLayout timeBox = new LinearLayout(this);
         timeBox.setOrientation(LinearLayout.VERTICAL);
@@ -176,13 +195,33 @@ public class MainActivity extends Activity {
                             getSharedPreferences("ice_home", MODE_PRIVATE).edit()
                                     .putInt("desktop_columns", which == 0 ? 3 : 2).apply();
                             dialog.dismiss();
-                            if (clockView != null) clockView.removeCallbacks(clockUpdater);
-                            setContentView(createDesktop());
-                            updateClock();
-                            if (clockView != null) clockView.postDelayed(clockUpdater, 30000);
+                            rebuildDesktop();
                         })
                 .setNegativeButton("بستن", null)
                 .show();
+    }
+
+    private void showThemePicker() {
+        int selected = getSharedPreferences("ice_home", MODE_PRIVATE)
+                .getInt("desktop_theme", 0);
+        String[] themes = {"اقیانوسی", "شب", "یخی", "بنفش"};
+        new AlertDialog.Builder(this)
+                .setTitle("پس‌زمینهٔ دسکتاپ")
+                .setSingleChoiceItems(themes, selected, (dialog, which) -> {
+                    getSharedPreferences("ice_home", MODE_PRIVATE).edit()
+                            .putInt("desktop_theme", which).apply();
+                    dialog.dismiss();
+                    rebuildDesktop();
+                })
+                .setNegativeButton("بستن", null)
+                .show();
+    }
+
+    private void rebuildDesktop() {
+        if (clockView != null) clockView.removeCallbacks(clockUpdater);
+        setContentView(createDesktop());
+        updateClock();
+        if (clockView != null) clockView.postDelayed(clockUpdater, 30000);
     }
 
     private void openSection(String name) {
