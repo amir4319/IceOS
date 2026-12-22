@@ -50,3 +50,8 @@ A staging helper now copies the seven Java app modules into `vendor/iceos/apps` 
 ## Registered x86_64 development product
 
 The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_x86_64.mk`. The staging helper copies this product into the AOSP tree and the build helper selects `iceos_x86_64-userdebug`. This enables early product-level integration of IceOS applications on the upstream generic x86_64 emulator configuration only. It is not a ThinkPad T530 device configuration.
+
+
+## Unified build pipeline
+
+`build/iceos.sh` now orchestrates host preflight, optional AOSP synchronization, application/product staging, the `iceos_x86_64-userdebug` build, output validation, and build-manifest recording. A source sync is opt-in via `--sync` because it is a large download. The pipeline has not been run against a real AOSP source tree in this environment.
