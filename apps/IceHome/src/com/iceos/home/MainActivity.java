@@ -1,0 +1,176 @@
+package com.iceos.home;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.GridLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.text.DateFormat;
+import java.util.Date;
+
+public class MainActivity extends Activity {
+    private static final int BG_TOP = Color.rgb(17, 34, 57);
+    private static final int BG_BOTTOM = Color.rgb(34, 67, 94);
+    private TextView clockView;
+    private TextView dateView;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(Color.rgb(17, 34, 57));
+        getWindow().setNavigationBarColor(Color.rgb(17, 34, 57));
+        getWindow().getDecorView().setSystemUiVisibility(0);
+        setContentView(createDesktop());
+        updateClock();
+    }
+
+    private View createDesktop() {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(28), dp(22), dp(28), dp(18));
+        root.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{BG_TOP, BG_BOTTOM}));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+
+        TextView brand = text("IceOS", 25, Color.WHITE, true);
+        header.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
+
+        LinearLayout timeBox = new LinearLayout(this);
+        timeBox.setOrientation(LinearLayout.VERTICAL);
+        timeBox.setGravity(Gravity.END);
+        clockView = text("--:--", 23, Color.WHITE, true);
+        dateView = text("", 12, 0xFFD4E3F0, false);
+        timeBox.addView(clockView);
+        timeBox.addView(dateView);
+        header.addView(timeBox);
+        root.addView(header);
+
+        TextView greeting = text("Your space. Your workflow.", 17, 0xFFE0EDF7, false);
+        LinearLayout.LayoutParams greetingParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        greetingParams.topMargin = dp(38);
+        root.addView(greeting, greetingParams);
+
+        TextView section = text("Workspace", 14, 0xFFB8D1E4, true);
+        LinearLayout.LayoutParams sectionParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        sectionParams.topMargin = dp(24);
+        root.addView(section, sectionParams);
+
+        GridLayout grid = new GridLayout(this);
+        grid.setColumnCount(3);
+        String[] names = {"Files", "Settings", "Display", "Notes", "PDF", "All apps"};
+        String[] symbols = {"▤", "⚙", "▣", "✎", "▧", "＋"};
+        for (int i = 0; i < names.length; i++) {
+            final String name = names[i];
+            Button tile = new Button(this);
+            tile.setAllCaps(false);
+            tile.setText(symbols[i] + "\n" + name);
+            tile.setTextColor(Color.WHITE);
+            tile.setTextSize(14);
+            tile.setGravity(Gravity.CENTER);
+            tile.setBackground(roundRect(0x334D7698, 18));
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = 0;
+            lp.height = dp(92);
+            lp.columnSpec = GridLayout.spec(i % 3, 1f);
+            lp.setMargins(dp(5), dp(7), dp(5), dp(7));
+            grid.addView(tile, lp);
+            tile.setOnClickListener(v -> openSection(name));
+        }
+        LinearLayout.LayoutParams gridParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        gridParams.topMargin = dp(8);
+        root.addView(grid, gridParams);
+
+        TextView hint = text("A clean desktop built around your apps", 13,
+                0xFFB8D1E4, false);
+        LinearLayout.LayoutParams hintParams =
+                new LinearLayout.LayoutParams(-1, 0, 1);
+        hintParams.gravity = Gravity.BOTTOM;
+        root.addView(hint, hintParams);
+
+        LinearLayout dock = new LinearLayout(this);
+        dock.setGravity(Gravity.CENTER);
+        dock.setPadding(dp(8), dp(7), dp(8), dp(7));
+        dock.setBackground(roundRect(0x553A5D7D, 24));
+        addDockItem(dock, "Home", null);
+        addDockItem(dock, "Files", "Files");
+        addDockItem(dock, "Settings", "Settings");
+        root.addView(dock, new LinearLayout.LayoutParams(-1, -2));
+        return root;
+    }
+
+    private void addDockItem(LinearLayout dock, String label, String action) {
+        Button item = new Button(this);
+        item.setText(label);
+        item.setAllCaps(false);
+        item.setTextColor(Color.WHITE);
+        item.setTextSize(12);
+        item.setBackgroundColor(Color.TRANSPARENT);
+        dock.addView(item, new LinearLayout.LayoutParams(0, dp(46), 1));
+        item.setOnClickListener(v -> {
+            if (action != null) openSection(action);
+        });
+    }
+
+    private void openSection(String name) {
+        try {
+            Intent intent;
+            if ("Settings".equals(name) || "Display".equals(name)) {
+                intent = new Intent(Settings.ACTION_SETTINGS);
+            } else if ("Files".equals(name)) {
+                intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.setType("*/*");
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+            } else {
+                return;
+            }
+            startActivity(intent);
+        } catch (Exception ignored) {
+            // Keep the launcher usable if an optional system activity is unavailable.
+        }
+    }
+
+    private void updateClock() {
+        if (clockView != null) {
+            Date now = new Date();
+            clockView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(now));
+            dateView.setText(DateFormat.getDateInstance(DateFormat.MEDIUM).format(now));
+        }
+        clockView.postDelayed(this::updateClock, 30000);
+    }
+
+    private TextView text(String value, int size, int color, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return view;
+    }
+
+    private GradientDrawable roundRect(int color, int radius) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+        return drawable;
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+}
