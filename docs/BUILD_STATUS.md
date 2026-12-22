@@ -8,7 +8,7 @@
 - Reproducible AOSP x86_64 prototype build command.
 
 ## Current milestone: source-build preparation
-The build script targets `aosp_x86_64-userdebug`. This is an AOSP x86_64 development/emulator target. It is useful for validating the source build and early IceOS framework work, but it does not produce a verified bare-metal ThinkPad T530 installer.
+The build script now stages IceOS modules and the product configuration, then targets `iceos_x86_64-userdebug`. This inherits AOSP's generic x86_64 development/emulator configuration. It is useful for validating the source build and early IceOS framework work, but it does not produce a verified bare-metal ThinkPad T530 installer.
 
 ## Required before a T530 boot image
 1. Run hardware inventory on the actual T530 and review the report locally.
@@ -45,3 +45,8 @@ These are not yet included in a product image, compiled against the AOSP tree, i
 CI now compiles the Java source of all seven app modules against the Android 35 SDK. This verifies Java/API compilation at the SDK level, but does not replace a Soong build inside AOSP.
 
 A staging helper now copies the seven Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. It deliberately does not edit a product/device configuration automatically. The staging helper has not yet been run because no initialized AOSP source tree is available in this environment.
+
+
+## Registered x86_64 development product
+
+The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_x86_64.mk`. The staging helper copies this product into the AOSP tree and the build helper selects `iceos_x86_64-userdebug`. This enables early product-level integration of IceOS applications on the upstream generic x86_64 emulator configuration only. It is not a ThinkPad T530 device configuration.
