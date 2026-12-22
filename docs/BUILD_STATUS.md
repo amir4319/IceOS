@@ -24,3 +24,16 @@ AOSP builds require a capable Linux host, substantial RAM, disk space and a stab
 
 ## Safety
 No script in this repository formats disks, changes partitions, installs a bootloader or modifies Windows.
+
+
+## Application source prototypes
+
+The repository now includes source-level prototypes for:
+- IceHome: launcher-style workspace.
+- IceExplorer: user-selected file and folder access.
+- IceSettings: Android settings dashboard.
+- IceDock: standalone shortcut launcher.
+- IceControlCenter: quick links to Android system settings.
+- IceNotes: touch/stylus sketch canvas with PNG export.
+
+These are not yet included in a product image, compiled against the AOSP tree, installed, or tested on the ThinkPad T530. See [APPS.md](APPS.md) for implemented scope and remaining work.
