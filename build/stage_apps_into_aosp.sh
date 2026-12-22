@@ -4,7 +4,7 @@ set -euo pipefail
 usage() {
   cat <<'USAGE'
 Usage:
-  build/stage_apps_into_aosp.sh --aosp-root PATH
+  bash build/stage_apps_into_aosp.sh --aosp-root PATH
 
 Copies IceOS Android app modules into vendor/iceos/apps in an initialized
 AOSP source tree and writes vendor/iceos/products/iceos_apps.mk.
