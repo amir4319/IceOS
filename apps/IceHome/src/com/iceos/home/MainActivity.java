@@ -1,6 +1,7 @@
 package com.iceos.home;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -69,6 +70,15 @@ public class MainActivity extends Activity {
         TextView brand = text("IceOS", 25, Color.WHITE, true);
         header.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
 
+        Button layoutButton = new Button(this);
+        layoutButton.setText("چیدمان");
+        layoutButton.setAllCaps(false);
+        layoutButton.setTextSize(12);
+        layoutButton.setTextColor(Color.WHITE);
+        layoutButton.setBackground(roundRect(0x334D7698, 14));
+        layoutButton.setOnClickListener(v -> showLayoutPicker());
+        header.addView(layoutButton, new LinearLayout.LayoutParams(-2, dp(42)));
+
         LinearLayout timeBox = new LinearLayout(this);
         timeBox.setOrientation(LinearLayout.VERTICAL);
         timeBox.setGravity(Gravity.END);
@@ -92,7 +102,9 @@ public class MainActivity extends Activity {
         root.addView(section, sectionParams);
 
         GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(3);
+        int columns = getSharedPreferences("ice_home", MODE_PRIVATE)
+                .getInt("desktop_columns", 3);
+        grid.setColumnCount(columns);
         String[] names = {"Files", "Settings", "Display", "Notes", "PDF", "All apps"};
         String[] symbols = {"▤", "⚙", "▣", "✎", "▧", "＋"};
         for (int i = 0; i < names.length; i++) {
@@ -107,7 +119,7 @@ public class MainActivity extends Activity {
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = 0;
             lp.height = dp(92);
-            lp.columnSpec = GridLayout.spec(i % 3, 1f);
+            lp.columnSpec = GridLayout.spec(i % columns, 1f);
             lp.setMargins(dp(5), dp(7), dp(5), dp(7));
             grid.addView(tile, lp);
             tile.setOnClickListener(v -> openSection(name));
@@ -146,6 +158,25 @@ public class MainActivity extends Activity {
         item.setOnClickListener(v -> {
             if (action != null) openSection(action);
         });
+    }
+
+    private void showLayoutPicker() {
+        int selected = getSharedPreferences("ice_home", MODE_PRIVATE)
+                .getInt("desktop_columns", 3) == 2 ? 1 : 0;
+        new AlertDialog.Builder(this)
+                .setTitle("چیدمان فضای کاری")
+                .setSingleChoiceItems(new String[]{"سه‌ستونه", "دوستونه"}, selected,
+                        (dialog, which) -> {
+                            getSharedPreferences("ice_home", MODE_PRIVATE).edit()
+                                    .putInt("desktop_columns", which == 0 ? 3 : 2).apply();
+                            dialog.dismiss();
+                            if (clockView != null) clockView.removeCallbacks(clockUpdater);
+                            setContentView(createDesktop());
+                            updateClock();
+                            if (clockView != null) clockView.postDelayed(clockUpdater, 30000);
+                        })
+                .setNegativeButton("بستن", null)
+                .show();
     }
 
     private void openSection(String name) {
