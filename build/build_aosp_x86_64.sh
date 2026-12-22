@@ -4,7 +4,6 @@ set -Eeuo pipefail
 ROOT="${AOSP_WORKSPACE:-$HOME/iceos-aosp}"
 JOBS="${BUILD_JOBS:-$(nproc)}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-PRODUCT_OUT="$ROOT/out/target/product/generic_x86_64"
 
 if ! [[ "$JOBS" =~ ^[1-9][0-9]*$ ]]; then
   echo "ERROR: BUILD_JOBS must be a positive integer." >&2
@@ -21,6 +20,9 @@ if [[ ! -d "$ROOT/build/make" || ! -f "$ROOT/build/envsetup.sh" ]]; then
   echo "Run build/fetch_aosp.sh --sync on a capable Linux build host first." >&2
   exit 1
 fi
+
+ROOT="$(cd "$ROOT" && pwd)"
+PRODUCT_OUT="$ROOT/out/target/product/generic_x86_64"
 
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$ROOT"
 
