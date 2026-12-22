@@ -32,7 +32,7 @@ The repository now includes source-level prototypes for:
 - IceHome: launcher-style workspace.
 - IceExplorer: user-selected file and folder access.
 - IceSettings: Android settings dashboard.
-- IceDock: standalone shortcut launcher.
+- IceDock: configurable app shortcut bar with saved pins; still a standalone activity, not a persistent system taskbar.
 - IceControlCenter: quick links to Android system settings.
 - IceNotes: touch/stylus sketch canvas with PNG export.
 - IcePDF: PDF page viewer with freehand markup and annotated-page PNG export.
