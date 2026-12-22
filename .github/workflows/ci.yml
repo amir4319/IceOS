@@ -48,6 +48,14 @@ jobs:
           test -f apps/IceSettings/AndroidManifest.xml
           test -f apps/IceSettings/src/com/iceos/settings/MainActivity.java
           test -f apps/IceSettings/README.md
+          test -f apps/IceDock/Android.bp
+          test -f apps/IceDock/AndroidManifest.xml
+          test -f apps/IceDock/src/com/iceos/dock/MainActivity.java
+          test -f apps/IceDock/README.md
+          test -f apps/IceControlCenter/Android.bp
+          test -f apps/IceControlCenter/AndroidManifest.xml
+          test -f apps/IceControlCenter/src/com/iceos/controlcenter/MainActivity.java
+          test -f apps/IceControlCenter/README.md
 
       - name: Validate architecture metadata
         run: |
@@ -71,6 +79,13 @@ jobs:
           grep -q 'name: "IceSettings"' apps/IceSettings/Android.bp
           grep -q 'package="com.iceos.settings"' apps/IceSettings/AndroidManifest.xml
           grep -q 'ACTION_WIFI_SETTINGS' apps/IceSettings/src/com/iceos/settings/MainActivity.java
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IceDock/AndroidManifest.xml"); ET.parse("apps/IceControlCenter/AndroidManifest.xml")'
+          grep -q 'name: "IceDock"' apps/IceDock/Android.bp
+          grep -q 'package="com.iceos.dock"' apps/IceDock/AndroidManifest.xml
+          grep -q 'getLaunchIntentForPackage' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'name: "IceControlCenter"' apps/IceControlCenter/Android.bp
+          grep -q 'package="com.iceos.controlcenter"' apps/IceControlCenter/AndroidManifest.xml
+          grep -q 'ACTION_BLUETOOTH_SETTINGS' apps/IceControlCenter/src/com/iceos/controlcenter/MainActivity.java
 
       - name: Validate shell scripts
         run: |
