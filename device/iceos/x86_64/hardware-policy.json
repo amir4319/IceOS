@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "product": "IceOS Generic PC",
+  "architecture": "x86_64",
+  "cpu_vendors": ["GenuineIntel", "AuthenticAMD"],
+  "boot": {
+    "uefi": "primary",
+    "legacy_bios": "best_effort",
+    "secure_boot": "report_only"
+  },
+  "graphics": {
+    "preferred": ["intel_mesa", "amd_mesa"],
+    "fallback_required": true,
+    "unsupported_device_behavior": "retain_basic_display_when_available"
+  },
+  "storage": ["nvme", "sata_ahci", "usb_mass_storage"],
+  "input": ["usb_hid", "keyboard", "mouse", "touchpad", "touchscreen_when_supported"],
+  "network": ["ethernet", "wifi_nl80211", "bluetooth_when_supported"],
+  "inventory": {
+    "enabled": true,
+    "output": "/data/vendor/iceos/hardware/summary.txt",
+    "exclude": ["serial_numbers", "mac_addresses", "disk_uuids", "user_data"]
+  },
+  "safety": {
+    "automatic_partitioning": false,
+    "automatic_disk_formatting": false,
+    "disable_security_for_compatibility": false,
+    "disable_networking_for_resource_profiles": false
+  }
+}
