@@ -43,9 +43,6 @@ jobs:
             -d /tmp/iceos-javac platform/launcher3/IceDockRepository.java platform/launcher3/IceDockPinOrder.java
           mkdir -p /tmp/iceos-pin-test
           javac -source 8 -target 8 -d /tmp/iceos-pin-test platform/launcher3/IceDockPinOrder.java build/tests/IceDockPinOrderTest.java
-          java -cp /tmp/iceos-pin-test IceDockPinOrderTest platform/launcher3/IceDockPinOrder.java
-          mkdir -p /tmp/iceos-pin-test
-          javac -source 8 -target 8 -d /tmp/iceos-pin-test platform/launcher3/IceDockPinOrder.java build/tests/IceDockPinOrderTest.java
           java -cp /tmp/iceos-pin-test IceDockPinOrderTest
 
       - name: Check required project files
