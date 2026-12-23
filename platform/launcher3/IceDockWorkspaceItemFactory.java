@@ -4,7 +4,9 @@ import android.content.Context;
 import android.content.pm.LauncherActivityInfo;
 import android.os.UserHandle;
 
+import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.LauncherSettings.Favorites;
+import com.android.launcher3.icons.cache.CacheLookupFlag;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 
@@ -39,7 +41,10 @@ public final class IceDockWorkspaceItemFactory {
             if (!user.equals(activity.getUser())) continue;
             WorkspaceItemInfo item;
             try {
-                item = new AppInfo(context, activity, user).makeWorkspaceItem(context);
+                AppInfo appInfo = new AppInfo(context, activity, user);
+                LauncherAppState.getInstance(context).getIconCache().getTitleAndIcon(
+                        appInfo, activity, CacheLookupFlag.DEFAULT_LOOKUP_FLAG);
+                item = appInfo.makeWorkspaceItem(context);
             } catch (RuntimeException exception) {
                 // A package can disappear between resolution and model conversion.
                 continue;
