@@ -31,7 +31,10 @@ import java.util.List;
 public class MainActivity extends Activity {
     private LinearLayout appList;
     private TextView status;
-    private List<ResolveInfo> launchableApps = new ArrayList<>();\n    private static final String PREFS = "ice_window";\n    private static final String KEY_ADJACENT = "prefer_adjacent";\n    private Button modeButton;
+    private List<ResolveInfo> launchableApps = new ArrayList<>();
+    private static final String PREFS = "ice_window";
+    private static final String KEY_ADJACENT = "prefer_adjacent";
+    private Button modeButton;
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
