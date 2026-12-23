@@ -33,6 +33,10 @@ IMAGE_TYPE="$(file -b -- "$SYSTEM_IMAGE")"
 case "$IMAGE_TYPE" in
   *"Android sparse image"*|*"ext2 filesystem data"*|*"ext3 filesystem data"*|*"ext4 filesystem data"*)
     echo "system.img type: $IMAGE_TYPE"
+    if [[ "$IMAGE_TYPE" == *"Android sparse image"* ]]; then
+      command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is required to validate Android sparse images." >&2; exit 1; }
+      python3 "$SCRIPT_DIR/validate_android_sparse_image.py" "$SYSTEM_IMAGE"
+    fi
     ;;
   *)
     echo "ERROR: system.img is not recognized as an Android sparse or ext filesystem image." >&2
