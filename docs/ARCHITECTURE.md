@@ -2,27 +2,22 @@
 
 ## 1. Project overview
 
-IceOS is an AOSP-based desktop operating-system project targeting mainstream x86_64 personal computers with Intel or AMD processors.
+IceOS is an AOSP-based desktop operating system targeting mainstream x86_64 PCs with Intel or AMD processors.
 
 ## 2. Core platform
 
-- Android Open Source Project (AOSP)
-- x86_64 architecture
-- PC-oriented Linux kernel and driver integration (not yet implemented)
-- Android application compatibility
+- AOSP-based Android platform
+- BlissOS / Android-x86 generic PC device integration
+- Generic x86_64 PC kernel and Mesa/DRM stack from the selected upstream manifest
+- IceOS applications and desktop overlays layered as a separate product
 
 ## 3. Hardware scope
 
-The target is a broad range of desktops, laptops, mini PCs, and virtual machines—not a specific ThinkPad or other single model.
+The target includes desktops, laptops, mini PCs, and supported virtual machines—not a single computer model.
 
-Initial compatibility work prioritizes:
-- UEFI boot on standard x86_64 systems
-- Intel and AMD CPUs
-- Intel/AMD integrated graphics with a safe fallback display mode
-- SATA/AHCI, NVMe, USB storage and common USB input
-- Common Ethernet, Wi-Fi, Bluetooth, and HDA/USB audio devices
+The first compatibility baseline is UEFI and x86_64-v2 CPU support. The current upstream generic PC board uses Sandy Bridge-class CPU features. Intel/AMD graphics, common SATA/NVMe controllers, USB HID devices, and standard PCI/USB peripherals are prioritized. Wi-Fi, Bluetooth, audio, touch, sleep, and discrete GPUs must be tested by chipset/model.
 
-Hardware support remains unverified until each component passes the test matrix in [PC_COMPATIBILITY.md](PC_COMPATIBILITY.md). Discrete GPUs, legacy BIOS, suspend/resume, and unusual wireless chipsets require separate validation.
+See [PC_COMPATIBILITY.md](PC_COMPATIBILITY.md) for the live-boot matrix and current limitations.
 
 ## 4. System components
 
@@ -41,23 +36,23 @@ Hardware support remains unverified until each component passes the test matrix 
 
 ## 5. Build infrastructure
 
-- GitHub source management and lightweight CI
-- AOSP source synchronization
-- Reproducible build metadata
-- Generic x86_64 emulator product for early development
-- A real PC kernel, bootable live image, and installer remain future work
+- BlissOS/Android-x86 PC manifest, based on AOSP
+- GitHub Actions for lightweight source validation
+- Generic x86_64 PC product layered on upstream `device/generic/x86_64_tablet`
+- Build revision recording through `repo manifest -r`
+- Full source build and live-image validation remain pending
 
 ## 6. Boot and installation
 
-- UEFI first
-- Legacy BIOS support to be investigated
-- Dual boot and existing-OS preservation are design requirements
+- UEFI-first live boot
+- Legacy BIOS support is not promised
+- Dual boot and preservation of existing operating systems are design requirements
 - Partition changes require explicit confirmation
 - Live USB testing must precede installation
 
 ## 7. Graphics and devices
 
-Intel and AMD integrated graphics are the first compatibility focus. GPU acceleration, storage, network, audio, input, power management, and external display support must be verified across multiple hardware families before release.
+The upstream board configuration includes Mesa/DRM paths for Intel and AMD graphics and selected Nouveau support. This is a driver starting point, not a universal compatibility guarantee. GPU acceleration, storage, network, audio, input, power management, and external displays must be tested across multiple hardware families.
 
 ## 8. Security
 
@@ -69,4 +64,4 @@ Intel and AMD integrated graphics are the first compatibility focus. GPU acceler
 
 ## 9. Development status
 
-The repository contains application prototypes and an AOSP generic x86_64 emulator development product. It does not yet contain a complete PC kernel/driver bundle, bare-metal boot chain, live ISO, or installer.
+IceOS now has a generic PC-oriented Android build base selected in its manifest and a product overlay for its apps. No full IceOS build, verified bootable ISO, production installer, or certified hardware matrix has been completed.
