@@ -20,7 +20,7 @@ Android 17's persistent desktop taskbar is implemented in Launcher3 Quickstep, n
 - The branch-specific integration plan is in [LAUNCHER3_TASKBAR_INTEGRATION.md](LAUNCHER3_TASKBAR_INTEGRATION.md).
 - The read-only AOSP inspector now searches Launcher3 taskbar and display-lifecycle sources alongside SystemUI, Shell, task organizer, and framework configuration.
 
-**Not yet complete:** no Launcher3 patch has been applied to a full Android 17 checkout; no Launcher3 Quickstep Soong build or physical-PC boot test has been performed. No AOSP image or bootable installer has been produced.
+**Not yet complete:** no Launcher3 patch has been applied to a full Android 17 checkout; no Launcher3 Quickstep Soong build or physical-PC boot test has been performed. No IceOS PC image or bootable installer has been produced.
 
 ## Required before a general-PC release
 1. Complete a full build from the selected BlissOS PC manifest and record `repo manifest -r`.
@@ -62,7 +62,7 @@ These are not yet included in a product image, compiled against the AOSP tree, i
 
 CI now compiles the Java source of all eight app modules against the Android 35 SDK. This verifies Java/API compilation at the SDK level, but does not replace a Soong build inside AOSP.
 
-A staging helper now copies the eight Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. The product's own `device.mk` explicitly includes its desktop overlay and feature declaration; the staging helper copies these files without modifying upstream AOSP product files. The selected PC manifest includes Android 17-based platform sources plus the Android-x86 device, kernel, Mesa, and boot integration. The staging helper is covered by a temporary-tree integration test, but it has not yet been run against a complete initialized AOSP source tree.
+A staging helper copies the eight Java app modules into `vendor/iceos/apps` inside the initialized generic PC source tree and generates a `PRODUCT_PACKAGES` makefile snippet. The IceOS product inherits the upstream PC device and adds its own desktop overlay and feature declaration without modifying upstream product files. The selected PC manifest includes Android 17-based platform sources plus the Android-x86 device, kernel, Mesa, and boot integration. The staging helper is covered by a temporary-tree integration test, but it has not yet been run against a complete initialized AOSP source tree.
 
 
 ## Registered x86_64 development product
@@ -100,5 +100,5 @@ Verified on 2026-12-23:
 - The Launcher3 integration helper fixture test passed, including manifest permission insertion, repeat-run idempotence, and rejection of an unsupported source layout.
 - AOSP staging, desktop source-inspector, and other repository helper tests passed.
 
-This validates repository scripts and Java compilation against Android SDK APIs only. It does not validate a full Launcher3 Soong build, a booted AOSP image, or ThinkPad hardware.
+This validates repository scripts and Java compilation against Android SDK APIs only. It does not validate a full Launcher3 Soong build, a booted IceOS PC image, or compatibility on physical computers.
 
