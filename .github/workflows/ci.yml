@@ -69,6 +69,9 @@ jobs:
           test -f build/validate_pc_iso.sh
           test -f build/build_pc_iso.sh
           test -f build/test_build_pc_iso.sh
+          test -f build/build_experimental_iso.sh
+          test -f build/test_build_experimental_iso.sh
+          test -f docs/EXPERIMENTAL_ISO.md
           test -f docs/PC_ISO_TESTING.md
           test -f build/test_validate_aosp_output.sh
           test -f build/record_build_manifest.sh
@@ -332,6 +335,7 @@ jobs:
           bash build/test_validate_aosp_output.sh
           bash build/test_validate_pc_iso.sh
           bash build/test_build_pc_iso.sh
+          bash build/test_build_experimental_iso.sh
 
       - name: Report success
         run: echo "IceOS repository and build tooling validation passed."
