@@ -36,13 +36,7 @@ public final class DockStateProvider extends ContentProvider {
         }
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, 0);
         String stored = prefs.getString(KEY_PINS, DEFAULT_PINS);
-        Set<String> packages = new LinkedHashSet<>();
-        if (stored != null && !stored.trim().isEmpty()) {
-            for (String item : stored.split(",")) {
-                String value = item.trim();
-                if (!value.isEmpty()) packages.add(value);
-            }
-        }
+        java.util.List<String> packages = DockPinList.parse(stored);
 
         MatrixCursor cursor = new MatrixCursor(
                 new String[] { COLUMN_PACKAGE, COLUMN_POSITION });
