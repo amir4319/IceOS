@@ -59,6 +59,7 @@ DEST_PRODUCTS="$DEST_ROOT/products"
 DEST_LAUNCHER3="$DEST_ROOT/platform/launcher3"
 DEST_DEVICE="$AOSP_ROOT/device/iceos/x86_64"
 STAGING_MARKER="$DEST_ROOT/.iceos-managed-staging"
+DEVICE_STAGING_MARKER="$DEST_DEVICE/.iceos-managed-staging"
 
 APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow)
 [[ -f "$SOURCE_ROOT/apps/Android.bp" ]] || {
@@ -86,13 +87,24 @@ if [[ -e "$DEST_ROOT" && ! -f "$STAGING_MARKER" ]]; then
   echo "Refusing to modify an existing, unmanaged destination: $DEST_ROOT" >&2
   exit 1
 fi
-if [[ -L "$DEST_ROOT" || -L "$DEST_APPS" || -L "$DEST_PRODUCTS" || -L "$DEST_LAUNCHER3" || -L "$DEST_DEVICE" ]]; then
-  echo "Refusing symlinked IceOS staging destination paths." >&2
+if [[ -e "$DEST_DEVICE" && ! -f "$DEVICE_STAGING_MARKER" ]]; then
+  echo "Refusing to modify an existing, unmanaged device destination: $DEST_DEVICE" >&2
+  exit 1
+fi
+for path in "$DEST_ROOT" "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_LAUNCHER3" "$DEST_DEVICE"; do
+  if [[ -L "$path" ]]; then
+    echo "Refusing symlinked IceOS staging destination: $path" >&2
+    exit 1
+  fi
+done
+if [[ -e "$DEST_LAUNCHER3/IceDockRepository.java" && ! -f "$STAGING_MARKER" ]]; then
+  echo "Refusing to overwrite an unmanaged Launcher3 bridge source." >&2
   exit 1
 fi
 
 mkdir -p "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_LAUNCHER3" "$DEST_DEVICE"
 printf '%s\n' "Managed by build/stage_apps_into_aosp.sh" > "$STAGING_MARKER"
+printf '%s\n' "Managed by build/stage_apps_into_aosp.sh" > "$DEVICE_STAGING_MARKER"
 cp "$SOURCE_ROOT/apps/Android.bp" "$DEST_APPS/Android.bp"
 for app in "${APPS[@]}"; do
   rm -rf "$DEST_APPS/$app"
