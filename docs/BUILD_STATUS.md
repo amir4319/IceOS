@@ -10,6 +10,16 @@
 ## Current milestone: source-build preparation
 The build script now stages IceOS modules and the product configuration, then targets `iceos_x86_64-userdebug`. This inherits AOSP's generic x86_64 development/emulator configuration. It is useful for validating the source build and early IceOS framework work, but it does not produce a verified bare-metal ThinkPad T530 installer.
 
+## SystemUI taskbar implementation progress
+
+- The IceDock provider exposes the ordered pinned-package model to a signature-authorized SystemUI client.
+- `IceDockCoreStartable` starts the repository observer and updates `IceDockTaskbarView` whenever the pinned list changes.
+- `IceDockTaskbarView` renders pinned application icons and labels and launches the selected package when clicked. The view is deliberately not attached to an arbitrary overlay window.
+- The guarded integration helper stages the repository, view, CoreStartable and Dagger binding into the Android 17 SystemUI source tree.
+- The helper and staging scripts have fixture tests; CI compiles the reusable view and repository against Android SDK APIs.
+
+**Not yet complete:** the view is not visible on screen until it is attached to the exact Android 17 desktop SystemUI window host. Running-task discovery, focus/minimize/close controls, display lifecycle, and a full SystemUI Soong build remain outstanding. No AOSP image or bootable installer has been produced.
+
 ## Required before a T530 boot image
 1. Run hardware inventory on the actual T530 and review the report locally.
 2. Select and pin an AOSP release/manifest after checking target availability.
