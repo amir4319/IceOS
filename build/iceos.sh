@@ -33,7 +33,7 @@ Options:
 
 Profiles:
   standard           Conservative 64 GiB RAM host guard.
-  16gb               Best-effort constrained profile: 14 GiB visible RAM, 24 GiB swap,
+  16gb               Best-effort constrained profile: 12 GiB visible RAM, 24 GiB swap,
                      and one parallel build job. It may still fail or be very slow.
 
 The pipeline stages IceOS apps/product, builds iceos_x86_64-userdebug,
