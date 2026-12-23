@@ -37,7 +37,7 @@ BOARD_MESA3D_GALLIUM_DRIVERS := crocus iris i915 nouveau r600 radeonsi
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 BOARD
 : > "$TMP/aosp/device/generic/x86_64_tablet/device.mk"
-: > "$TMP/aosp/kernel/x86/zenith/Makefile"
+printf '%s\n' 'VERSION = 6.18.21' > "$TMP/aosp/kernel/x86/zenith/Makefile"
 printf '%s\n' 'upstream sentinel: must remain unchanged' > "$TMP/aosp/device/UPSTREAM_SENTINEL"
 
 # Run twice to verify repeatable staging.
