@@ -68,8 +68,8 @@ trap 'rm -f "$TMP"' EXIT
         "SystemUI service") pattern='class SystemUIService|SystemUIService' ;;
         "Shell initialization") pattern='class ShellInit|interface ShellInit|WMShell' ;;
         "Task organizer") pattern='TaskOrganizerController|TaskOrganizer|registerTaskOrganizer' ;;
-        "Desktop mode") pattern='DesktopModeController|DesktopMode|FreeformTaskListener|DesktopTasksController' ;;
-        *) pattern='config_isDesktopModeSupported|config_supportsMultiWindow|config_enterDesktopByDefaultOnFreeformDisplay' ;;
+        "Desktop mode") pattern='DesktopModeController|DesktopMode|FreeformTaskListener|DesktopTasksController|config_enableDesktopFeatureSet' ;;
+        *) pattern='config_isDesktopModeSupported|config_supportsMultiWindow|config_canInternalDisplayHostDesktops|config_enterDesktopByDefaultOnFreeformDisplay|config_showHomeBehindDesktop|config_maxDesktopWindowingActiveTasks' ;;
       esac
       while IFS=: read -r file line text; do
         printf '%s:%s:%s\n' "${file#"$AOSP_ROOT/"}" "$line" "$text"
