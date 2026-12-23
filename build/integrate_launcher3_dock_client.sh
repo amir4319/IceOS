@@ -36,6 +36,7 @@ RESOLVER_DEST="$DEST_DIR/IceDockActivityResolver.java"
 MERGE_DEST="$DEST_DIR/IceDockPinMerge.java"
 FACTORY_DEST="$DEST_DIR/IceDockWorkspaceItemFactory.java"
 CONTROLLER_DEST="$DEST_DIR/IceDockTaskbarPinController.java"
+MATCHER_DEST="$DEST_DIR/IceDockHotseatMatcher.java"
 PERMISSION="com.iceos.permission.READ_DOCK_STATE"
 SOURCE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockRepository.java"
@@ -46,8 +47,9 @@ FACTORY_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockWorkspaceItemFactory.java
 TASKBAR_CALLBACKS="$LAUNCHER/quickstep/src/com/android/launcher3/taskbar/TaskbarModelCallbacks.java"
 TASKBAR_PATCHER="$SOURCE_ROOT/build/patch_launcher3_taskbar_model_callbacks.py"
 CONTROLLER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockTaskbarPinController.java"
+MATCHER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockHotseatMatcher.java"
 
-for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE" "$RESOLVER_SOURCE" "$MERGE_SOURCE" "$FACTORY_SOURCE" "$CONTROLLER_SOURCE" "$TASKBAR_CALLBACKS" "$TASKBAR_PATCHER"; do
+for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE" "$RESOLVER_SOURCE" "$MERGE_SOURCE" "$FACTORY_SOURCE" "$CONTROLLER_SOURCE" "$MATCHER_SOURCE" "$TASKBAR_CALLBACKS" "$TASKBAR_PATCHER"; do
   [[ -f "$file" ]] || { echo "Missing required Launcher3 integration input: $file" >&2; exit 1; }
 done
 
@@ -64,7 +66,7 @@ grep -Fq 'quickstep/AndroidManifest.xml' "$BP" || {
   echo "Quickstep manifest is not referenced by Android.bp" >&2; exit 1;
 }
 
-for pair in "$ORDER_SOURCE:$ORDER_DEST" "$RESOLVER_SOURCE:$RESOLVER_DEST" "$MERGE_SOURCE:$MERGE_DEST" "$FACTORY_SOURCE:$FACTORY_DEST" "$CONTROLLER_SOURCE:$CONTROLLER_DEST" "$SOURCE:$DEST"; do
+for pair in "$ORDER_SOURCE:$ORDER_DEST" "$RESOLVER_SOURCE:$RESOLVER_DEST" "$MERGE_SOURCE:$MERGE_DEST" "$FACTORY_SOURCE:$FACTORY_DEST" "$CONTROLLER_SOURCE:$CONTROLLER_DEST" "$MATCHER_SOURCE:$MATCHER_DEST" "$SOURCE:$DEST"; do
   src="${pair%%:*}"; dst="${pair#*:}"
   if [[ -f "$dst" ]] && ! cmp -s "$src" "$dst"; then
     echo "Refusing to overwrite a different Launcher3 IceDock source: $dst" >&2
@@ -142,7 +144,7 @@ if not certificates:
     bp.write_text(bp_source, encoding="utf-8")
 PY
 mkdir -p "$DEST_DIR"
-for pair in "$CONTROLLER_SOURCE:$CONTROLLER_DEST" "$SOURCE:$DEST" "$ORDER_SOURCE:$ORDER_DEST" "$RESOLVER_SOURCE:$RESOLVER_DEST" "$MERGE_SOURCE:$MERGE_DEST" "$FACTORY_SOURCE:$FACTORY_DEST"; do
+for pair in "$CONTROLLER_SOURCE:$CONTROLLER_DEST" "$MATCHER_SOURCE:$MATCHER_DEST" "$SOURCE:$DEST" "$ORDER_SOURCE:$ORDER_DEST" "$RESOLVER_SOURCE:$RESOLVER_DEST" "$MERGE_SOURCE:$MERGE_DEST" "$FACTORY_SOURCE:$FACTORY_DEST"; do
   src="${pair%%:*}"; dst="${pair#*:}"
   [[ -f "$dst" ]] || cp "$src" "$dst"
 done
