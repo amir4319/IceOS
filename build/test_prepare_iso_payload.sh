@@ -7,16 +7,48 @@ trap 'rm -rf "$TMP"' EXIT
 
 bash "$SCRIPT" --help >/dev/null
 if bash "$SCRIPT" >/dev/null 2>&1; then
-  echo "ERROR: missing arguments were accepted." >&2
-  exit 1
+  echo "ERROR: missing arguments were accepted." >&2; exit 1
 fi
 mkdir "$TMP/apks"
 if bash "$SCRIPT" --apk-dir "$TMP/missing" --output-dir "$TMP/out" >/dev/null 2>&1; then
-  echo "ERROR: missing APK directory was accepted." >&2
-  exit 1
+  echo "ERROR: missing APK directory was accepted." >&2; exit 1
 fi
 if bash "$SCRIPT" --apk-dir "$TMP/apks" --output-dir "$TMP/out" >/dev/null 2>&1; then
-  echo "ERROR: empty APK directory was accepted." >&2
-  exit 1
+  echo "ERROR: empty APK directory was accepted." >&2; exit 1
 fi
-echo "ISO APK payload argument guards passed."
+
+# Stub Android build-tools to exercise packaging logic without pretending to
+# validate real APK contents or cryptographic signatures.
+mkdir -p "$TMP/bin" "$TMP/input" "$TMP/success"
+cat > "$TMP/bin/aapt" <<'AAPT'
+#!/usr/bin/env bash
+set -e
+[[ "$1" == "dump" && "$2" == "badging" ]]
+case "$(basename "$3")" in
+  duplicate.apk) pkg="com.iceos.demo" ;;
+  *) pkg="com.iceos.$(basename "$3" .apk)" ;;
+esac
+printf "package: name='%s' versionCode='1' versionName='1'\n" "$pkg"
+AAPT
+cat > "$TMP/bin/apksigner" <<'SIGNER'
+#!/usr/bin/env bash
+[[ "$1" == "verify" ]]
+SIGNER
+chmod +x "$TMP/bin/aapt" "$TMP/bin/apksigner"
+printf 'synthetic-not-an-apk\n' > "$TMP/input/home.apk"
+PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/input" --output-dir "$TMP/success"
+grep -q $'^home.apk\tcom.iceos.home\t[0-9a-f]\{64\}\tverified$' "$TMP/success/iceos-apks.tsv"
+cmp "$TMP/input/home.apk" "$TMP/success/APKS/home.apk"
+
+mkdir -p "$TMP/collision"; echo keep > "$TMP/collision/keep.txt"
+if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/input" --output-dir "$TMP/collision" >/dev/null 2>&1; then
+  echo "ERROR: non-empty output directory was accepted." >&2; exit 1
+fi
+[[ -f "$TMP/collision/keep.txt" ]]
+
+mkdir -p "$TMP/duplicates"; : > "$TMP/input/duplicate.apk"
+if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/input" --output-dir "$TMP/duplicates" >/dev/null 2>&1; then
+  echo "ERROR: duplicate package names were accepted." >&2; exit 1
+fi
+
+echo "ISO APK payload argument and packaging tests passed."
