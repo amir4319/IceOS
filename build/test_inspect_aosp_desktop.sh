@@ -73,4 +73,17 @@ grep -q 'config_canInternalDisplayHostDesktops' "$REPORT"
 grep -q 'config_showHomeBehindDesktop' "$REPORT"
 [[ -f "$AOSP/build/envsetup.sh" ]]
 [[ ! -e "$AOSP/vendor" ]]
-echo "PASS AOSP desktop inspector fixture"
+
+# Missing callback/view symbols must be reported, not silently treated as supported.
+NEG="$TMP/negative-aosp"
+NEG_TASKBAR="$NEG/packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar"
+mkdir -p "$NEG/build" "$NEG_TASKBAR"
+: > "$NEG/build/envsetup.sh"
+printf '%s\n' 'class TaskbarModelCallbacks { void commitItemsToUI() {} }' > "$NEG_TASKBAR/TaskbarModelCallbacks.java"
+printf '%s\n' 'class TaskbarView { void updateItems() {} }' > "$NEG_TASKBAR/TaskbarView.java"
+NEG_REPORT="$TMP/negative-report.md"
+bash "$ROOT/build/inspect_aosp_desktop.sh" --aosp-root "$NEG" --output "$NEG_REPORT"
+grep -q 'TaskbarModelCallbacks: found commitItemsToUI' "$NEG_REPORT"
+grep -q 'TaskbarModelCallbacks: MISSING updateHotseatItemInfos' "$NEG_REPORT"
+grep -q 'TaskbarView: MISSING mHotseatIconsContainer' "$NEG_REPORT"
+echo "PASS AOSP desktop inspector positive and negative fixtures"
