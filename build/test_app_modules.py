@@ -80,6 +80,26 @@ def main():
                 f"{module}: Java package declaration mismatch")
         require("class MainActivity" in java,
                 f"{module}: MainActivity class missing")
+        if module == "IceHome":
+            permission = "com.iceos.permission.READ_DOCK_STATE"
+            home_permissions = [node for node in root.findall("uses-permission")
+                                if node.attrib.get(ANDROID + "name") == permission]
+            require(len(home_permissions) == 1,
+                    "IceHome: must declare the IceDock signature-protected read permission")
+            require('certificate: "platform"' in bp,
+                    "IceHome: must share the platform certificate with IceDock provider")
+            queries = root.find("queries")
+            require(queries is not None and any(
+                node.tag == "provider"
+                and node.attrib.get("authorities") == "com.iceos.dock.provider"
+                for node in queries),
+                "IceHome: provider authority must be visible under package visibility")
+            for token in ("DOCK_PINS_URI", "registerContentObserver",
+                          "unregisterContentObserver", "refreshDockPins()",
+                          "renderDockPins(List<String> packages)",
+                          "com.iceos.dock", "FLAG_ACTIVITY_LAUNCH_ADJACENT"):
+                require(token in java, f"IceHome: missing live IceDock integration {token}")
+
         if module == "IceExplorer":
             for token in ("searchBox.setHint", "listFolderContents()",
                           "java.util.Locale.ROOT", "contains(filter)",
