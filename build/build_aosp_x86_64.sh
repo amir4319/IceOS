@@ -22,6 +22,7 @@ if [[ ! -d "$ROOT/build/make" || ! -f "$ROOT/build/envsetup.sh" ]]; then
 fi
 
 ROOT="$(cd "$ROOT" && pwd)"
+bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$ROOT"
 PRODUCT_OUT="$ROOT/out/target/product/generic_x86_64"
 
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$ROOT"
