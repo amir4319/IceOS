@@ -10,15 +10,17 @@
 ## Current milestone: source-build preparation
 The build script now stages IceOS modules and the product configuration, then targets `iceos_x86_64-userdebug`. This inherits AOSP's generic x86_64 development/emulator configuration. It is useful for validating the source build and early IceOS framework work, but it does not produce a verified bare-metal ThinkPad T530 installer.
 
-## SystemUI taskbar implementation progress
+## Taskbar integration progress
 
-- The IceDock provider exposes the ordered pinned-package model to a signature-authorized SystemUI client.
-- `IceDockCoreStartable` starts the repository observer and updates `IceDockTaskbarView` whenever the pinned list changes.
-- `IceDockTaskbarView` renders pinned application icons and labels and launches the selected package when clicked. The view is deliberately not attached to an arbitrary overlay window.
-- The guarded integration helper stages the repository, view, CoreStartable and Dagger binding into the Android 17 SystemUI source tree.
-- The helper and staging scripts have fixture tests; CI compiles the reusable view and repository against Android SDK APIs.
+Android 17's persistent desktop taskbar is implemented in Launcher3 Quickstep, not as a standalone SystemUI dock. The current product direction is to extend the existing Launcher3 taskbar and preserve its display lifecycle, recent/running-task behavior, and window attachment.
 
-**Not yet complete:** the view is not visible on screen until it is attached to the exact Android 17 desktop SystemUI window host. Running-task discovery, focus/minimize/close controls, display lifecycle, and a full SystemUI Soong build remain outstanding. No AOSP image or bootable installer has been produced.
+- IceDock remains the user-facing pinned-app editor and exposes ordered pins through a signature-protected read-only provider.
+- The standalone IceDock activity is not a persistent system taskbar.
+- The earlier SystemUI CoreStartable/view implementation is experimental scaffolding only and is explicitly superseded; it must not be wired as a second visible taskbar.
+- The branch-specific integration plan is in [LAUNCHER3_TASKBAR_INTEGRATION.md](LAUNCHER3_TASKBAR_INTEGRATION.md).
+- The read-only AOSP inspector now searches Launcher3 taskbar and display-lifecycle sources alongside SystemUI, Shell, task organizer, and framework configuration.
+
+**Not yet complete:** no Launcher3 patch has been applied to a full Android 17 checkout; no Launcher3 Quickstep Soong build or emulator boot test has been performed. No AOSP image or bootable installer has been produced.
 
 ## Required before a T530 boot image
 1. Run hardware inventory on the actual T530 and review the report locally.
