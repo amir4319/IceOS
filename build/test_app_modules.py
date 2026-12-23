@@ -85,6 +85,9 @@ def main():
                           "java.util.Locale.ROOT", "contains(filter)",
                           "موردی با این عبارت پیدا نشد"):
                 require(token in java, f"IceExplorer: missing current-folder search feature {token}")
+            for token in ("copyDocumentToCurrentFolder", "DocumentsContract.copyDocument",
+                          "کپی به این پوشه", "ارائه‌دهنده ممکن است این عملیات را پشتیبانی نکند"):
+                require(token in java, f"IceExplorer: missing safe copy feature {token}")
 
         if module == "IceDock":
             provider_path = folder / "src" / Path(*package.split(".")) / "DockStateProvider.java"
