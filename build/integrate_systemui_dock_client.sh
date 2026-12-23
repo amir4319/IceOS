@@ -37,6 +37,17 @@ DEST_DIR="$SYSTEMUI/src/com/android/systemui/iceos"
 DEST="$DEST_DIR/IceDockRepository.java"
 PERMISSION='com.iceos.permission.READ_DOCK_STATE'
 
+# Never read or write through symlinked SystemUI parents or destination paths.
+for path in "$AOSP_ROOT/frameworks" "$AOSP_ROOT/frameworks/base" "$SYSTEMUI" \\
+            "$SYSTEMUI/src" "$SYSTEMUI/src/com" \\
+            "$SYSTEMUI/src/com/android" "$SYSTEMUI/src/com/android/systemui" \\
+            "$DEST_DIR" "$BP" "$MANIFEST" "$DEST"; do
+  if [[ -L "$path" ]]; then
+    echo "Refusing symlinked SystemUI integration path: $path" >&2
+    exit 1
+  fi
+done
+
 [[ -f "$BP" && -f "$MANIFEST" ]] || {
   echo "Missing SystemUI Android.bp or AndroidManifest.xml under $SYSTEMUI" >&2
   exit 1
