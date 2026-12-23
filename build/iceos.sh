@@ -12,14 +12,14 @@ Usage:
   bash build/iceos.sh [--sync] [--workspace PATH] [--jobs N]
 
 Options:
-  --sync             Synchronize AOSP sources before building (large download).
+  --sync             Synchronize the generic PC source tree before building (large download).
   --workspace PATH   AOSP workspace (default: ~/iceos-aosp).
   --jobs N           Parallel build/sync jobs (default: detected CPU count).
   --help             Show this help.
 
 Without --sync, the script requires an already initialized AOSP source tree.
 It stages IceOS apps/product, builds iceos_x86_64-userdebug, validates system.img,
-and records a build manifest. This is an emulator/development image, not a bare-metal PC OS.
+and records a build manifest. This builds the generic PC product on the BlissOS/Android-x86 hardware base.
 USAGE
 }
 
@@ -72,5 +72,5 @@ AOSP_WORKSPACE="$WORKSPACE" \
   "$WORKSPACE/out/target/product/generic_x86_64"
 
 echo
-echo "IceOS x86_64 development build pipeline completed."
-echo "This does not create or validate a generic-PC installer or live ISO."
+echo "IceOS generic x86_64 PC build pipeline completed."
+echo "A successful build does not by itself prove bootability on all PCs; test the generated PC image on real hardware before creating an installer."
