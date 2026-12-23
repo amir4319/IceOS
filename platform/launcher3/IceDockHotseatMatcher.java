@@ -13,7 +13,10 @@ public final class IceDockHotseatMatcher {
      * Android user/profile. A matching package in another profile is distinct.
      */
     public static boolean isDuplicateForSameUser(ItemInfo candidate, ItemInfo existing) {
-        if (candidate == null || existing == null) return false;
+        if (candidate == null || existing == null
+                || candidate.user == null || existing.user == null) {
+            return false;
+        }
         String candidatePackage = candidate.getTargetPackage();
         return candidatePackage != null
                 && candidatePackage.equals(existing.getTargetPackage())
