@@ -29,7 +29,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-35"
+          packages: |
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Compile application Java sources against Android SDK
         run: |
@@ -55,6 +57,20 @@ jobs:
           java -cp /tmp/iceos-pin-test IceDockPinMergeTest
           bash build/test_launcher3_dock_profile_matcher.sh
           bash build/test_launcher3_dock_java_compile.sh
+
+      - name: Build and verify installable IceOS app preview APKs
+        run: |
+          bash build/build_preview_apks.sh --output "$RUNNER_TEMP/iceos-preview-apks"
+
+      - name: Upload IceOS app preview APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: IceOS-app-previews-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/iceos-preview-apks/*-preview.apk
+            ${{ runner.temp }}/iceos-preview-apks/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Check required project files
         run: |
@@ -116,6 +132,7 @@ jobs:
           test -f device/pc/hardware-test-matrix.json
           test -f build/validate_pc_hardware_matrix.py
           test -f build/test_remote_iso_workflow.py
+          test -f build/build_preview_apks.sh
           test -f .github/workflows/remote-pc-iso.yml
           test -f docs/REMOTE_BUILD_RUNNER.md
           test -f device/iceos/x86_64/android.software.freeform_window_management.xml
