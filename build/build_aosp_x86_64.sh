@@ -23,7 +23,7 @@ fi
 
 ROOT="$(cd "$ROOT" && pwd)"
 bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$ROOT"
-PRODUCT_OUT="$ROOT/out/target/product/generic_x86_64"
+PRODUCT_OUT="$ROOT/out/target/product/x86_64_tablet"
 
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$ROOT"
 bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$ROOT"
@@ -34,9 +34,9 @@ lunch iceos_x86_64-userdebug
 m -j"$JOBS"
 
 echo
-echo "IceOS x86_64 development/emulator build command completed."
+echo "IceOS generic x86_64 PC build command completed."
 echo "Expected output: $PRODUCT_OUT"
-echo "NOTICE: This inherits AOSP generic x86_64 emulator configuration. It is NOT a PC kernel, installer, or bootable bare-metal ISO."
+echo "PC boot, kernel, Mesa and device integration are inherited from the BlissOS/Android-x86 generic PC tree. Live-image and installer validation remain separate milestones."
 
 if [[ -f "$SCRIPT_DIR/validate_aosp_output.sh" ]]; then
   bash "$SCRIPT_DIR/validate_aosp_output.sh" "$PRODUCT_OUT"
