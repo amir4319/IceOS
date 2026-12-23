@@ -22,10 +22,9 @@ bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp"
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp"
 
 test -f "$TMP/aosp/vendor/iceos/apps/Android.bp"
-for source in IceDockRepository.java IceDockTaskbarView.java IceDockCoreStartable.java IceDockStartableModule.java; do
-  test -f "$TMP/aosp/vendor/iceos/platform/systemui/$source"
-  cmp "$REPO_ROOT/platform/systemui/$source" "$TMP/aosp/vendor/iceos/platform/systemui/$source"
-done
+test -f "$TMP/aosp/vendor/iceos/platform/launcher3/IceDockRepository.java"
+cmp "$REPO_ROOT/platform/launcher3/IceDockRepository.java" "$TMP/aosp/vendor/iceos/platform/launcher3/IceDockRepository.java"
+test ! -e "$TMP/aosp/vendor/iceos/platform/systemui/IceDockCoreStartable.java"
 
 for app in IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow; do
   test -f "$TMP/aosp/vendor/iceos/apps/$app/Android.bp"
