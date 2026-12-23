@@ -9,6 +9,7 @@ import com.android.launcher3.util.Executors;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
@@ -25,6 +26,7 @@ public final class IceDockTaskbarPinController implements AutoCloseable {
     private final Consumer<List<WorkspaceItemInfo>> onItemsChanged;
     private final IceDockRepository repository;
     private volatile boolean closed;
+    private final AtomicInteger generation = new AtomicInteger();
 
     public IceDockTaskbarPinController(
             Context context, UserHandle user, int maxItems,
@@ -57,12 +59,20 @@ public final class IceDockTaskbarPinController implements AutoCloseable {
 
     private void publish(List<String> packageNames) {
         if (closed) return;
-        List<LauncherActivityInfo> activities =
-                IceDockActivityResolver.resolve(context, user, packageNames);
-        List<WorkspaceItemInfo> items = IceDockWorkspaceItemFactory.create(
-                context, user, activities, 0, maxItems);
-        Executors.getTaskbarUiThread().execute(() -> {
-            if (!closed) onItemsChanged.accept(items);
+        final int requestGeneration = generation.incrementAndGet();
+        // Package resolution and icon-cache work can be expensive. Keep it off
+        // the taskbar UI thread, then apply only the newest completed snapshot.
+        Executors.MODEL_EXECUTOR.execute(() -> {
+            if (closed || requestGeneration != generation.get()) return;
+            List<LauncherActivityInfo> activities =
+                    IceDockActivityResolver.resolve(context, user, packageNames);
+            List<WorkspaceItemInfo> items = IceDockWorkspaceItemFactory.create(
+                    context, user, activities, 0, maxItems);
+            Executors.getTaskbarUiThread().execute(() -> {
+                if (!closed && requestGeneration == generation.get()) {
+                    onItemsChanged.accept(items);
+                }
+            });
         });
     }
 
@@ -70,6 +80,7 @@ public final class IceDockTaskbarPinController implements AutoCloseable {
     public void close() {
         if (closed) return;
         closed = true;
+        generation.incrementAndGet();
         repository.close();
     }
 }
