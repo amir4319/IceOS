@@ -13,17 +13,22 @@ try {
     if ($LASTEXITCODE -ne 0 -or -not $commit) {
         throw "Run this script inside a valid IceOS Git checkout."
     }
+    $commitText = [string]::Join("", @($commit)).Trim()
+    if ([string]::IsNullOrWhiteSpace($commitText)) {
+        throw "Git returned an empty source commit."
+    }
     $branch = (& git branch --show-current 2>$null)
-    if ($LASTEXITCODE -ne 0) { $branch = "" }
-    $dirty = (& git status --porcelain 2>$null)
+    if ($LASTEXITCODE -ne 0 -or $null -eq $branch) { $branch = "" }
+    $branchText = [string]::Join("", @($branch)).Trim()
+    $dirty = @(& git status --porcelain 2>$null)
     if ($LASTEXITCODE -ne 0) { throw "Unable to inspect Git working-tree status." }
 
     $handoff = [ordered]@{
         schema_version = 1
         project = "IceOS"
         repository = "https://github.com/amir4319/IceOS"
-        source_commit = $commit.Trim()
-        source_branch = $branch.Trim()
+        source_commit = $commitText
+        source_branch = $branchText
         working_tree_clean = (@($dirty).Count -eq 0)
         product = "iceos_x86_64-userdebug"
         build_target = "iso_img"
@@ -51,7 +56,7 @@ try {
     }
     $handoff | ConvertTo-Json -Depth 6 | Set-Content -Path $destination -Encoding UTF8
     Write-Output "Remote build handoff manifest: $destination"
-    Write-Output "Source commit: $($commit.Trim())"
+    Write-Output "Source commit: $commitText"
     Write-Output "Working tree clean: $($handoff.working_tree_clean)"
     if (-not $handoff.working_tree_clean) {
         Write-Warning "Working tree has uncommitted changes. They are not included in the source commit."

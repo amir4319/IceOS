@@ -1,0 +1,13 @@
+sh_binary {
+    name: "iceos-hw-init",
+    src: "iceos-hw-init.sh",
+    init_rc: ["init.iceos.hardware.rc"],
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "iceos-hardware-policy",
+    src: "hardware-policy.json",
+    sub_dir: "iceos",
+    vendor: true,
+}

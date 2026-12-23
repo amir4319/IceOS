@@ -1,0 +1,14 @@
+# IceOS generic-PC hardware inventory service.
+# Runs after Android has completed boot; it only reads hardware metadata.
+on post-fs-data
+    mkdir /data/vendor/iceos/hardware 0770 system system
+
+service iceos-hardware-inventory /system/bin/sh /vendor/bin/iceos-hw-init.sh
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    start iceos-hardware-inventory
