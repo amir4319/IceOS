@@ -134,6 +134,11 @@ def main():
                     "IcePDF: PDF export must include annotations from previously visited pages")
             require("document.close()" in java and "sourcePage.close()" in java,
                     "IcePDF: PDF export must close document and source pages")
+            for token in ("resetDocument(data.getData().toString())",
+                          "persistDocument()", "loadDocument()",
+                          "item.approximate(0.5f)", "ice_pdf_annotations",
+                          "restorePathMap", "serializePathMap"):
+                require(token in java, f"IcePDF: missing persistent annotation feature {token}")
 
         if module == "IceWindow":
             require("\\n" not in java,
