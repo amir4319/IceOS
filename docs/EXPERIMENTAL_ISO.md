@@ -17,6 +17,25 @@ bash build/build_experimental_iso.sh \
 
 The script resolves input and output-parent paths to their physical locations before checking containment, refuses symbolic links anywhere inside the mapped payload, and refuses to overwrite the input or an existing output. It first checks that the base ISO is ISO9660 and has BIOS and UEFI El Torito entries, adds the payload under `/ICEOS`, asks xorriso to replay the recognized boot setup, and validates the resulting ISO structure again. It builds into a temporary directory on the output filesystem and publishes the image only after validation succeeds; failed builds leave no final ISO, and publication refuses to replace a destination created concurrently. The replay operation is deliberately performed after the file mapping; xorriso documents this ordering for preserving boot-image references. See the [xorriso manual](https://manpages.debian.org/unstable/xorriso/xorriso.1.en.html).
 
+## Current base-image availability (checked 2026-12-23)
+
+The official Bliss OS site currently says there is no current official ISO from
+the new tree and that archived SourceForge images are frozen snapshots, not
+upgrade paths to the current tree. The development status page also says
+public images are paused while builders, storage, mirrors, documentation, and
+testing are completed. Therefore this derivative-ISO helper is a technical
+experiment only; do not make the archived ISO route the IceOS release plan.
+
+References:
+- https://blissos.org/download.html
+- https://blissos.org/status.html
+- https://blissos.org/about
+
+A file advertised in an archive or OTA folder is not automatically a current,
+supported, generic-PC ISO. Check its actual format, provenance, architecture,
+boot entries, license, and system layout before considering it as a test input.
+The current repository does not download or select a base image automatically.
+
 ## Important limitations
 
 - This produces a derivative ISO, **not a full AOSP-built IceOS image**.
