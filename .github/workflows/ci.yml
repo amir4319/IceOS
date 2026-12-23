@@ -203,7 +203,7 @@ jobs:
           grep -q 'launch(launchableApps.get(index), isAdjacentPreferred())' apps/IceWindow/src/com/iceos/window/MainActivity.java
           grep -q 'KeyEvent.KEYCODE_M' apps/IceWindow/src/com/iceos/window/MainActivity.java
           grep -q 'KeyEvent.KEYCODE_9' apps/IceWindow/src/com/iceos/window/MainActivity.java
-          grep -q 'Alt+1' apps/IceWindow/README.md
+          grep -Fq 'Alt+1 through Alt+9' apps/IceWindow/README.md
 
       - name: Validate shell scripts
         run: |
