@@ -91,6 +91,12 @@ def main():
             for token in ("moveDocumentToCurrentFolder", "DocumentsContract.findDocumentPath",
                           "DocumentsContract.moveDocument", "انتقال یک پوشه به داخل خودش"):
                 require(token in java, f"IceExplorer: missing safe move feature {token}")
+            for token in ("cycleSortMode()", "COLUMN_SIZE + \" DESC\"",
+                          "COLUMN_LAST_MODIFIED + \" DESC\"", "sortButton.setText"):
+                require(token in java, f"IceExplorer: missing selectable sorting feature {token}")
+            for token in ("moveDocumentToCurrentFolder", "DocumentsContract.findDocumentPath",
+                          "DocumentsContract.moveDocument", "انتقال یک پوشه به داخل خودش"):
+                require(token in java, f"IceExplorer: missing safe move feature {token}")
 
         if module == "IceDock":
             provider_path = folder / "src" / Path(*package.split(".")) / "DockStateProvider.java"
