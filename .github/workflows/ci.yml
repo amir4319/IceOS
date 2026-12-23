@@ -309,6 +309,8 @@ jobs:
           bash -n build/validate_pc_iso.sh
           bash -n build/test_validate_pc_iso.sh
           bash -n build/build_pc_iso.sh
+          bash -n build/find_new_iso.sh
+          bash -n build/test_find_new_iso.sh
           bash -n build/test_build_pc_iso.sh
           bash -n build/inspect_base_iso.sh
           bash -n build/test_inspect_base_iso.sh
@@ -362,6 +364,7 @@ jobs:
           bash build/test_validate_aosp_output.sh
           bash build/test_validate_pc_iso.sh
           bash build/test_build_pc_iso.sh
+          bash build/test_find_new_iso.sh
           bash build/test_build_experimental_iso.sh
           bash build/test_inspect_base_iso.sh
           bash build/test_prepare_iso_payload.sh
