@@ -11,6 +11,7 @@ This registry tracks source prototypes in the repository. Presence in this list 
 | IceControlCenter | Quick links to Android connectivity, display, sound, and battery settings | Direct system toggles and privileged system-service integration |
 | IceNotes | Touch/stylus sketch canvas, pressure-aware strokes, line/rectangle/ellipse tools, undo/redo, PNG export | Editable note format, multipage, shape snapping, PDF annotation |
 | IcePDF | PDF open/render/page navigation, per-page in-memory annotation and undo state, pen/line/rectangle/ellipse markup, undo/redo, annotated-page PNG export | Write annotations back into a PDF, persistent annotation storage across app restarts, text and shape tools |
+| IceWindow | Installed-app discovery, normal launch and Android adjacent-window launch requests | Privileged floating-window manager, taskbar integration, guaranteed split-screen placement; these require platform WindowManager integration |
 
 ## Build and integration status
 
