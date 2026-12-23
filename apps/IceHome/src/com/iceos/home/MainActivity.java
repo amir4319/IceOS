@@ -21,6 +21,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.GridLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -207,11 +208,14 @@ public class MainActivity extends Activity {
         hintParams.gravity = Gravity.BOTTOM;
         root.addView(hint, hintParams);
 
+        HorizontalScrollView dockScroll = new HorizontalScrollView(this);
+        dockScroll.setHorizontalScrollBarEnabled(false);
         dockRow = new LinearLayout(this);
-        dockRow.setGravity(Gravity.CENTER);
+        dockRow.setGravity(Gravity.CENTER_VERTICAL);
         dockRow.setPadding(dp(8), dp(7), dp(8), dp(7));
         dockRow.setBackground(roundRect(0x553A5D7D, 24));
-        root.addView(dockRow, new LinearLayout.LayoutParams(-1, -2));
+        dockScroll.addView(dockRow);
+        root.addView(dockScroll, new LinearLayout.LayoutParams(-1, -2));
         renderDockPins(java.util.Arrays.asList(DEFAULT_DOCK_PINS));
         return root;
     }
@@ -268,7 +272,7 @@ public class MainActivity extends Activity {
             item.setTextColor(Color.WHITE);
             item.setTextSize(11);
             item.setBackgroundColor(Color.TRANSPARENT);
-            dockRow.addView(item, new LinearLayout.LayoutParams(0, dp(46), 1));
+            dockRow.addView(item, new LinearLayout.LayoutParams(-2, dp(46)));
             if (!"com.iceos.home".equals(packageName)) {
                 Intent target = launch;
                 item.setOnClickListener(v -> startSafely(target));
