@@ -6,8 +6,8 @@ usage() {
 Usage:
   bash build/inspect_aosp_desktop.sh --aosp-root PATH [--output FILE]
 
-Read-only inspection of the selected AOSP checkout. Reports likely integration
-points for SystemUI, Shell, task organizer, desktop mode, and freeform support.
+Read-only inspection of the selected AOSP checkout. Reports Launcher3 taskbar,
+SystemUI, Shell, task organizer, desktop mode, and freeform integration points.
 It does not modify AOSP files or claim that a patch is implemented.
 USAGE
 }
@@ -52,11 +52,13 @@ trap 'rm -f "$TMP"' EXIT
   echo "## Candidate integration points"
   echo
   declare -A SEARCHES=(
-    ["SystemUI service"]="packages/SystemUI"
-    ["Shell initialization"]="libs/WindowManager/Shell"
-    ["Task organizer"]="services/core/java/com/android/server/wm"
-    ["Desktop mode"]="packages/SystemUI libs/WindowManager/Shell services/core/java"
-    ["Freeform and desktop configuration"]="frameworks/base/core/res/res/values"
+    ["Launcher3 taskbar"]="packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar"
+    ["Launcher3 display and desktop lifecycle"]="packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar packages/apps/Launcher3/quickstep/src/com/android/quickstep"
+    ["SystemUI service"]="frameworks/base/packages/SystemUI"
+    ["Shell initialization"]="frameworks/base/libs/WindowManager/Shell"
+    ["Task organizer"]="frameworks/base/services/core/java/com/android/server/wm"
+    ["Desktop mode"]="frameworks/base/packages/SystemUI frameworks/base/libs/WindowManager/Shell frameworks/base/services/core/java"
+    ["Freeform and desktop configuration"]="frameworks/base/core/res/res/values frameworks/base/packages/SystemUI/res/values"
   )
   for label in "${!SEARCHES[@]}"; do
     echo "### $label"
@@ -65,11 +67,13 @@ trap 'rm -f "$TMP"' EXIT
       dir="$AOSP_ROOT/$rel"
       [[ -d "$dir" ]] || continue
       case "$label" in
+        "Launcher3 taskbar") pattern='TaskbarManagerImpl|TaskbarActivityContext|PerDisplayTaskbarResource|TaskbarRecentAppsController|TaskbarDesktopModeController' ;;
+        "Launcher3 display and desktop lifecycle") pattern='DisplayModel|onDisplayAddSystemDecorations|onDisplayRemoveSystemDecorations|DesktopVisibilityController|TaskbarDesktopModeController' ;;
         "SystemUI service") pattern='class SystemUIService|SystemUIService' ;;
         "Shell initialization") pattern='class ShellInit|interface ShellInit|WMShell' ;;
         "Task organizer") pattern='TaskOrganizerController|TaskOrganizer|registerTaskOrganizer' ;;
-        "Desktop mode") pattern='DesktopModeController|DesktopMode|FreeformTaskListener|DesktopTasksController|config_enableDesktopFeatureSet' ;;
-        *) pattern='config_isDesktopModeSupported|config_supportsMultiWindow|config_canInternalDisplayHostDesktops|config_enterDesktopByDefaultOnFreeformDisplay|config_showHomeBehindDesktop|config_maxDesktopWindowingActiveTasks' ;;
+        "Desktop mode") pattern='DesktopModeController|DesktopMode|FreeformTaskListener|DesktopTasksController|DesktopState|config_enableDesktopFeatureSet' ;;
+        *) pattern='config_isDesktopModeSupported|config_supportsMultiWindow|config_canInternalDisplayHostDesktops|config_enterDesktopByDefaultOnFreeformDisplay|config_showHomeBehindDesktop|config_maxDesktopWindowingActiveTasks|config_enableDesktopFeatureSet' ;;
       esac
       while IFS=: read -r file line text; do
         printf '%s:%s:%s\n' "${file#"$AOSP_ROOT/"}" "$line" "$text"
