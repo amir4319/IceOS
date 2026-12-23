@@ -98,7 +98,7 @@ def main():
                         for p in providers),
                     "IceDock: provider authority/export/read permission mismatch")
             for token in ("content://", "/pins", "package_name", "position",
-                          "MatrixCursor", "UnsupportedOperationException",
+                          "MatrixCursor", "setNotificationUri", "UnsupportedOperationException",
                           'getSharedPreferences(PREFS, 0)'):
                 require(token in provider, f"IceDock: provider missing {token}")
             require('private static final String PREFS = "ice_dock"' in provider
@@ -107,6 +107,8 @@ def main():
             require('private static final String PREFS = "ice_dock"' in java
                     and 'private static final String KEY_PINS = "pinned_packages"' in java,
                     "IceDock: Activity/provider preference keys must match")
+            require("getContentResolver().notifyChange(DockStateProvider.PINS_URI, null)" in java,
+                    "IceDock: pin changes must notify platform observers")
             require("getLaunchIntentForPackage" not in provider,
                     "IceDock: provider must not launch applications")
 
