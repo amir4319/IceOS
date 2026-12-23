@@ -157,6 +157,12 @@ jobs:
           python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IceDock/AndroidManifest.xml"); ET.parse("apps/IceControlCenter/AndroidManifest.xml")'
           grep -q 'name: "IceDock"' apps/IceDock/Android.bp
           grep -q 'package="com.iceos.dock"' apps/IceDock/AndroidManifest.xml
+          grep -q 'class DockStateProvider extends ContentProvider' apps/IceDock/src/com/iceos/dock/DockStateProvider.java
+          grep -q 'MatrixCursor' apps/IceDock/src/com/iceos/dock/DockStateProvider.java
+          grep -q 'UnsupportedOperationException' apps/IceDock/src/com/iceos/dock/DockStateProvider.java
+          grep -q 'android:protectionLevel="signature"' apps/IceDock/AndroidManifest.xml
+          grep -q 'android:readPermission="com.iceos.permission.READ_DOCK_STATE"' apps/IceDock/AndroidManifest.xml
+          grep -q 'com.iceos.dock.provider' apps/IceDock/AndroidManifest.xml
           grep -q 'getLaunchIntentForPackage' apps/IceDock/src/com/iceos/dock/MainActivity.java
           grep -q 'showAppPicker()' apps/IceDock/src/com/iceos/dock/MainActivity.java
           grep -q 'savePins(Set<String>' apps/IceDock/src/com/iceos/dock/MainActivity.java
