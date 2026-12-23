@@ -308,7 +308,6 @@ jobs:
           bash -n build/test_inspect_aosp_desktop.sh
           bash -n build/fetch_aosp.sh
           bash -n build/host_preflight.sh
-          bash -n build/fetch_aosp.sh
           bash -n build/collect_t530_hardware.sh
           bash -n build/collect_pc_hardware.sh
           bash -n build/test_collect_pc_hardware.sh
