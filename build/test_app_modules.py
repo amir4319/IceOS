@@ -14,6 +14,7 @@ APPS = {
     "IceControlCenter": "com.iceos.controlcenter",
     "IceNotes": "com.iceos.notes",
     "IcePDF": "com.iceos.pdf",
+    "IceWindow": "com.iceos.window",
 }
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 
