@@ -4,13 +4,18 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
 OUT="$TMP/product"
-mkdir -p "$OUT"
+mkdir -p "$OUT/nested"
 printf old > "$OUT/stale.iso"
 touch "$TMP/marker"
 sleep 1
 
+# Old artifacts, empty files, symlinks, and nested files must not be selected.
+: > "$OUT/empty.iso"
+printf target > "$TMP/target.iso"
+ln -s "$TMP/target.iso" "$OUT/link.iso"
+printf nested > "$OUT/nested/nested.iso"
 if bash "$ROOT/build/find_new_iso.sh" "$OUT" "$TMP/marker" >/dev/null 2>&1; then
-  echo "FAIL: stale ISO was accepted as output from the current build." >&2
+  echo "FAIL: stale, empty, symlinked, or nested ISO was accepted." >&2
   exit 1
 fi
 
@@ -29,6 +34,10 @@ fi
 
 if bash "$ROOT/build/find_new_iso.sh" "$OUT" "$TMP/missing-marker" >/dev/null 2>&1; then
   echo "FAIL: missing build marker was accepted." >&2
+  exit 1
+fi
+if bash "$ROOT/build/find_new_iso.sh" "$TMP/missing-product" "$TMP/marker" >/dev/null 2>&1; then
+  echo "FAIL: missing product directory was accepted." >&2
   exit 1
 fi
 
