@@ -36,15 +36,16 @@ The repository now includes source-level prototypes for:
 - IceControlCenter: quick links to Android system settings.
 - IceNotes: touch/stylus sketch canvas with PNG export.
 - IcePDF: PDF page viewer with freehand markup and annotated-page PNG export.
+- IceWindow: installed-app launcher with normal and adjacent-window launch requests.
 
 These are not yet included in a product image, compiled against the AOSP tree, installed, or tested on the ThinkPad T530. See [APPS.md](APPS.md) for implemented scope and remaining work.
 
 
 ## AOSP application staging
 
-CI now compiles the Java source of all seven app modules against the Android 35 SDK. This verifies Java/API compilation at the SDK level, but does not replace a Soong build inside AOSP.
+CI now compiles the Java source of all eight app modules against the Android 35 SDK. This verifies Java/API compilation at the SDK level, but does not replace a Soong build inside AOSP.
 
-A staging helper now copies the seven Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. It deliberately does not edit a product/device configuration automatically. The staging helper has not yet been run because no initialized AOSP source tree is available in this environment.
+A staging helper now copies the eight Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. It deliberately does not edit a product/device configuration automatically. The staging helper has not yet been run because no initialized AOSP source tree is available in this environment.
 
 
 ## Registered x86_64 development product
