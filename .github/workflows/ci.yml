@@ -64,6 +64,7 @@ jobs:
           test -f docs/T530_HARDWARE.md
           test -f docs/PC_COMPATIBILITY.md
           test -f docs/BUILD_STATUS.md
+          test -f docs/BUILD_16GB.md
           test -f docs/TEST_PLAN.md
           test -f build/fetch_aosp.sh
           test -f build/host_preflight.sh
@@ -307,6 +308,7 @@ jobs:
           bash -n build/test_inspect_aosp_desktop.sh
           bash -n build/fetch_aosp.sh
           bash -n build/host_preflight.sh
+          bash -n build/fetch_aosp.sh
           bash -n build/collect_t530_hardware.sh
           bash -n build/collect_pc_hardware.sh
           bash -n build/test_collect_pc_hardware.sh
@@ -355,6 +357,8 @@ jobs:
           grep -q 'commitItemsToUI' docs/LAUNCHER3_TASKBAR_INTEGRATION.md
           bash build/fetch_aosp.sh --help
           bash build/host_preflight.sh --help
+          bash build/host_preflight.sh --profile 16gb --help
+          if bash build/host_preflight.sh --profile invalid >/dev/null 2>&1; then echo "Invalid host profile unexpectedly accepted" >&2; exit 1; fi
           bash build/host_preflight.sh
           bash build/iceos.sh --help
           bash build/validate_aosp_output.sh --help
