@@ -21,8 +21,8 @@ From this repository:
 `bash build/stage_apps_into_aosp.sh --aosp-root /path/to/aosp`
 
 The staging script copies this product directory into
-`device/iceos/x86_64`, copies the seven application modules into
-`vendor/iceos/apps`, and generates the application package makefile.
+`device/iceos/x86_64`, copies the eight application modules into
+`vendor/iceos/apps`, and generates the application package makefile. It also stages the desktop resource overlay and the standard AOSP freeform-window feature declaration.
 
 Then run the build helper from this repository with `AOSP_WORKSPACE` set to
 the same AOSP tree.
