@@ -118,7 +118,9 @@ class PreviewApkVerifierTests(unittest.TestCase):
         self.assertIn("File is not a zip file", result.stderr)
 
     def test_rejects_checksum_mismatch(self) -> None:
-        (self.apk_dir / "IceHome-preview.apk").write_bytes(b"tampered")
+        apk = self.apk_dir / "IceHome-preview.apk"
+        with zipfile.ZipFile(apk, "a") as archive:
+            archive.writestr("checksum-tamper-marker.txt", b"tampered")
         result = self.invoke()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("SHA-256 mismatch", result.stderr)
