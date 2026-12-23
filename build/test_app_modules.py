@@ -144,7 +144,7 @@ def main():
 
         if module == "IceNotes":
             for token in ("persist()", "restore()", "encodeStrokes", "decodeStrokes",
-                          '"ice_notes"', '"drawing"', "item.approximate(0.5f)"):
+                          '"ice_notes"', '"drawing"', "stroke.path.approximate(0.5f)"):
                 require(token in java, f"IceNotes: missing persistent drawing feature {token}")
 
         if module == "IcePDF":
