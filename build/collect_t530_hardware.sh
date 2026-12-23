@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 OUT="${1:-iceos-hardware-report.txt}"
 {
-  echo "IceOS hardware inventory"
+  echo "IceOS generic PC hardware inventory"
   echo "Generated: $(date -Is)"
   echo
   echo "== System =="
@@ -43,4 +43,5 @@ OUT="${1:-iceos-hardware-report.txt}"
 
 echo
 echo "Report saved to: $OUT"
+echo "This report is for generic x86_64 compatibility assessment; remove unique identifiers before sharing."
 echo "Review the report before sharing; it may contain device identifiers."
