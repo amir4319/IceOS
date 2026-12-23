@@ -36,6 +36,8 @@ bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP"
 grep -Fq 'mIceDockController.start();' "$CALLBACKS"
 grep -Fq 'dockNextIndex' "$CALLBACKS"
 grep -Fq 'IceDockHotseatMatcher' "$CALLBACKS"
+grep -Fq 'for (ItemInfo predictedItem : mPredictedItems)' "$CALLBACKS"
+grep -Fq 'isDuplicateForSameUser(dockItem, predictedItem)' "$CALLBACKS"
 grep -Fq 'hotseatItemInfos[i].cellX = i;' "$CALLBACKS"
 grep -Fq 'certificate: "platform"' "$CHECKOUT/Android.bp"
 python3 - "$CHECKOUT/quickstep/AndroidManifest.xml" <<'PY'
