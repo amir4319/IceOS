@@ -38,6 +38,18 @@ case "$IMAGE_TYPE" in
     if [[ "$IMAGE_TYPE" == *"Android sparse image"* ]]; then
       command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is required to validate Android sparse images." >&2; exit 1; }
       python3 "$SCRIPT_DIR/validate_android_sparse_image.py" "$SYSTEM_IMAGE"
+    elif [[ "${ICEOS_CHECK_EXT_FS:-0}" == "1" ]]; then
+      if ! command -v e2fsck >/dev/null 2>&1; then
+        echo "ERROR: ICEOS_CHECK_EXT_FS=1 requires e2fsck." >&2
+        exit 1
+      fi
+      echo "Running read-only ext filesystem check (e2fsck -f -n)."
+      if ! e2fsck -f -n "$SYSTEM_IMAGE"; then
+        echo "ERROR: ext filesystem consistency check failed; image was not modified." >&2
+        exit 1
+      fi
+    else
+      echo "NOTE: ext filesystem consistency check skipped (set ICEOS_CHECK_EXT_FS=1 to enable e2fsck -f -n)."
     fi
     ;;
   *)
