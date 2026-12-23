@@ -2,6 +2,12 @@ package com.iceos.home;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ContentResolver;
+import android.database.ContentObserver;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -25,12 +31,31 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 public class MainActivity extends Activity {
     private static final int BG_TOP = Color.rgb(17, 34, 57);
     private static final int BG_BOTTOM = Color.rgb(34, 67, 94);
     private TextView clockView;
     private TextView dateView;
+    private LinearLayout dockRow;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService dockWorker = Executors.newSingleThreadExecutor();
+    private static final Uri DOCK_PINS_URI =
+            Uri.parse("content://com.iceos.dock.provider/pins");
+    private static final String[] DEFAULT_DOCK_PINS = {
+            "com.iceos.home", "com.iceos.explorer", "com.iceos.settings", "com.iceos.window"
+    };
+    private boolean dockObserverRegistered;
+    private final ContentObserver dockObserver = new ContentObserver(mainHandler) {
+        @Override public void onChange(boolean selfChange, Uri uri) {
+            refreshDockPins();
+        }
+    };
     private final Runnable clockUpdater = new Runnable() {
         @Override public void run() {
             updateClock();
@@ -55,11 +80,30 @@ public class MainActivity extends Activity {
             updateClock();
             clockView.postDelayed(clockUpdater, 30000);
         }
+        if (!dockObserverRegistered) {
+            try {
+                getContentResolver().registerContentObserver(DOCK_PINS_URI, false, dockObserver);
+                dockObserverRegistered = true;
+            } catch (SecurityException | IllegalArgumentException ignored) {
+                // Keep the built-in fallback dock when the provider is unavailable.
+            }
+        }
+        refreshDockPins();
     }
 
     @Override protected void onPause() {
         if (clockView != null) clockView.removeCallbacks(clockUpdater);
+        if (dockObserverRegistered) {
+            try { getContentResolver().unregisterContentObserver(dockObserver); }
+            catch (RuntimeException ignored) { }
+            dockObserverRegistered = false;
+        }
         super.onPause();
+    }
+
+    @Override protected void onDestroy() {
+        dockWorker.shutdownNow();
+        super.onDestroy();
     }
 
     private View createDesktop() {
@@ -163,32 +207,89 @@ public class MainActivity extends Activity {
         hintParams.gravity = Gravity.BOTTOM;
         root.addView(hint, hintParams);
 
-        LinearLayout dock = new LinearLayout(this);
-        dock.setGravity(Gravity.CENTER);
-        dock.setPadding(dp(8), dp(7), dp(8), dp(7));
-        dock.setBackground(roundRect(0x553A5D7D, 24));
-        addDockItem(dock, "Home", null);
-        addDockItem(dock, "Files", "Files");
-        addDockItem(dock, "Settings", "Settings");
-        root.addView(dock, new LinearLayout.LayoutParams(-1, -2));
+        dockRow = new LinearLayout(this);
+        dockRow.setGravity(Gravity.CENTER);
+        dockRow.setPadding(dp(8), dp(7), dp(8), dp(7));
+        dockRow.setBackground(roundRect(0x553A5D7D, 24));
+        root.addView(dockRow, new LinearLayout.LayoutParams(-1, -2));
+        renderDockPins(java.util.Arrays.asList(DEFAULT_DOCK_PINS));
         return root;
     }
 
-    private void addDockItem(LinearLayout dock, String label, String action) {
-        Button item = new Button(this);
-        item.setText(label);
-        item.setAllCaps(false);
-        item.setTextColor(Color.WHITE);
-        item.setTextSize(12);
-        item.setBackgroundColor(Color.TRANSPARENT);
-        dock.addView(item, new LinearLayout.LayoutParams(0, dp(46), 1));
-        item.setOnClickListener(v -> {
-            if (action != null) openSection(action);
-        });
-        item.setOnLongClickListener(v -> {
-            if (action != null) showLaunchOptions(action);
-            return action != null;
-        });
+    private void refreshDockPins() {
+        try {
+            dockWorker.execute(() -> {
+                LinkedHashSet<String> pins = new LinkedHashSet<>();
+                try (Cursor cursor = getContentResolver().query(
+                        DOCK_PINS_URI, new String[]{"package_name", "position"},
+                        null, null, "position ASC")) {
+                    if (cursor != null) {
+                        int packageColumn = cursor.getColumnIndex("package_name");
+                        if (packageColumn >= 0) {
+                            while (cursor.moveToNext()) {
+                                String pkg = cursor.getString(packageColumn);
+                                if (pkg != null && !pkg.trim().isEmpty()) pins.add(pkg.trim());
+                            }
+                        }
+                    }
+                } catch (SecurityException | IllegalArgumentException | IllegalStateException ignored) {
+                    // Provider may be absent on a standalone build.
+                }
+                List<String> result = pins.isEmpty()
+                        ? java.util.Arrays.asList(DEFAULT_DOCK_PINS)
+                        : new ArrayList<>(pins);
+                mainHandler.post(() -> {
+                    if (!isFinishing() && dockRow != null) renderDockPins(result);
+                });
+            });
+        } catch (RejectedExecutionException ignored) {
+            // Activity is being destroyed.
+        }
+    }
+
+    private void renderDockPins(List<String> packages) {
+        if (dockRow == null) return;
+        dockRow.removeAllViews();
+        PackageManager manager = getPackageManager();
+        int shown = 0;
+        for (String packageName : packages) {
+            Intent launch = manager.getLaunchIntentForPackage(packageName);
+            if (launch == null && !"com.iceos.home".equals(packageName)) continue;
+            String label;
+            try {
+                label = String.valueOf(manager.getApplicationLabel(
+                        manager.getApplicationInfo(packageName, 0)));
+            } catch (Exception ignored) {
+                label = packageName.equals("com.iceos.home") ? "Home" : packageName;
+            }
+            Button item = new Button(this);
+            item.setText(label);
+            item.setAllCaps(false);
+            item.setTextColor(Color.WHITE);
+            item.setTextSize(11);
+            item.setBackgroundColor(Color.TRANSPARENT);
+            dockRow.addView(item, new LinearLayout.LayoutParams(0, dp(46), 1));
+            if (!"com.iceos.home".equals(packageName)) {
+                Intent target = launch;
+                item.setOnClickListener(v -> startSafely(target));
+                item.setOnLongClickListener(v -> {
+                    showLaunchOptions(label);
+                    return true;
+                });
+            }
+            shown++;
+        }
+        Button manage = new Button(this);
+        manage.setText("＋");
+        manage.setAllCaps(false);
+        manage.setTextColor(Color.WHITE);
+        manage.setTextSize(18);
+        manage.setBackgroundColor(Color.TRANSPARENT);
+        dockRow.addView(manage, new LinearLayout.LayoutParams(dp(46), dp(46)));
+        manage.setOnClickListener(v -> launchOrMessage("com.iceos.dock", "IceDock"));
+        if (shown == 0) {
+            Toast.makeText(this, "میان‌بر قابل اجرایی در داک نیست.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void showLayoutPicker() {
