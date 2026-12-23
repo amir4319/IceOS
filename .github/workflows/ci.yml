@@ -114,6 +114,7 @@ jobs:
           test -f device/iceos/x86_64/iceos_x86_64.mk
           test -f device/iceos/x86_64/README.md
           test -f device/pc/hardware-test-matrix.json
+          test -f build/validate_pc_hardware_matrix.py
           test -f device/iceos/x86_64/android.software.freeform_window_management.xml
           test -f device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml
           test -f device/iceos/x86_64/overlay/frameworks/base/packages/SystemUI/res/values/config.xml
@@ -186,7 +187,7 @@ jobs:
 
       - name: Validate architecture metadata
         run: |
-          python3 -c 'import json; d=json.load(open("device/pc/hardware-test-matrix.json", encoding="utf-8")); assert d["schema_version"] == 1; assert d["target"]["architecture"] == "x86_64"; assert "not_tested" in d["status_policy"]["allowed_values"]; assert "serial_numbers" in d["privacy"]["exclude"]; assert len(d["test_groups"]) >= 7; assert all(g.get("checks") for g in d["test_groups"])'
+          python3 build/validate_pc_hardware_matrix.py --self-test
           grep -q "AOSP" README.md
           grep -q "x86_64" README.md
           grep -q "mainstream x86_64 PCs" README.md
