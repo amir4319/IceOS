@@ -38,6 +38,8 @@ def validate(path):
             if len(raw) != CHUNK_HEADER.size:
                 raise ValueError("truncated chunk header at chunk %d" % index)
             chunk_type, reserved, chunk_blocks, total_size = CHUNK_HEADER.unpack(raw)
+            if reserved != 0:
+                raise ValueError("chunk %d has a nonzero reserved field" % index)
             if total_size < chunk_header_size:
                 raise ValueError("chunk %d has an undersized total_size" % index)
             payload_size = total_size - chunk_header_size
