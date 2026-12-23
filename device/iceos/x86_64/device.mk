@@ -1,5 +1,5 @@
 # IceOS x86_64 desktop feature configuration.
-# This product still inherits AOSP's generic x86_64 emulator/device support.
+# The IceOS product inherits the BlissOS/Android-x86 generic x86_64 PC device support.
 
 PRODUCT_PACKAGE_OVERLAYS += device/iceos/x86_64/overlay
 
