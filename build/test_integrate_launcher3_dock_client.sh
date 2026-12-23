@@ -105,6 +105,18 @@ fi
 unsupported_after="$(sha256sum "$UNSUPPORTED_CALLBACKS" | cut -d' ' -f1)"
 test "$unsupported_before" = "$unsupported_after"
 
+# A partially patched file must be rejected atomically instead of being
+# mistaken for a complete integration.
+PARTIAL_CALLBACKS="$TMP/PartialTaskbarModelCallbacks.java"
+printf '%s\\n' 'class TaskbarModelCallbacks { String marker = "mIceDockController"; }' > "$PARTIAL_CALLBACKS"
+partial_before="$(sha256sum "$PARTIAL_CALLBACKS" | cut -d' ' -f1)"
+if python3 "$ROOT/build/patch_launcher3_taskbar_model_callbacks.py" "$PARTIAL_CALLBACKS" >/dev/null 2>&1; then
+  echo "TaskbarModelCallbacks patcher unexpectedly accepted partial integration" >&2
+  exit 1
+fi
+partial_after="$(sha256sum "$PARTIAL_CALLBACKS" | cut -d' ' -f1)"
+test "$partial_before" = "$partial_after"
+
 python3 - "$LAUNCHER/quickstep/AndroidManifest.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
