@@ -109,6 +109,13 @@ def main():
                     "IceDock: Activity/provider preference keys must match")
             require("getContentResolver().notifyChange(DockStateProvider.PINS_URI, null)" in java,
                     "IceDock: pin changes must notify platform observers")
+            require("refreshPinnedPackages()" in java
+                    and "protected void onResume()" in java
+                    and "getLaunchIntentForPackage(packageName)" in java,
+                    "IceDock: stale pinned shortcuts must be pruned on resume")
+            require("if (!available.equals(current))" in java
+                    and "savePins(available)" in java,
+                    "IceDock: prune must save and notify only when pins changed")
             require("getLaunchIntentForPackage" not in provider,
                     "IceDock: provider must not launch applications")
 
