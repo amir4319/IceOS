@@ -16,7 +16,7 @@ try {
         git config user.email "iceos-test@example.invalid"
         git config user.name "IceOS CI Test"
         "fixture" | Set-Content README.md
-        git add README.md
+        git add README.md build/create_remote_build_handoff.ps1
         git commit -q -m "test fixture"
         if ($LASTEXITCODE -ne 0) { throw "fixture commit failed" }
 
