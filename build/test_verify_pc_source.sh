@@ -43,6 +43,14 @@ fi
 make_fixture "$TMP/valid"
 bash "$VERIFY" --aosp-root "$TMP/valid"
 
+# Reject a product whose selected Zenith kernel project was not synchronized.
+mv "$TMP/valid/kernel/x86/zenith/Makefile" "$TMP/valid/kernel/x86/zenith/Makefile.missing"
+if bash "$VERIFY" --aosp-root "$TMP/valid" >/dev/null 2>&1; then
+  echo "Verifier accepted a source tree without the selected PC kernel" >&2
+  exit 1
+fi
+mv "$TMP/valid/kernel/x86/zenith/Makefile.missing" "$TMP/valid/kernel/x86/zenith/Makefile"
+
 # Reject an x86 tree whose board configuration is not actually 64-bit x86.
 sed -i 's/TARGET_ARCH := x86_64/TARGET_ARCH := arm64/' "$TMP/valid/device/generic/x86_64_tablet/BoardConfig.mk"
 if bash "$VERIFY" --aosp-root "$TMP/valid" >/dev/null 2>&1; then
