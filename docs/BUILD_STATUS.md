@@ -3,12 +3,12 @@
 ## Completed repository preparation
 - AOSP source initialization/download helper.
 - Linux build-host preflight script.
-- ThinkPad T530 hardware inventory script.
+- Generic x86_64 PC hardware inventory script (legacy filename retained).
 - CI checks for required files and shell syntax.
 - Reproducible AOSP x86_64 prototype build command.
 
 ## Current milestone: source-build preparation
-The build script now stages IceOS modules and the product configuration, then targets `iceos_x86_64-userdebug`. This inherits AOSP's generic x86_64 development/emulator configuration. It is useful for validating the source build and early IceOS framework work, but it does not produce a verified bare-metal ThinkPad T530 installer.
+The build script now stages IceOS modules and the product configuration, then targets `iceos_x86_64-userdebug`. This inherits AOSP's generic x86_64 development/emulator configuration. It is useful for validating the source build and early IceOS framework work, but it does not produce a verified bare-metal general-PC installer.
 
 ## Taskbar integration progress
 
@@ -22,8 +22,8 @@ Android 17's persistent desktop taskbar is implemented in Launcher3 Quickstep, n
 
 **Not yet complete:** no Launcher3 patch has been applied to a full Android 17 checkout; no Launcher3 Quickstep Soong build or emulator boot test has been performed. No AOSP image or bootable installer has been produced.
 
-## Required before a T530 boot image
-1. Run hardware inventory on the actual T530 and review the report locally.
+## Required before a generic-PC boot image
+1. Collect hardware inventory from several Intel- and AMD-based PCs and review each report locally.
 2. Select and pin an AOSP release/manifest after checking target availability.
 3. Build and validate a PC kernel with the required Intel graphics, storage, input, audio and network drivers.
 4. Create a dedicated x86_64 device/product configuration and boot chain.
@@ -35,7 +35,7 @@ Android 17's persistent desktop taskbar is implemented in Launcher3 Quickstep, n
 
 The official Android 17 AOSP host requirements specify a 64-bit x86_64 Linux workstation, at least 64 GB RAM, and at least 400 GB free disk space for checkout plus build output. See the [official AOSP setup requirements](https://source.android.com/docs/setup/start/requirements).
 
-`build/host_preflight.sh` reports host resources. Its `--strict` mode returns a blocking error when architecture, RAM, or free disk space is below the published minimum. The unified pipeline, direct build helper, and explicit source-sync path invoke strict preflight before expensive work. This prevents accidental full sync/build attempts on the project's 4 GB reference T530 or similarly constrained machines. A report-only invocation remains available without `--strict`.
+`build/host_preflight.sh` reports host resources. Its `--strict` mode returns a blocking error when architecture, RAM, or free disk space is below the published minimum. The unified pipeline, direct build helper, and explicit source-sync path invoke strict preflight before expensive work. This prevents accidental full sync/build attempts on low-resource machines. A report-only invocation remains available without `--strict`.
 
 The current GitHub Actions workflow performs lightweight repository validation only; it does not compile AOSP. AOSP sync/build should be run only on a suitable dedicated Linux workstation. Android 17's build process also documents read-only source-tree behavior; platform build changes must follow the branch's documented source-tree write rules.
 
@@ -55,7 +55,7 @@ The repository now includes source-level prototypes for:
 - IcePDF: PDF page viewer with freehand markup and annotated-page PNG export.
 - IceWindow: installed-app launcher with normal and adjacent-window launch requests.
 
-These are not yet included in a product image, compiled against the AOSP tree, installed, or tested on the ThinkPad T530. See [APPS.md](APPS.md) for implemented scope and remaining work.
+These are not yet included in a product image, compiled against the AOSP tree, installed, or tested across physical PC hardware. See [APPS.md](APPS.md) for implemented scope and remaining work.
 
 
 ## AOSP application staging
@@ -67,7 +67,7 @@ A staging helper now copies the eight Java app modules into `vendor/iceos/apps` 
 
 ## Registered x86_64 development product
 
-The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_x86_64.mk`. The staging helper copies this product into the AOSP tree and the build helper selects `iceos_x86_64-userdebug`. The product now includes a framework resource overlay enabling AOSP multi-window/desktop-windowing settings and the standard freeform-window feature XML. This enables early product-level integration of IceOS applications on the upstream generic x86_64 emulator configuration only. It is not a ThinkPad T530 device configuration.
+The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_x86_64.mk`. The staging helper copies this product into the AOSP tree and the build helper selects `iceos_x86_64-userdebug`. The product now includes a framework resource overlay enabling AOSP multi-window/desktop-windowing settings and the standard freeform-window feature XML. This enables early product-level integration of IceOS applications on the upstream generic x86_64 emulator configuration only. It is not a bare-metal general-PC device configuration.
 
 
 ## Unified build pipeline
