@@ -90,6 +90,15 @@ Build the Launcher3 Quickstep target in the full AOSP tree, then boot the generi
 - The inspector fixture includes these symbols so regressions in the inspection
   script are caught by CI. This is a source-layout guard, not a Launcher3 build.
 
+## Inspector regression fix (2026-12-23)
+
+The shell inspector now prints discovered symbol names as plain text rather than
+using unescaped Markdown backticks inside double-quoted shell strings. This
+prevents accidental command substitution under Bash. Its fixture checks both
+the positive case (all expected seams are found) and the negative case (missing
+symbols are reported explicitly). CI also checks that the pin-order Java
+regression test is invoked exactly once through the workflow source.
+
 ## Current limitations
 
 - No full AOSP checkout is available in this environment.
