@@ -34,11 +34,18 @@ done
 mapfile -d '' APKS < <(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print0 | sort -z)
 (("${#APKS[@]}" > 0)) || { echo "ERROR: no APK files found in $APK_DIR" >&2; exit 1; }
 
-mkdir -p "$OUTPUT_DIR"
-OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
-if find "$OUTPUT_DIR" -mindepth 1 -maxdepth 1 -print -quit | grep -q .; then
-  echo "ERROR: output directory must be empty; refusing to overwrite existing files." >&2
-  exit 1
+OUTPUT_NAME="$(basename -- "$OUTPUT_DIR")"
+OUTPUT_PARENT="$(dirname -- "$OUTPUT_DIR")"
+[[ "$OUTPUT_NAME" != "." && "$OUTPUT_NAME" != "/" ]] || { echo "ERROR: invalid output directory." >&2; exit 2; }
+mkdir -p "$OUTPUT_PARENT"
+OUTPUT_PARENT="$(cd "$OUTPUT_PARENT" && pwd)"
+OUTPUT_DIR="$OUTPUT_PARENT/$OUTPUT_NAME"
+if [[ -e "$OUTPUT_DIR" ]]; then
+  [[ -d "$OUTPUT_DIR" ]] || { echo "ERROR: output path exists and is not a directory." >&2; exit 1; }
+  if find "$OUTPUT_DIR" -mindepth 1 -maxdepth 1 -print -quit | grep -q .; then
+    echo "ERROR: output directory must be empty; refusing to overwrite existing files." >&2
+    exit 1
+  fi
 fi
 
 command -v aapt >/dev/null 2>&1 || { echo "ERROR: Android aapt is required on PATH." >&2; exit 1; }
@@ -46,9 +53,12 @@ if (( ALLOW_UNSIGNED == 0 )); then
   command -v apksigner >/dev/null 2>&1 || { echo "ERROR: apksigner is required; use --allow-unsigned only for local development." >&2; exit 1; }
 fi
 
-mkdir "$OUTPUT_DIR/APKS"
+STAGING_DIR="$(mktemp -d "$OUTPUT_PARENT/.${OUTPUT_NAME}.iceos.XXXXXX")"
+cleanup() { [[ -z "${STAGING_DIR:-}" ]] || rm -rf -- "$STAGING_DIR"; }
+trap cleanup EXIT
+mkdir "$STAGING_DIR/APKS"
 APK_DIR="$(cd "$APK_DIR" && pwd)"
-MANIFEST="$OUTPUT_DIR/iceos-apks.tsv"
+MANIFEST="$STAGING_DIR/iceos-apks.tsv"
 : > "$MANIFEST"
 printf 'file\tpackage\tsha256\tsignature\n' >> "$MANIFEST"
 
@@ -69,14 +79,14 @@ for apk in "${APKS[@]}"; do
     apksigner verify --verbose "$apk" >/dev/null 2>&1 || { echo "ERROR: APK signature verification failed: $filename" >&2; exit 1; }
     signature="verified"
   fi
-  destination="$OUTPUT_DIR/APKS/$filename"
+  destination="$STAGING_DIR/APKS/$filename"
   [[ ! -e "$destination" ]] || { echo "ERROR: duplicate APK filename: $filename" >&2; exit 1; }
   cp -- "$apk" "$destination"
   digest="$(sha256sum "$destination" | awk '{print $1}')"
   printf '%s\t%s\t%s\t%s\n' "$filename" "$package" "$digest" "$signature" >> "$MANIFEST"
 done
 
-cat > "$OUTPUT_DIR/README.txt" <<'NOTICE'
+cat > "$STAGING_DIR/README.txt" <<'NOTICE'
 IceOS prebuilt APK payload
 ==========================
 APK files are stored in APKS/. iceos-apks.tsv records package names,
@@ -87,5 +97,8 @@ overlay and does not install apps or grant privileged permissions.
 A base-image-specific installer integration is required.
 NOTICE
 
+if [[ -d "$OUTPUT_DIR" ]]; then rmdir -- "$OUTPUT_DIR"; fi
+mv -- "$STAGING_DIR" "$OUTPUT_DIR"
+STAGING_DIR=""
 echo "Prepared ${#APKS[@]} APK(s) in $OUTPUT_DIR"
-echo "Manifest: $MANIFEST"
+echo "Manifest: $OUTPUT_DIR/iceos-apks.tsv"
