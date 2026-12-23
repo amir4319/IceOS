@@ -96,32 +96,43 @@ if not has_permission:
     ET.fromstring(updated_manifest)
 
 bp_source = bp.read_text(encoding="utf-8")
-target = re.search(
-    r'android_app\s*\{(?:(?!\n\}).)*?name:\s*"Launcher3QuickStep"\s*,',
-    bp_source, re.S)
-if not target:
-    raise SystemExit("Could not isolate Launcher3QuickStep android_app module")
-module_start = target.start()
-depth = 0
+module_start = None
 module_end = None
-for index in range(bp_source.find("{", module_start), len(bp_source)):
-    if bp_source[index] == "{":
-        depth += 1
-    elif bp_source[index] == "}":
-        depth -= 1
-        if depth == 0:
-            module_end = index + 1
-            break
-if module_end is None:
-    raise SystemExit("Unbalanced Launcher3QuickStep module")
+search_from = 0
+while True:
+    candidate = bp_source.find("android_app", search_from)
+    if candidate < 0:
+        break
+    brace = bp_source.find("{", candidate)
+    if brace < 0:
+        break
+    depth = 0
+    close = None
+    for index in range(brace, len(bp_source)):
+        if bp_source[index] == "{":
+            depth += 1
+        elif bp_source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                close = index + 1
+                break
+    if close is None:
+        raise SystemExit("Unbalanced android_app module in Android.bp")
+    block = bp_source[candidate:close]
+    if re.search(r'\\bname\\s*:\\s*"Launcher3QuickStep"\\s*,?', block):
+        module_start, module_end = candidate, close
+        break
+    search_from = close
+if module_start is None:
+    raise SystemExit("Could not isolate Launcher3QuickStep android_app module")
 module = bp_source[module_start:module_end]
-certificates = re.findall(r'\bcertificate\s*:\s*"([^"]+)"', module)
+certificates = re.findall(r'\\bcertificate\\s*:\\s*"([^"]+)"', module)
 if certificates and certificates != ["platform"]:
     raise SystemExit("Launcher3QuickStep has a conflicting certificate; refusing unsafe permission integration")
 if not certificates:
     module = re.sub(
-        r'(name:\s*"Launcher3QuickStep"\s*,)',
-        r'\1\n    certificate: "platform",',
+        r'(name:\\s*"Launcher3QuickStep"\\s*,?)',
+        r'\\1\\n    certificate: "platform",',
         module, count=1)
     bp_source = bp_source[:module_start] + module + bp_source[module_end:]
 
