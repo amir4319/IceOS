@@ -4,7 +4,7 @@ set -Eeuo pipefail
 ISO_PATH="${1:-}"
 usage() {
   echo "Usage: validate_pc_iso.sh PATH_TO_ICEOS.iso"
-  echo "Checks ISO9660 format, El Torito boot catalog, and UEFI fallback loader."
+  echo "Checks ISO9660 format and BIOS + UEFI El Torito boot entries."
 }
 if [[ "${ISO_PATH}" == "--help" || "${ISO_PATH}" == "-h" ]]; then usage; exit 0; fi
 if [[ -z "$ISO_PATH" || ! -s "$ISO_PATH" ]]; then
@@ -28,26 +28,25 @@ xorriso -indev "$ISO_PATH" -report_el_torito plain >"$REPORT" 2>&1 || {
   echo "ERROR: xorriso could not read the El Torito boot catalog." >&2
   exit 5
 }
-if ! grep -Eqi 'El Torito|Boot catalog|boot img|boot image' "$REPORT"; then
+if ! grep -Eqi 'El Torito boot img|El Torito images' "$REPORT"; then
   cat "$REPORT" >&2
   echo "ERROR: no El Torito boot entry was reported." >&2
   exit 6
 fi
-
-UEFI_LIST="$(xorriso -indev "$ISO_PATH" -find / -name BOOTX64.EFI -print 2>&1)" || {
-  echo "$UEFI_LIST" >&2
-  echo "ERROR: could not inspect ISO contents for the UEFI fallback loader." >&2
+if ! grep -Eqi 'BIOS' "$REPORT"; then
+  cat "$REPORT" >&2
+  echo "ERROR: BIOS El Torito boot entry is missing." >&2
   exit 7
-}
-if ! grep -Eqi '(^|/)EFI/BOOT/BOOTX64\.EFI$' <<<"$UEFI_LIST"; then
-  echo "$UEFI_LIST" >&2
-  echo "ERROR: UEFI fallback loader EFI/BOOT/BOOTX64.EFI is missing." >&2
+fi
+if ! grep -Eqi 'UEFI|EFI' "$REPORT"; then
+  cat "$REPORT" >&2
+  echo "ERROR: UEFI El Torito boot entry is missing." >&2
   exit 8
 fi
 
 echo "IceOS PC ISO structural validation passed."
 echo "ISO: $ISO_PATH"
 echo "Format: $DESCRIPTION"
-echo "Boot catalog: present"
-echo "UEFI fallback loader: present"
+echo "BIOS El Torito entry: present"
+echo "UEFI El Torito entry: present"
 echo "LIMITATION: This is structural validation only. It does not prove that the ISO boots or that hardware works."
