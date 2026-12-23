@@ -6,7 +6,11 @@ Configurable IceOS shortcut bar prototype.
 - Lets the user add installed apps to the dock.
 - Saves pinned package names between launches.
 - Includes IceHome, IceExplorer, IceSettings and IceWindow in the initial default shortcut set.
-- Launches a pinned app with one tap.\n- Supports Alt+1 through Alt+9 to launch the corresponding pinned shortcut in saved order.\n- Supports Alt+A to open the installed-app picker.
+- Launches a pinned app with one tap.
+- Supports Alt+1 through Alt+9 to launch the corresponding pinned shortcut in saved order.
+- Supports Alt+A to open the installed-app picker.
+- Supports Alt+1 through Alt+9 to launch the corresponding pinned shortcut in saved order.
+- Supports Alt+A to open the installed-app picker.
 - Long-press a shortcut to remove it after confirmation.
 - Uses a horizontally scrollable, compact desktop-style layout.
 
