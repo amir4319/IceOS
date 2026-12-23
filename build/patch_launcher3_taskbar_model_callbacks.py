@@ -52,7 +52,7 @@ init_replacement = """    public void init(TaskbarControllers controllers) {
         mControllers = controllers;
         if (mIceDockController == null) {
             mIceDockController = new com.android.launcher3.iceos.IceDockTaskbarPinController(
-                    mContext, android.os.UserHandle.myUserHandle(),
+                    mContext, android.os.UserHandle.getUserHandleForUid(android.os.Process.myUid()),
                     mContext.getTaskbarSpecsEvaluator().getMaxPinnableCount(),
                     items -> {
                         mIceDockItems = new java.util.ArrayList<>(items);
