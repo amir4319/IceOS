@@ -7,6 +7,33 @@ target = Path(sys.argv[1])
 source = target.read_text(encoding="utf-8")
 original = source
 
+# Refuse partially patched or drifted sources before changing any bytes.
+integration_markers = (
+    "mIceDockController",
+    "mIceDockController.start();",
+    "dockNextIndex",
+    "hotseatItemInfos[i].cellX = i;",
+)
+present = [marker in source for marker in integration_markers]
+if any(present) and not all(present):
+    raise SystemExit("Partially integrated TaskbarModelCallbacks; refusing unsafe repair")
+if not any(present):
+    required_anchors = (
+        "    private List<ItemInfo> mPredictedItems = Collections.emptyList();",
+        """    public void init(TaskbarControllers controllers) {
+        mControllers = controllers;
+    }""",
+        """            if (hotseatItemInfos[i] == null && predictionNextIndex < predictionSize) {
+                hotseatItemInfos[i] = mPredictedItems.get(predictionNextIndex);
+                hotseatItemInfos[i].screenId = i;
+                predictionNextIndex++;
+            }""",
+        "        int predictionNextIndex = 0;\\n",
+    )
+    missing = [anchor for anchor in required_anchors if anchor not in source]
+    if missing:
+        raise SystemExit("Unsupported TaskbarModelCallbacks: required source anchors missing")
+
 field_anchor = "    private List<ItemInfo> mPredictedItems = Collections.emptyList();"
 field_insert = field_anchor + """
     // IceDock pins are kept separate from Launcher3's persisted hotseat model.
