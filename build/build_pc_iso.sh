@@ -112,7 +112,7 @@ mkdir -p "$PRODUCT_OUT"
 # A previous build may have left an ISO in PRODUCT_OUT. Use a marker created
 # immediately before the target so only files produced/updated by this run
 # can be selected for validation and publication.
-BUILD_MARKER="$(mktemp "$PRODUCT_OUT/.iceos-iso-build-start.XXXXXX")"
+BUILD_MARKER="$(mktemp "$WORKSPACE/.iceos-iso-build-start.XXXXXX")"
 cleanup_build_marker() {
   [[ -z "${BUILD_MARKER:-}" ]] || rm -f -- "$BUILD_MARKER"
 }
