@@ -80,7 +80,10 @@ test -f "$TMP/aosp/vendor/iceos/.iceos-managed-staging"
 test -f "$TMP/aosp/device/iceos/x86_64/.iceos-managed-staging"
 test -f "$TMP/aosp/vendor/iceos/apps/Android.bp"
 test -f "$TMP/aosp/vendor/iceos/platform/launcher3/IceDockRepository.java"
-cmp "$REPO_ROOT/platform/launcher3/IceDockRepository.java" "$TMP/aosp/vendor/iceos/platform/launcher3/IceDockRepository.java"
+for launcher_source in "$REPO_ROOT"/platform/launcher3/*.java; do
+  test -f "$TMP/aosp/vendor/iceos/platform/launcher3/$(basename "$launcher_source")"
+  cmp "$launcher_source" "$TMP/aosp/vendor/iceos/platform/launcher3/$(basename "$launcher_source")"
+done
 test ! -e "$TMP/aosp/vendor/iceos/platform/systemui/IceDockCoreStartable.java"
 
 for app in IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow; do
