@@ -67,14 +67,8 @@ if [[ -d "$WORKSPACE/bootable/newinstaller" ]]; then
   echo "Resolve the upstream installer conflict in a disposable source workspace; no source was deleted." >&2
   exit 1
 fi
-grep -q '^RELEASE_OS_TITLE := BlissOS$' "$AAROPA_MK" || {
-  echo "ERROR: unexpected Ananda-Aropa RELEASE_OS_TITLE; refusing an unreviewed patch." >&2
-  exit 1
-}
-grep -q '^SHORTEN_RELEASE_OS_TITLE := BLISS$' "$AAROPA_MK" || {
-  echo "ERROR: unexpected Ananda-Aropa ISO label; refusing an unreviewed patch." >&2
-  exit 1
-}
+# Branding state is validated and normalized by prepare_aaropa_branding.sh
+# below; do not reject a previously IceOS-branded checkout here.
 
 bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$WORKSPACE"
 command -v xorriso >/dev/null 2>&1 || { echo "ERROR: xorriso is required for PC ISO creation." >&2; exit 1; }
