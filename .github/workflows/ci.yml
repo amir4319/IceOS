@@ -157,7 +157,7 @@ jobs:
           grep -q 'showAppPicker()' apps/IceDock/src/com/iceos/dock/MainActivity.java
           grep -q 'savePins(Set<String>' apps/IceDock/src/com/iceos/dock/MainActivity.java
           grep -q 'com.iceos.window' apps/IceDock/src/com/iceos/dock/MainActivity.java
-          grep -q 'setOnLongClickListener' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'setOnLongClickListener' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'launchPinnedAt(int index)' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_1' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_9' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_A' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'Alt+1' apps/IceDock/README.md
           grep -q 'android.intent.category.LAUNCHER' apps/IceDock/AndroidManifest.xml
           grep -q 'com.iceos.home' apps/IceDock/AndroidManifest.xml
           grep -q 'name: "IceControlCenter"' apps/IceControlCenter/Android.bp
