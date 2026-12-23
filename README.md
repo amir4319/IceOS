@@ -35,6 +35,10 @@ Safety
 - Never format partitions without explicit confirmation.
 - No anti-cheat bypasses.
 
+Taskbar Platform Design
+
+See [AOSP Taskbar Integration](docs/AOSP_TASKBAR_INTEGRATION.md) for the branch-specific SystemUI, task-organizer, recovery, and acceptance-test plan. This is a design specification only; no persistent taskbar has been implemented yet.
+
 Next Milestones
 
 1. Synchronize AOSP sources on a capable Linux build host
