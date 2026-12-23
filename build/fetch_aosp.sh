@@ -59,7 +59,21 @@ else
     echo "Use a new empty AOSP_WORKSPACE for the generic PC source tree; existing files were not changed." >&2
     exit 4
   fi
-  echo "Existing IceOS PC source checkout detected; keeping its manifest configuration."
+
+  # repo init pins the manifest checkout to the selected branch. Do not silently
+  # sync an existing workspace from a different branch just because its URL matches.
+  MANIFEST_BRANCH="$(git -C .repo/manifests branch --show-current 2>/dev/null || true)"
+  if [[ -z "$MANIFEST_BRANCH" ]]; then
+    echo "ERROR: Cannot determine the checked-out manifest branch in $WORKSPACE/.repo/manifests." >&2
+    echo "Use a fresh AOSP_WORKSPACE or restore the manifest checkout to a named branch; no sync was started." >&2
+    exit 5
+  fi
+  if [[ "$MANIFEST_BRANCH" != "$AOSP_BRANCH" ]]; then
+    echo "ERROR: Existing workspace manifest branch is '$MANIFEST_BRANCH', requested '$AOSP_BRANCH'." >&2
+    echo "Use a fresh AOSP_WORKSPACE or explicitly initialize the intended manifest branch; no sync was started." >&2
+    exit 5
+  fi
+  echo "Existing IceOS PC source checkout detected on manifest branch $MANIFEST_BRANCH; keeping its manifest configuration."
 fi
 
 echo "PC manifest: $AOSP_URL"
