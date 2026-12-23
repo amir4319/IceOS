@@ -43,6 +43,16 @@ reloadPinnedPackages(); // initial state; do not wait for the first notification
 
 `platform/systemui/IceDockRepository.java` is a public-API-only SystemUI-side reader for the signature-protected provider. It registers a `ContentObserver`, reads the ordered package list off the main thread, closes its cursor, delivers immutable results on the main thread, and unregisters/shuts down on close. It sorts returned rows by the provider's explicit `position` column, intentionally does not implement task actions or depend on unverified Shell internals. The staging helper copies this source to `vendor/iceos/platform/systemui/` for the next platform-integration patch; this is not yet wired into the AOSP SystemUI build.
 
+## Applying the client to a real AOSP checkout
+
+After syncing the selected Android 17 tree, run:
+
+```bash
+bash build/integrate_systemui_dock_client.sh --aosp-root ~/iceos-aosp
+```
+
+The helper checks that the checkout contains the SystemUI module and its existing `src/**/*.java` source glob, copies the client into `frameworks/base/packages/SystemUI/src/com/android/systemui/iceos/`, and idempotently adds the signature permission to SystemUI's manifest. It refuses unknown source layouts and refuses to overwrite a different existing client file. It does not modify the upstream Soong file, instantiate the repository, change task management, or prove a SystemUI build. After staging, build the SystemUI module and inspect the exact Android 17 desktop/Shell integration points before wiring lifecycle callbacks.
+
 ## Read-only source inspection
 
 After initializing or synchronizing the selected AOSP checkout, run `bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output desktop-integration-report.md` from the IceOS repository. The helper inventories actual SystemUI, Shell, task-organizer, desktop-mode, and framework configuration source locations in that checkout. It is read-only and does not infer a supported API solely from a matching symbol. Review the report and the surrounding branch source before implementing a platform patch.
