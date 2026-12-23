@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-AOSP_URL="https://android.googlesource.com/platform/manifest"
-AOSP_BRANCH="${AOSP_BRANCH:-android17-release}"
+AOSP_URL="${AOSP_MANIFEST_URL:-https://github.com/BlissOS/platform_manifest.git}"
+AOSP_BRANCH="${AOSP_BRANCH:-xylobium-x86}"
 WORKSPACE="${AOSP_WORKSPACE:-$HOME/iceos-aosp}"
 SYNC_MODE="ask"
 
@@ -10,14 +10,20 @@ usage() {
   cat <<'USAGE'
 Usage: fetch_aosp.sh [--sync|--no-sync] [--help]
 
-  --sync       Initialize (if needed) and sync AOSP sources without prompting.
+Initializes the IceOS PC build tree from the BlissOS/Android-x86 PC manifest.
+This remains an AOSP-based build, with the PC boot, kernel, Mesa and hardware
+integration supplied by the upstream generic x86_64 PC device tree.
+
+Options:
+  --sync       Initialize (if needed) and sync the large PC source tree.
   --no-sync    Initialize (if needed), but do not download source projects.
   --help       Show this help.
 
 Environment:
-  AOSP_BRANCH    Manifest branch (default: android17-release)
-  AOSP_WORKSPACE Workspace path (default: ~/iceos-aosp)
-  SYNC_JOBS      Parallel sync jobs (default: 4)
+  AOSP_MANIFEST_URL  Manifest URL (default: BlissOS/platform_manifest)
+  AOSP_BRANCH        Manifest branch (default: xylobium-x86)
+  AOSP_WORKSPACE     Workspace path (default: ~/iceos-aosp)
+  SYNC_JOBS          Parallel sync jobs (default: 4)
 USAGE
 }
 
@@ -35,36 +41,34 @@ if [[ "$(uname -s)" != "Linux" ]]; then
   echo "ERROR: Linux is required." >&2
   exit 1
 fi
-if ! command -v repo >/dev/null 2>&1; then
-  echo "ERROR: Google repo tool is not installed." >&2
-  exit 1
-fi
-if ! command -v git >/dev/null 2>&1; then
-  echo "ERROR: git is required." >&2
-  exit 1
-fi
+command -v repo >/dev/null 2>&1 || { echo "ERROR: Google repo tool is not installed." >&2; exit 1; }
+command -v git >/dev/null 2>&1 || { echo "ERROR: git is required." >&2; exit 1; }
 
 SYNC_JOBS="${SYNC_JOBS:-4}"
-if ! [[ "$SYNC_JOBS" =~ ^[1-9][0-9]*$ ]]; then
-  echo "ERROR: SYNC_JOBS must be a positive integer." >&2
-  exit 2
-fi
+[[ "$SYNC_JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: SYNC_JOBS must be a positive integer." >&2; exit 2; }
 
 mkdir -p "$WORKSPACE"
 cd "$WORKSPACE"
 
 if [[ ! -d .repo ]]; then
-  repo init --partial-clone -b "$AOSP_BRANCH" -u "$AOSP_URL"
+  repo init --partial-clone --git-lfs -b "$AOSP_BRANCH" -u "$AOSP_URL"
 else
-  echo "Existing AOSP checkout detected; keeping its manifest configuration."
+  MANIFEST_REMOTE="$(git -C .repo/manifests remote get-url origin 2>/dev/null || true)"
+  if [[ "$MANIFEST_REMOTE" != "$AOSP_URL" ]]; then
+    echo "ERROR: Existing repo checkout uses a different manifest: $MANIFEST_REMOTE" >&2
+    echo "Use a new empty AOSP_WORKSPACE for the generic PC source tree; existing files were not changed." >&2
+    exit 4
+  fi
+  echo "Existing IceOS PC source checkout detected; keeping its manifest configuration."
 fi
 
-echo "AOSP workspace: $WORKSPACE"
+echo "PC manifest: $AOSP_URL"
 echo "Manifest branch: $AOSP_BRANCH"
+echo "Workspace: $WORKSPACE"
 
 if [[ "$SYNC_MODE" == "ask" ]]; then
   if [[ -t 0 ]]; then
-    read -r -p "Download/synchronize the large AOSP source tree now? (yes/no): " answer
+    read -r -p "Synchronize the large generic PC source tree now? (yes/no): " answer
     [[ "$answer" == "yes" ]] && SYNC_MODE="yes" || SYNC_MODE="no"
   else
     echo "Non-interactive session: source sync skipped. Use --sync to start it."
@@ -75,9 +79,9 @@ fi
 if [[ "$SYNC_MODE" == "yes" ]]; then
   SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
   bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$WORKSPACE"
-  echo "Starting AOSP sync with $SYNC_JOBS jobs. This may require substantial disk space and bandwidth."
-  repo sync -c -j"$SYNC_JOBS"
-  echo "AOSP source synchronization completed."
+  echo "Starting PC source sync with $SYNC_JOBS jobs. This needs substantial disk space and bandwidth."
+  repo sync -c --force-sync --no-tags --no-clone-bundle -j"$SYNC_JOBS" --optimized-fetch --prune
+  echo "Generic PC source synchronization completed."
 else
   echo "Source synchronization skipped."
 fi
