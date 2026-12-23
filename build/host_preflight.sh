@@ -2,22 +2,46 @@
 set -Eeuo pipefail
 
 STRICT=0
+PROFILE="${ICEOS_BUILD_PROFILE:-standard}"
 CHECK_PATH="."
 while (($#)); do
   case "$1" in
     --strict) STRICT=1; shift ;;
+    --profile)
+      [[ $# -ge 2 ]] || { echo "ERROR: --profile needs standard or 16gb." >&2; exit 2; }
+      PROFILE="$2"; shift 2 ;;
     --path)
       [[ $# -ge 2 ]] || { echo "ERROR: --path needs a directory." >&2; exit 2; }
       CHECK_PATH="$2"; shift 2 ;;
     --help|-h)
-      echo "Usage: host_preflight.sh [--strict] [--path DIRECTORY]"
-      echo "--strict fails when the host is below generic PC source-tree build resources."
+      echo "Usage: host_preflight.sh [--strict] [--profile standard|16gb] [--path DIRECTORY]"
+      echo "standard: 64 GiB RAM planning guard; 16gb: 14 GiB RAM plus 24 GiB swap, one build job."
       exit 0 ;;
     *) echo "ERROR: Unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
+case "$PROFILE" in
+  standard)
+    MIN_MEM_KB=$((64 * 1024 * 1024))
+    MIN_SWAP_KB=0
+    PROFILE_DESCRIPTION="standard 64 GiB RAM baseline"
+    ;;
+  16gb)
+    # Allow a nominal 16 GB machine whose firmware/reserved memory leaves
+    # slightly less than 16 GiB visible to Linux. Large swap is mandatory.
+    MIN_MEM_KB=$((14 * 1024 * 1024))
+    MIN_SWAP_KB=$((24 * 1024 * 1024))
+    PROFILE_DESCRIPTION="constrained 16 GB profile (14 GiB visible RAM + 24 GiB swap)"
+    ;;
+  *)
+    echo "ERROR: Unknown build profile '$PROFILE' (expected standard or 16gb)." >&2
+    exit 2
+    ;;
+esac
+
 echo "=== IceOS Build Host Preflight ==="
+echo "Build profile: $PROFILE ($PROFILE_DESCRIPTION)"
 [[ "$(uname -s)" == "Linux" ]] || { echo "ERROR: Linux host required."; exit 1; }
 
 ARCH="$(uname -m)"
@@ -25,7 +49,7 @@ echo
 echo "Architecture: $ARCH"
 echo "CPU threads: $(nproc)"
 echo
-echo "Memory:"
+echo "Memory and swap:"
 free -h
 echo
 echo "Disk:"
@@ -33,14 +57,13 @@ while [[ ! -e "$CHECK_PATH" && "$CHECK_PATH" != "/" ]]; do CHECK_PATH="$(dirname
 df -h "$CHECK_PATH"
 
 MEM_KB="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)"
+SWAP_KB="$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo)"
 DISK_KB="$(df -Pk "$CHECK_PATH" | awk 'NR==2 {print $4}')"
-[[ "$MEM_KB" =~ ^[0-9]+$ && "$DISK_KB" =~ ^[0-9]+$ ]] || {
+[[ "$MEM_KB" =~ ^[0-9]+$ && "$SWAP_KB" =~ ^[0-9]+$ && "$DISK_KB" =~ ^[0-9]+$ ]] || {
   echo "ERROR: Could not determine available build resources." >&2
   exit 1
 }
 
-# BlissOS PC source-tree planning guard: 64 GB RAM and 500 GB free disk.
-MIN_MEM_KB=$((64 * 1024 * 1024))
 MIN_DISK_KB=$((500 * 1024 * 1024))
 READY=1
 
@@ -50,16 +73,22 @@ if [[ "$ARCH" != "x86_64" ]]; then
   READY=0
 fi
 if (( MEM_KB < MIN_MEM_KB )); then
-  echo "[BLOCKER] RAM is below the PC source build baseline of 64 GB."
+  echo "[BLOCKER] Physical RAM is below the $PROFILE_DESCRIPTION."
   READY=0
 else
-  echo "[OK] RAM meets the 64 GB PC source build baseline."
+  echo "[OK] Physical RAM meets the $PROFILE profile threshold."
+fi
+if (( SWAP_KB < MIN_SWAP_KB )); then
+  echo "[BLOCKER] Swap is below the required $((MIN_SWAP_KB / 1024 / 1024)) GiB for the $PROFILE profile."
+  READY=0
+elif (( MIN_SWAP_KB > 0 )); then
+  echo "[OK] Swap meets the constrained-build threshold."
 fi
 if (( DISK_KB < MIN_DISK_KB )); then
-  echo "[BLOCKER] Free disk space is below the PC source-tree planning guard of 500 GB."
+  echo "[BLOCKER] Free disk space is below the 500 GiB PC source-tree planning guard."
   READY=0
 else
-  echo "[OK] Free disk space meets the 500 GB PC source-tree planning guard."
+  echo "[OK] Free disk space meets the 500 GiB PC source-tree planning guard."
 fi
 
 echo
@@ -73,8 +102,6 @@ for tool in git curl python3 make gcc g++ repo git-lfs rustup rustc cargo cargo-
   fi
 done
 
-# The current BlissOS xylobium-x86 build documentation requires Rust via rustup,
-# cargo-ndk, bindgen, cbindgen, and Android std targets for Mesa/kernel builds.
 if command -v rustup >/dev/null 2>&1; then
   echo
   echo "Rust toolchain:"
@@ -99,8 +126,12 @@ echo
 echo "Preflight report completed; no source files were changed."
 if (( ! READY )); then
   if (( STRICT )); then
-    echo "ERROR: refusing PC source sync/build because this host is below the PC source-tree planning guard." >&2
+    echo "ERROR: refusing PC source sync/build because this host does not meet the selected profile." >&2
     exit 3
   fi
-  echo "WARNING: This host is not suitable for a full AOSP sync/build."
+  echo "WARNING: This host is not suitable for the selected PC source sync/build profile."
+fi
+
+if [[ "$PROFILE" == "16gb" ]]; then
+  echo "CAUTION: The 16gb profile is best-effort. Swap can prevent some memory-pressure failures but cannot guarantee a successful AOSP build; builds may be very slow or still run out of memory."
 fi
