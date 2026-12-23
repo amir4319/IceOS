@@ -9,7 +9,7 @@ trap 'rm -rf "$TMP"' EXIT
 # This is the exact Launcher3 branch selected by BlissOS xylobium-x86.
 UPSTREAM_REPO="https://github.com/LineageOS/android_packages_apps_Launcher3.git"
 UPSTREAM_COMMIT="e8af433fa8f0dcfeb01d304e827dd3f5d990d5d1"
-CHECKOUT="$TMP/Launcher3"
+CHECKOUT="$TMP/packages/apps/Launcher3"
 git init -q "$CHECKOUT"
 git -C "$CHECKOUT" remote add origin "$UPSTREAM_REPO"
 git -C "$CHECKOUT" fetch --quiet --depth=1 origin "$UPSTREAM_COMMIT"
@@ -29,7 +29,7 @@ grep -Fq 'public void init(TaskbarControllers controllers)' "$CALLBACKS"
 grep -Fq 'mContext.getTaskbarSpecsEvaluator().getMaxPinnableCount()' "$CALLBACKS" || \
   grep -Fq 'getTaskbarSpecsEvaluator().getMaxPinnableCount()' "$CALLBACKS"
 grep -Fq 'mContext.closeOnDestroy(' "$CALLBACKS"
-grep -Fq 'mHotseatItems.valueAt(existingIndex)' "$CALLBACKS" || true
+grep -Fq 'mHotseatItems.valueAt(i)' "$CALLBACKS"
 
 # Apply the real integration against the pinned upstream tree.
 bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP"
