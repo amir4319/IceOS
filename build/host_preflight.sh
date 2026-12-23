@@ -64,9 +64,31 @@ fi
 
 echo
 echo "Required tools:"
-for tool in git curl python3 make gcc g++; do
+for tool in git curl python3 make gcc g++ repo git-lfs rustup rustc cargo; do
   if command -v "$tool" >/dev/null 2>&1; then echo "[OK] $tool"; else echo "[MISSING] $tool"; fi
 done
+
+# The current BlissOS xylobium-x86 build documentation requires Rust via rustup
+# and Android std targets for both 64-bit and 32-bit Mesa builds.
+if command -v rustup >/dev/null 2>&1; then
+  echo
+  echo "Rust toolchain:"
+  rustup show active-toolchain || true
+  if command -v rustc >/dev/null 2>&1; then rustc --version; fi
+  if command -v cargo >/dev/null 2>&1; then cargo --version; fi
+  INSTALLED_RUST_TARGETS="$(rustup target list --installed 2>/dev/null || true)"
+  for target in x86_64-linux-android i686-linux-android; do
+    if grep -Fxq "$target" <<<"$INSTALLED_RUST_TARGETS"; then
+      echo "[OK] Rust target $target"
+    else
+      echo "[MISSING] Rust target $target"
+      READY=0
+    fi
+  done
+else
+  echo "[BLOCKER] rustup is required for the current BlissOS PC Mesa/kernel toolchain."
+  READY=0
+fi
 
 echo
 echo "Preflight report completed; no source files were changed."
