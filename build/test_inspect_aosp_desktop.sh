@@ -12,8 +12,7 @@ mkdir -p "$AOSP/build" \
   "$AOSP/frameworks/base/libs/WindowManager/Shell/src" \
   "$AOSP/frameworks/base/services/core/java/com/android/server/wm" \
   "$AOSP/frameworks/base/core/res/res/values" \
-  "$AOSP/packages/apps/Launcher3/quickstep/dagger" \
-  "$AOSP/packages/apps/Launcher3/src/com/android/launcher3/dagger"
+  "$AOSP/packages/apps/Launcher3/quickstep/dagger"
 : > "$AOSP/build/envsetup.sh"
 TASKBAR_DIR="$AOSP/packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar"
 printf '%s\n' 'class TaskbarManagerImpl {}' > "$TASKBAR_DIR/TaskbarManagerImpl.java"
