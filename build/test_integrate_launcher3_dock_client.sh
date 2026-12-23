@@ -32,6 +32,36 @@ cat > "$LAUNCHER/quickstep/AndroidManifest.xml" <<'XML'
 </manifest>
 XML
 
+mkdir -p "$LAUNCHER/quickstep/src/com/android/launcher3/taskbar"
+cat > "$LAUNCHER/quickstep/src/com/android/launcher3/taskbar/TaskbarModelCallbacks.java" <<'JAVA'
+package com.android.launcher3.taskbar;
+import java.util.Collections;
+import java.util.List;
+import com.android.launcher3.model.data.ItemInfo;
+import com.android.launcher3.model.data.WorkspaceData;
+import com.android.launcher3.LauncherSettings.Favorites;
+class TaskbarModelCallbacks {
+    private List<ItemInfo> mPredictedItems = Collections.emptyList();
+    private final TaskbarActivityContext mContext = null;
+    protected TaskbarControllers mControllers;
+    public void init(TaskbarControllers controllers) {
+        mControllers = controllers;
+    }
+    void commitItemsToUI() {}
+    void slots() {
+        int predictionSize = mPredictedItems.size();
+        int predictionNextIndex = 0;
+        ItemInfo[] hotseatItemInfos = new ItemInfo[1];
+        for (int i = 0; i < hotseatItemInfos.length; i++) {
+            if (hotseatItemInfos[i] == null && predictionNextIndex < predictionSize) {
+                hotseatItemInfos[i] = mPredictedItems.get(predictionNextIndex);
+                hotseatItemInfos[i].screenId = i;
+                predictionNextIndex++;
+            }
+        }
+    }
+}
+JAVA
 bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/aosp"
 DEST="$LAUNCHER/quickstep/src/com/android/launcher3/iceos/IceDockRepository.java"
 test -f "$DEST"
@@ -52,6 +82,11 @@ cmp "$ROOT/platform/launcher3/IceDockWorkspaceItemFactory.java" "$FACTORY_DEST"
 CONTROLLER_DEST="$LAUNCHER/quickstep/src/com/android/launcher3/iceos/IceDockTaskbarPinController.java"
 test -f "$CONTROLLER_DEST"
 cmp "$ROOT/platform/launcher3/IceDockTaskbarPinController.java" "$CONTROLLER_DEST"
+TASKBAR_CALLBACKS="$LAUNCHER/quickstep/src/com/android/launcher3/taskbar/TaskbarModelCallbacks.java"
+grep -q 'mIceDockController.start();' "$TASKBAR_CALLBACKS"
+grep -q 'dockNextIndex' "$TASKBAR_CALLBACKS"
+grep -q 'closeOnDestroy(mIceDockController)' "$TASKBAR_CALLBACKS"
+
 python3 - "$LAUNCHER/quickstep/AndroidManifest.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
