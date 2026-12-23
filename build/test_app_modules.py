@@ -142,6 +142,11 @@ def main():
             require("getLaunchIntentForPackage" not in provider,
                     "IceDock: provider must not launch applications")
 
+        if module == "IceNotes":
+            for token in ("persist()", "restore()", "encodeStrokes", "decodeStrokes",
+                          '"ice_notes"', '"drawing"', "item.approximate(0.5f)"):
+                require(token in java, f"IceNotes: missing persistent drawing feature {token}")
+
         if module == "IcePDF":
             for token in ("PdfDocument", "SAVE_PDF", "exportAnnotatedPdf(OutputStream output)",
                           "drawPageOn(Canvas canvas", "document.writeTo(output)",
