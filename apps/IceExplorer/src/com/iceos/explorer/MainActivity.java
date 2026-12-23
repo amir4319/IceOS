@@ -24,6 +24,7 @@ public class MainActivity extends Activity {
     private LinearLayout recentList;
     private LinearLayout folderContents;
     private Uri treeUri;
+    private int sortMode = 0;
     private String currentDocumentId;
     private final java.util.ArrayList<String> navigationStack = new java.util.ArrayList<>();
 
@@ -85,6 +86,7 @@ public class MainActivity extends Activity {
         searchBox.setHint("جستجو در پوشهٔ فعلی");
         root.addView(searchBox);
         root.addView(button("جستجو", v -> listFolderContents()));
+        root.addView(button("مرتب‌سازی: نام", v -> cycleSortMode()));
         root.addView(button("پاک‌کردن جستجو", v -> {
             searchBox.setText("");
             listFolderContents();
@@ -183,10 +185,19 @@ public class MainActivity extends Activity {
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                 DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                 DocumentsContract.Document.COLUMN_MIME_TYPE,
-                DocumentsContract.Document.COLUMN_SIZE
+                DocumentsContract.Document.COLUMN_SIZE,
+                DocumentsContract.Document.COLUMN_LAST_MODIFIED
         };
+        String sortOrder;
+        if (sortMode == 1) {
+            sortOrder = DocumentsContract.Document.COLUMN_SIZE + " DESC";
+        } else if (sortMode == 2) {
+            sortOrder = DocumentsContract.Document.COLUMN_LAST_MODIFIED + " DESC";
+        } else {
+            sortOrder = DocumentsContract.Document.COLUMN_DISPLAY_NAME + " COLLATE NOCASE ASC";
+        }
         try (Cursor cursor = getContentResolver().query(childrenUri, columns,
-                null, null, DocumentsContract.Document.COLUMN_DISPLAY_NAME + " COLLATE NOCASE ASC")) {
+                null, null, sortOrder)) {
             if (cursor == null) throw new IllegalStateException("Folder query returned no cursor");
             int idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID);
             int nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME);
@@ -221,6 +232,14 @@ public class MainActivity extends Activity {
         } catch (Exception ex) {
             folderContents.addView(text("خواندن محتویات پوشه ممکن نشد. ممکن است ارائه‌دهندهٔ فایل دسترسی را لغو کرده باشد.", 13));
         }
+    }
+
+    private void cycleSortMode() {
+        sortMode = (sortMode + 1) % 3;
+        String[] labels = {"نام", "حجم", "آخرین تغییر"};
+        // The button is rebuilt with the active mode on the next folder refresh.
+        status.setText("مرتب‌سازی بر اساس " + labels[sortMode]);
+        listFolderContents();
     }
 
     private String readableSize(long bytes) {
