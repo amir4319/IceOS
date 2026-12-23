@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -33,16 +34,24 @@ class PreviewApkVerifierTests(unittest.TestCase):
         self.tools = self.root / "tools"
         self.apk_dir.mkdir()
         self.tools.mkdir()
-        (self.apk_dir / "SHA256SUMS").write_text("test  preview.apk\n", encoding="utf-8")
         for module in MODULES:
             with zipfile.ZipFile(self.apk_dir / f"{module}-preview.apk", "w") as archive:
                 archive.writestr("AndroidManifest.xml", b"manifest")
                 archive.writestr("classes.dex", b"dex")
+        self.refresh_sums()
         self.write_tool("aapt", self.aapt_script())
         self.write_tool("apksigner", self.apksigner_script())
 
     def tearDown(self) -> None:
         self.temp.cleanup()
+
+    def refresh_sums(self) -> None:
+        lines = []
+        for module in MODULES:
+            filename = f"{module}-preview.apk"
+            digest = hashlib.sha256((self.apk_dir / filename).read_bytes()).hexdigest()
+            lines.append(f"{digest}  {filename}")
+        (self.apk_dir / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="ascii")
 
     def write_tool(self, name: str, source: str) -> None:
         path = self.tools / name
@@ -69,18 +78,15 @@ class PreviewApkVerifierTests(unittest.TestCase):
 
     def invoke(self) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [
-                sys.executable, str(VERIFIER),
-                "--apk-dir", str(self.apk_dir),
-                "--build-tools", str(self.tools),
-            ],
+            [sys.executable, str(VERIFIER), "--apk-dir", str(self.apk_dir),
+             "--build-tools", str(self.tools)],
             text=True, capture_output=True, check=False,
         )
 
-    def test_accepts_complete_eight_apk_set(self) -> None:
+    def test_accepts_complete_eight_apk_set_and_checksums(self) -> None:
         result = self.invoke()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("All eight preview APKs passed", result.stdout)
+        self.assertIn("All eight preview APK SHA-256 checksums verified", result.stdout)
 
     def test_rejects_missing_apk(self) -> None:
         (self.apk_dir / "IcePDF-preview.apk").unlink()
@@ -89,10 +95,7 @@ class PreviewApkVerifierTests(unittest.TestCase):
         self.assertIn("APK set mismatch", result.stderr)
 
     def test_rejects_package_identity_mismatch(self) -> None:
-        self.write_tool(
-            "aapt",
-            self.aapt_script().replace("packages[module]", "'wrong.package'"),
-        )
+        self.write_tool("aapt", self.aapt_script().replace("packages[module]", "'wrong.package'"))
         result = self.invoke()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("package mismatch", result.stderr)
@@ -113,6 +116,36 @@ class PreviewApkVerifierTests(unittest.TestCase):
         result = self.invoke()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("File is not a zip file", result.stderr)
+
+    def test_rejects_checksum_mismatch(self) -> None:
+        (self.apk_dir / "IceHome-preview.apk").write_bytes(b"tampered")
+        result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("SHA-256 mismatch", result.stderr)
+
+    def test_rejects_missing_checksum_entry(self) -> None:
+        sums = self.apk_dir / "SHA256SUMS"
+        lines = sums.read_text(encoding="ascii").splitlines()
+        sums.write_text("\n".join(lines[:-1]) + "\n", encoding="ascii")
+        result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("SHA256SUMS file set mismatch", result.stderr)
+
+    def test_rejects_duplicate_checksum_entry(self) -> None:
+        sums = self.apk_dir / "SHA256SUMS"
+        lines = sums.read_text(encoding="ascii").splitlines()
+        sums.write_text("\n".join(lines + [lines[0]]) + "\n", encoding="ascii")
+        result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("duplicate SHA256SUMS entry", result.stderr)
+
+    def test_rejects_path_like_checksum_entry(self) -> None:
+        sums = self.apk_dir / "SHA256SUMS"
+        lines = sums.read_text(encoding="ascii").splitlines()
+        sums.write_text(lines[0].replace("IceHome-preview.apk", "../IceHome-preview.apk") + "\n", encoding="ascii")
+        result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid SHA256SUMS entry", result.stderr)
 
 
 if __name__ == "__main__":
