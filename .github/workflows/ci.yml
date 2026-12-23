@@ -143,6 +143,8 @@ jobs:
           test -f device/pc/hardware-test-matrix.json
           test -f build/validate_pc_hardware_matrix.py
           test -f build/test_remote_iso_workflow.py
+          test -f build/check_build_capacity.py
+          test -f build/test_check_build_capacity.py
           test -f build/test_pc_iso_qemu.sh
           test -f build/test_pc_iso_qemu_contract.py
           test -f build/build_preview_apks.sh
@@ -248,6 +250,9 @@ jobs:
           grep -q 'config_enterDesktopByDefaultOnFreeformDisplay' device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml
           grep -q 'android.software.freeform_window_management' device/iceos/x86_64/android.software.freeform_window_management.xml
           python3 -c 'import xml.etree.ElementTree as ET; ET.parse("device/iceos/x86_64/android.software.freeform_window_management.xml"); root=ET.parse("device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml").getroot(); values={e.attrib.get("name"): (e.text or "").strip() for e in root}; assert values.get("config_supportsMultiWindow") == "true"; assert values.get("config_canInternalDisplayHostDesktops") == "true"; assert values.get("config_showHomeBehindDesktop") == "true"; assert values.get("config_isDesktopModeSupported") == "true"; assert values.get("config_enterDesktopByDefaultOnFreeformDisplay") == "true"; assert values.get("config_maxDesktopWindowingActiveTasks") == "8"; systemui=ET.parse("device/iceos/x86_64/overlay/frameworks/base/packages/SystemUI/res/values/config.xml").getroot(); assert any(e.attrib.get("name") == "config_enableDesktopFeatureSet" and (e.text or "").strip() == "true" for e in systemui)'
+
+      - name: Test build-host capacity policy
+        run: python3 -m unittest discover -s build -p 'test_check_build_capacity.py' -v
 
       - name: Validate QEMU PC ISO boot-test tooling
         run: |
@@ -388,7 +393,7 @@ jobs:
           bash -n build/iceos.sh
           bash -n build/validate_aosp_output.sh
           bash -n build/test_validate_aosp_output.sh
-          python3 -m py_compile build/validate_android_sparse_image.py build/test_validate_android_sparse_image.py
+          python3 -m py_compile build/validate_android_sparse_image.py build/test_validate_android_sparse_image.py build/check_build_capacity.py build/test_check_build_capacity.py
           bash -n build/record_build_manifest.sh
           bash -n build/test_record_build_manifest.sh
           bash -n build/stage_apps_into_aosp.sh
