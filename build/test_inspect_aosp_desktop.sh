@@ -11,7 +11,9 @@ mkdir -p "$AOSP/build" \
   "$AOSP/frameworks/base/packages/SystemUI/src" "$AOSP/frameworks/base/packages/SystemUI/res/values" \
   "$AOSP/frameworks/base/libs/WindowManager/Shell/src" \
   "$AOSP/frameworks/base/services/core/java/com/android/server/wm" \
-  "$AOSP/frameworks/base/core/res/res/values"
+  "$AOSP/frameworks/base/core/res/res/values" \
+  "$AOSP/packages/apps/Launcher3/quickstep/dagger" \
+  "$AOSP/packages/apps/Launcher3/src/com/android/launcher3/dagger"
 : > "$AOSP/build/envsetup.sh"
 TASKBAR_DIR="$AOSP/packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar"
 printf '%s\n' 'class TaskbarManagerImpl {}' > "$TASKBAR_DIR/TaskbarManagerImpl.java"
@@ -34,6 +36,19 @@ class TaskbarView {
 JAVA
 printf '%s\n' 'class TaskbarViewController {}' > "$TASKBAR_DIR/TaskbarViewController.java"
 printf '%s\n' 'class TaskbarPinningController {}' > "$TASKBAR_DIR/TaskbarPinningController.kt"
+cat > "$TASKBAR_DIR/TaskbarModelCallbacksFactory.kt" <<'KOTLIN'
+class TaskbarModelCallbacksFactory @Inject constructor() {
+  fun create(): TaskbarModelCallbacks = TaskbarModelCallbacks()
+}
+KOTLIN
+cat > "$AOSP/packages/apps/Launcher3/quickstep/dagger/QuickstepBindings.java" <<'JAVA'
+@Module class QuickstepBindings {
+  @Provides TaskbarModelCallbacksFactory provideFactory() { return new TaskbarModelCallbacksFactory(); }
+}
+JAVA
+cat > "$AOSP/packages/apps/Launcher3/src/com/android/launcher3/dagger/LauncherAppComponent.java" <<'JAVA'
+@Component interface LauncherAppComponent { TaskbarModelCallbacksFactory taskbarModelCallbacksFactory(); }
+JAVA
 printf '%s\n' 'class DisplayModel {}' > "$AOSP/packages/apps/Launcher3/quickstep/src/com/android/quickstep/DisplayModel.kt"
 printf '%s\n' 'public class SystemUIService {}' > "$AOSP/frameworks/base/packages/SystemUI/src/SystemUIService.java"
 printf '%s\n' 'class ShellInit {}' > "$AOSP/frameworks/base/libs/WindowManager/Shell/src/ShellInit.java"
@@ -49,6 +64,11 @@ grep -q 'TaskbarModelCallbacks' "$REPORT"
 grep -q 'TaskbarView.java' "$REPORT"
 grep -q 'TaskbarViewController' "$REPORT"
 grep -q 'TaskbarPinningController' "$REPORT"
+grep -q 'Launcher3 taskbar factory and Dagger wiring' "$REPORT"
+grep -q 'TaskbarModelCallbacksFactory' "$REPORT"
+grep -q 'QuickstepBindings.java' "$REPORT"
+grep -q 'LauncherAppComponent.java' "$REPORT"
+grep -q '@Provides' "$REPORT"
 grep -q 'commitItemsToUI' "$REPORT"
 grep -q 'updateHotseatItemInfos' "$REPORT"
 grep -q 'commitHotseatItemUpdates' "$REPORT"
