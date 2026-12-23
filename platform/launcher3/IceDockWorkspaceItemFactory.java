@@ -17,8 +17,8 @@ import java.util.List;
 /**
  * Converts resolved IceDock activities into native Launcher3 hotseat model items.
  *
- * The caller must invoke this on the Launcher3 model/UI lifecycle expected by its
- * owning TaskbarModelCallbacks instance, and must merge the result with existing
+ * The caller must invoke this on Launcher3's model executor and merge the result
+ * with existing
  * hotseat entries before binding. This factory does not mutate taskbar state.
  */
 public final class IceDockWorkspaceItemFactory {
