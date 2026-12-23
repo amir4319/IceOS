@@ -25,10 +25,10 @@ if [[ ! -s "$SYSTEM_IMAGE" ]]; then
   exit 1
 fi
 
-echo "AOSP product output validation passed."
+echo "IceOS generic PC product output validation passed."
 echo "Product directory: $PRODUCT_DIR"
 echo "system.img size: $(du -h "$SYSTEM_IMAGE" | awk '{print $1}')"
-for artifact in ramdisk.img userdata.img vendor.img kernel-ranchu; do
+for artifact in kernel initrd.img boot.img ramdisk.img userdata.img vendor.img; do
   if [[ -s "$PRODUCT_DIR/$artifact" ]]; then
     echo "[FOUND] $artifact"
   else
