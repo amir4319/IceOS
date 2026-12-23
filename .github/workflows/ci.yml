@@ -105,6 +105,9 @@ jobs:
           grep -q 'content://com.iceos.dock.provider/pins' platform/systemui/IceDockRepository.java
           test -f build/integrate_systemui_startable.sh
           test -f build/test_integrate_systemui_startable.sh
+          test -f build/integrate_launcher3_dock_client.sh
+          test -f build/test_integrate_launcher3_dock_client.sh
+          test -f docs/LAUNCHER3_TASKBAR_INTEGRATION.md
           test -f apps/IceControlCenter/Android.bp
           test -f apps/IceControlCenter/AndroidManifest.xml
           test -f apps/IceControlCenter/src/com/iceos/controlcenter/MainActivity.java
@@ -260,6 +263,8 @@ jobs:
           bash -n build/test_integrate_systemui_dock_client.sh
           bash -n build/integrate_systemui_startable.sh
           bash -n build/test_integrate_systemui_startable.sh
+          bash -n build/integrate_launcher3_dock_client.sh
+          bash -n build/test_integrate_launcher3_dock_client.sh
           bash -n build/build_aosp_x86_64.sh
 
       - name: Validate helper command interfaces
@@ -276,6 +281,7 @@ jobs:
           bash build/test_stage_apps_into_aosp.sh
           bash build/test_integrate_systemui_dock_client.sh
           bash build/test_integrate_systemui_startable.sh
+          bash build/test_integrate_launcher3_dock_client.sh
           bash build/test_validate_aosp_output.sh
 
       - name: Report success
