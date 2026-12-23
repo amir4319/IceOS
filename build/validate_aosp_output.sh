@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-PRODUCT_DIR="${1:-${AOSP_OUTPUT_DIR:-$HOME/iceos-aosp/out/target/product/generic_x86_64}}"
+PRODUCT_DIR="${1:-${AOSP_OUTPUT_DIR:-$HOME/iceos-aosp/out/target/product/x86_64_tablet}}"
 
 usage() {
   echo "Usage: validate_aosp_output.sh [PRODUCT_OUTPUT_DIRECTORY]"
-  echo "Default: ~/iceos-aosp/out/target/product/generic_x86_64"
+  echo "Default: ~/iceos-aosp/out/target/product/x86_64_tablet"
 }
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
@@ -36,5 +36,5 @@ for artifact in ramdisk.img userdata.img vendor.img kernel-ranchu; do
   fi
 done
 
-echo "LIMITATION: This validates an IceOS generic x86_64 development build artifact only."
-echo "It does NOT establish ThinkPad T530 hardware compatibility or create a PC installer ISO."
+echo "LIMITATION: This validates the IceOS generic PC product output structure only."
+echo "It does NOT establish compatibility across PC models or certify a live installer image."
