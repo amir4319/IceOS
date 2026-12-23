@@ -71,6 +71,9 @@ jobs:
           test -f build/test_build_pc_iso.sh
           test -f build/build_experimental_iso.sh
           test -f build/test_build_experimental_iso.sh
+          test -f build/inspect_base_iso.sh
+          test -f build/test_inspect_base_iso.sh
+          test -f docs/BASE_ISO_INSPECTION.md
           test -f docs/EXPERIMENTAL_ISO.md
           test -f docs/PC_ISO_TESTING.md
           test -f build/test_validate_aosp_output.sh
@@ -293,6 +296,10 @@ jobs:
           bash -n build/test_validate_pc_iso.sh
           bash -n build/build_pc_iso.sh
           bash -n build/test_build_pc_iso.sh
+          bash -n build/inspect_base_iso.sh
+          bash -n build/test_inspect_base_iso.sh
+          bash -n build/build_experimental_iso.sh
+          bash -n build/test_build_experimental_iso.sh
           grep -Fq 'integrate_launcher3_dock_client.sh' build/build_aosp_x86_64.sh
           bash -n build/iceos.sh
           bash -n build/validate_aosp_output.sh
@@ -336,6 +343,7 @@ jobs:
           bash build/test_validate_pc_iso.sh
           bash build/test_build_pc_iso.sh
           bash build/test_build_experimental_iso.sh
+          bash build/test_inspect_base_iso.sh
 
       - name: Report success
         run: echo "IceOS repository and build tooling validation passed."
