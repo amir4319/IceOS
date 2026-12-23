@@ -68,8 +68,24 @@ manifest = pathlib.Path(sys.argv[1])
 bp = pathlib.Path(sys.argv[2])
 permission = sys.argv[3]
 
-# Ensure Quickstep and IceDock share the platform signing certificate. A
-# privileged install alone does not grant a signature-level provider permission.
+# Validate the complete manifest before changing either input file.
+manifest_source = manifest.read_text(encoding="utf-8")
+root = ET.fromstring(manifest_source)
+android_name = "{http://schemas.android.com/apk/res/android}name"
+has_permission = any(
+    node.tag == "uses-permission" and node.attrib.get(android_name) == permission
+    for node in root
+)
+updated_manifest = manifest_source
+if not has_permission:
+    marker = "<application"
+    if marker not in manifest_source:
+        raise SystemExit("Quickstep manifest has no application element")
+    line = f'    <uses-permission android:name="{permission}" />\n    <application'
+    updated_manifest = manifest_source.replace(marker, line, 1)
+    ET.fromstring(updated_manifest)
+
+# Ensure Quickstep and IceDock share the platform signing certificate.
 bp_source = bp.read_text(encoding="utf-8")
 target = re.search(
     r'android_app\s*\{(?:(?!\n\}).)*?name:\s*"Launcher3QuickStep"\s*,',
@@ -100,21 +116,12 @@ if not certificates:
         r'\1\n    certificate: "platform",',
         module, count=1)
     bp_source = bp_source[:module_start] + module + bp_source[module_end:]
-    bp.write_text(bp_source, encoding="utf-8")
 
-source = manifest.read_text(encoding="utf-8")
-root = ET.fromstring(source)
-android_name = "{http://schemas.android.com/apk/res/android}name"
-if any(node.tag == "uses-permission" and node.attrib.get(android_name) == permission
-       for node in root):
-    raise SystemExit(0)
-marker = "<application"
-if marker not in source:
-    raise SystemExit("Quickstep manifest has no application element")
-line = f'    <uses-permission android:name="{permission}" />\n    <application'
-updated = source.replace(marker, line, 1)
-ET.fromstring(updated)
-manifest.write_text(updated, encoding="utf-8")
+# Commit the two validated edits only after every check has passed.
+if not has_permission:
+    manifest.write_text(updated_manifest, encoding="utf-8")
+if not certificates:
+    bp.write_text(bp_source, encoding="utf-8")
 PY
 mkdir -p "$DEST_DIR"
 if [[ ! -f "$DEST" ]]; then
