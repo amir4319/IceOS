@@ -41,7 +41,7 @@ done
 [[ -n "$AOSP_ROOT" ]] || { echo "--aosp-root is required" >&2; exit 2; }
 PC_DEVICE="$AOSP_ROOT/device/generic/x86_64_tablet"
 [[ -f "$AOSP_ROOT/build/envsetup.sh" ]] || {
-  echo "Not an initialized AOSP source tree: $AOSP_ROOT" >&2
+  echo "Not an initialized source tree: $AOSP_ROOT" >&2
   exit 1
 }
 
