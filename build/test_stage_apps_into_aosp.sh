@@ -23,8 +23,19 @@ fi
 
 mkdir -p "$TMP/aosp/build" "$TMP/aosp/device/generic/x86_64_tablet"
 : > "$TMP/aosp/build/envsetup.sh"
-: > "$TMP/aosp/device/generic/x86_64_tablet/bliss_x86_64_tablet.mk"
-: > "$TMP/aosp/device/generic/x86_64_tablet/BoardConfig.mk"
+cat > "$TMP/aosp/device/generic/x86_64_tablet/bliss_x86_64_tablet.mk" <<'PRODUCT'
+PRODUCT_NAME := bliss_x86_64_tablet
+PRODUCT_DEVICE := x86_64_tablet
+PRODUCT
+cat > "$TMP/aosp/device/generic/x86_64_tablet/BoardConfig.mk" <<'BOARD'
+TARGET_ARCH := x86_64
+TARGET_CPU_ABI := x86_64
+TARGET_KERNEL_SOURCE := $(KERNEL_DIR)
+BOARD_USES_ALSA_AUDIO := true
+BOARD_MESA3D_GALLIUM_DRIVERS := crocus iris i915 nouveau r600 radeonsi
+BOARD_WPA_SUPPLICANT_DRIVER := NL80211
+BOARD
+: > "$TMP/aosp/device/generic/x86_64_tablet/device.mk"
 printf '%s\n' 'upstream sentinel: must remain unchanged' > "$TMP/aosp/device/UPSTREAM_SENTINEL"
 
 # Run twice to verify repeatable staging.
