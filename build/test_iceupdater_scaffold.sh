@@ -6,8 +6,10 @@ MANIFEST="$ROOT/apps/IceUpdater/AndroidManifest.xml"
 JAVA="$ROOT/apps/IceUpdater/src/com/iceos/updater/MainActivity.java"
 VERIFIER="$ROOT/apps/IceUpdater/src/com/iceos/updater/UpdateBundleVerifier.java"
 DEVICE="$ROOT/device/iceos/x86_64/device.mk"
+HOME_JAVA="$ROOT/apps/IceHome/src/com/iceos/home/MainActivity.java"
+HOME_MANIFEST="$ROOT/apps/IceHome/AndroidManifest.xml"
 
-for f in "$BP" "$MANIFEST" "$JAVA" "$VERIFIER" "$DEVICE"; do
+for f in "$BP" "$MANIFEST" "$JAVA" "$VERIFIER" "$DEVICE" "$HOME_JAVA" "$HOME_MANIFEST"; do
   [[ -s "$f" ]] || { echo "FAIL: missing or empty $f" >&2; exit 1; }
 done
 
@@ -15,6 +17,9 @@ grep -q 'name: "IceUpdater"' "$BP"
 grep -q 'certificate: "platform"' "$BP"
 grep -q 'privileged: false' "$BP"
 grep -q 'IceUpdater' "$DEVICE"
+grep -q '"Updates"' "$HOME_JAVA"
+grep -q 'com.iceos.updater' "$HOME_JAVA"
+grep -q 'com.iceos.updater' "$HOME_MANIFEST"
 grep -q 'ACTION_OPEN_DOCUMENT' "$JAVA"
 grep -q 'ACTION_SEND' "$JAVA"
 grep -q 'SHA-256' "$JAVA"
