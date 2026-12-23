@@ -118,7 +118,7 @@ jobs:
           grep -q 'config_enableDesktopFeatureSet' device/iceos/x86_64/overlay/frameworks/base/packages/SystemUI/res/values/config.xml
           grep -q 'config_enterDesktopByDefaultOnFreeformDisplay' device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml
           grep -q 'android.software.freeform_window_management' device/iceos/x86_64/android.software.freeform_window_management.xml
-          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("device/iceos/x86_64/android.software.freeform_window_management.xml"); ET.parse("device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml"); ET.parse("device/iceos/x86_64/overlay/frameworks/base/packages/SystemUI/res/values/config.xml")'
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("device/iceos/x86_64/android.software.freeform_window_management.xml"); root=ET.parse("device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml").getroot(); values={e.attrib.get("name"): (e.text or "").strip() for e in root}; assert values.get("config_supportsMultiWindow") == "true"; assert values.get("config_canInternalDisplayHostDesktops") == "true"; assert values.get("config_showHomeBehindDesktop") == "true"; assert values.get("config_isDesktopModeSupported") == "true"; assert values.get("config_enterDesktopByDefaultOnFreeformDisplay") == "true"; assert values.get("config_maxDesktopWindowingActiveTasks") == "8"; ET.parse("device/iceos/x86_64/overlay/frameworks/base/packages/SystemUI/res/values/config.xml")'
 
       - name: Validate IceHome module metadata
         run: |
