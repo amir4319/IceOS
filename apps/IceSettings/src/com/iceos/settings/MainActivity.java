@@ -69,6 +69,10 @@ public class MainActivity extends Activity {
             case "system":
                 intent = new Intent(Settings.ACTION_SETTINGS);
                 break;
+            case "updater":
+                intent = new Intent().setClassName(
+                        "com.iceos.updater", "com.iceos.updater.MainActivity");
+                break;
             default:
                 return;
         }
@@ -88,6 +92,9 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(0xFF101A2B);
         root.addView(text("IceSettings", 28));
         root.addView(text("مرکز تنظیمات IceOS", 14));
+
+        addSection(root, "به‌روزرسانی سیستم", "انتخاب و بررسی دستی بسته‌های به‌روزرسانی");
+        addSetting(root, "IceOS Update", "باز کردن مدیر به‌روزرسانی", "updater");
 
         addSection(root, "اتصالات", "مدیریت شبکه و دستگاه‌های بی‌سیم");
         addSetting(root, "Wi-Fi", "شبکه‌های بی‌سیم", "wifi");
