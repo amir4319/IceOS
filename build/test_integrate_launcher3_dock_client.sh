@@ -43,6 +43,9 @@ name = "{http://schemas.android.com/apk/res/android}name"
 matches = [node for node in root if node.tag == "uses-permission"
            and node.attrib.get(name) == "com.iceos.permission.READ_DOCK_STATE"]
 assert len(matches) == 1, f"expected one permission declaration, got {len(matches)}"
+assert root.text is None or not root.text.strip(), "unexpected text before manifest children"
+for child in root:
+    assert child.tail is None or not child.tail.strip(), "unexpected text between manifest children"
 PY
 
 # Re-running is idempotent.
