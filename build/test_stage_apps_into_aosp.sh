@@ -54,6 +54,17 @@ if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-unmanaged" 
 fi
 grep -q 'user-owned content' "$TMP/aosp-unmanaged/vendor/iceos/KEEP_ME"
 
+# Refuse symlinked parent directories as well as symlinked final destinations.
+cp -a "$TMP/aosp" "$TMP/aosp-device-parent-symlink"
+mkdir -p "$TMP/aosp-device-parent-symlink/external-device"
+rm -rf "$TMP/aosp-device-parent-symlink/device/iceos"
+ln -s "$TMP/aosp-device-parent-symlink/external-device" "$TMP/aosp-device-parent-symlink/device/iceos"
+if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-device-parent-symlink" >/dev/null 2>&1; then
+  echo "Staging unexpectedly accepted a symlinked device parent." >&2
+  exit 1
+fi
+test -z "$(find "$TMP/aosp-device-parent-symlink/external-device" -mindepth 1 -print -quit)"
+
 # The device tree is outside vendor/iceos and must have its own ownership guard.
 cp -a "$TMP/aosp" "$TMP/aosp-device-unmanaged"
 rm -f "$TMP/aosp-device-unmanaged/device/iceos/x86_64/.iceos-managed-staging"
