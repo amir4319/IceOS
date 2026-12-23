@@ -2,44 +2,38 @@ package com.android.systemui.iceos;
 
 import android.content.Context;
 import android.util.Log;
-
 import com.android.systemui.CoreStartable;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Application;
-
 import java.util.List;
-
 import javax.inject.Inject;
 
-/**
- * SystemUI process-lifetime observer for IceDock's pinned shortcut state.
- *
- * This startable intentionally does not draw UI or manipulate tasks. The
- * desktop taskbar host will consume this state in a later platform patch.
- */
+/** Owns the IceDock pin model and reusable view for the SystemUI process. */
 @SysUISingleton
 public final class IceDockCoreStartable implements CoreStartable {
     private static final String TAG = "IceDockCoreStartable";
-
     private final IceDockRepository repository;
+    private final IceDockTaskbarView taskbarView;
 
     @Inject
     public IceDockCoreStartable(@Application Context context) {
+        taskbarView = new IceDockTaskbarView(context);
         repository = new IceDockRepository(context, new IceDockRepository.Listener() {
             @Override
             public void onPinsChanged(List<String> packageNames) {
-                Log.i(TAG, "Loaded " + packageNames.size() + " pinned packages");
+                taskbarView.setPinnedPackages(packageNames);
+                Log.i(TAG, "Updated taskbar model with " + packageNames.size() + " pinned apps");
             }
-
             @Override
             public void onUnavailable() {
-                Log.w(TAG, "IceDock provider unavailable; no pinned state was published");
+                taskbarView.setPinnedPackages(java.util.Collections.emptyList());
+                Log.w(TAG, "IceDock provider unavailable; taskbar model cleared");
             }
         });
     }
 
-    @Override
-    public void start() {
-        repository.start();
-    }
+    @Override public void start() { repository.start(); }
+
+    /** The branch-specific desktop host owns attaching and detaching this view. */
+    public IceDockTaskbarView getTaskbarView() { return taskbarView; }
 }
