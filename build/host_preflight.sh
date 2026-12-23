@@ -15,7 +15,7 @@ while (($#)); do
       CHECK_PATH="$2"; shift 2 ;;
     --help|-h)
       echo "Usage: host_preflight.sh [--strict] [--profile standard|16gb] [--path DIRECTORY]"
-      echo "standard: 64 GiB RAM planning guard; 16gb: 14 GiB RAM plus 24 GiB swap, one build job."
+      echo "standard: 64 GiB RAM planning guard; 16gb: 12 GiB RAM plus 24 GiB swap, one build job."
       exit 0 ;;
     *) echo "ERROR: Unknown option: $1" >&2; exit 2 ;;
   esac
