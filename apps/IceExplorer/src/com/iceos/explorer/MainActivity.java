@@ -73,6 +73,7 @@ public class MainActivity extends Activity {
 
         root.addView(button("انتخاب پوشه", v -> chooseFolder()));
         root.addView(button("باز کردن فایل", v -> chooseFile()));
+        root.addView(button("به‌روزرسانی IceOS", v -> openUpdater()));
         root.addView(button("باز کردن تنظیمات ذخیره‌سازی", v ->
                 startActivity(new Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS))));
 
@@ -109,6 +110,16 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         setContentView(scroll);
+    }
+
+    private void openUpdater() {
+        Intent intent = new Intent().setClassName(
+                "com.iceos.updater", "com.iceos.updater.MainActivity");
+        try {
+            startActivity(intent);
+        } catch (android.content.ActivityNotFoundException ex) {
+            status.setText("IceUpdater در این نسخه نصب نشده است.");
+        }
     }
 
     private void chooseFolder() {
