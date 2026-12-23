@@ -14,11 +14,19 @@ set -Eeuo pipefail
 [[ "${1:-}" == "-b" && "${2:-}" == "--" && -n "${3:-}" ]] || exit 2
 if [[ "$(head -c 4 "$3" | od -An -tx1 | tr -d ' \n')" == "3aff26ed" ]]; then
   echo 'Android sparse image, version: 1.0'
+elif grep -aq 'EXTFIXTURE' "$3"; then
+  echo 'Linux rev 1.0 ext4 filesystem data'
 else
   echo 'ASCII text'
 fi
 EOF
-chmod +x "$TMP_ROOT/bin/file"
+cat > "$TMP_ROOT/bin/e2fsck" <<'EOF'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+printf '%s\n' "$@" > "${ICEOS_E2FSCK_LOG:?}"
+exit "${ICEOS_E2FSCK_RESULT:-0}"
+EOF
+chmod +x "$TMP_ROOT/bin/file" "$TMP_ROOT/bin/e2fsck"
 TEST_PATH="$TMP_ROOT/bin:$PATH"
 
 # Missing product directory must fail.
@@ -77,6 +85,28 @@ if PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/malformed" >/dev/null 2>&1; th
   echo "FAIL: validator accepted a truncated Android sparse image." >&2
   exit 1
 fi
+
+# Raw ext images can receive an explicit, read-only consistency check.
+mkdir -p "$TMP_ROOT/ext-valid"
+printf 'EXTFIXTURE\\n' > "$TMP_ROOT/ext-valid/system.img"
+ICEOS_E2FSCK_LOG="$TMP_ROOT/e2fsck.log" ICEOS_CHECK_EXT_FS=1 PATH="$TEST_PATH" \
+  bash "$VALIDATOR" "$TMP_ROOT/ext-valid" >/dev/null
+grep -qx -- '-f' "$TMP_ROOT/e2fsck.log"
+grep -qx -- '-n' "$TMP_ROOT/e2fsck.log"
+grep -qx -- "$TMP_ROOT/ext-valid/system.img" "$TMP_ROOT/e2fsck.log"
+
+# A failed read-only filesystem check must fail validation.
+if ICEOS_E2FSCK_LOG="$TMP_ROOT/e2fsck-fail.log" ICEOS_E2FSCK_RESULT=4 ICEOS_CHECK_EXT_FS=1 PATH="$TEST_PATH" \
+  bash "$VALIDATOR" "$TMP_ROOT/ext-valid" >/dev/null 2>&1; then
+  echo "FAIL: validator accepted an ext image rejected by e2fsck." >&2
+  exit 1
+fi
+
+# Without the opt-in flag, ext images remain type-checked without running e2fsck.
+rm -f "$TMP_ROOT/e2fsck-skipped.log"
+ICEOS_E2FSCK_LOG="$TMP_ROOT/e2fsck-skipped.log" PATH="$TEST_PATH" \
+  bash "$VALIDATOR" "$TMP_ROOT/ext-valid" >/dev/null
+[[ ! -e "$TMP_ROOT/e2fsck-skipped.log" ]]
 
 echo "Generic PC product output validator tests passed."
 echo "NOTE: Format identification is mocked; this fixture is not a bootable Android image."
