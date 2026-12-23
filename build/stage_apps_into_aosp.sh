@@ -6,8 +6,9 @@ usage() {
 Usage:
   bash build/stage_apps_into_aosp.sh --aosp-root PATH
 
-Copies IceOS Android app modules, the Soong namespace, and the registered
-generic x86_64 development product into an initialized AOSP source tree.
+Copies IceOS Android app modules, the Soong namespace, the SystemUI dock-state
+client scaffold, and the registered generic x86_64 development product into
+an initialized AOSP source tree.
 It generates vendor/iceos/products/iceos_apps.mk, which the IceOS product
 configuration includes.
 
@@ -47,6 +48,7 @@ SOURCE_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DEST_ROOT="$AOSP_ROOT/vendor/iceos"
 DEST_APPS="$DEST_ROOT/apps"
 DEST_PRODUCTS="$DEST_ROOT/products"
+DEST_PLATFORM="$DEST_ROOT/platform/systemui"
 DEST_DEVICE="$AOSP_ROOT/device/iceos/x86_64"
 
 APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow)
@@ -68,7 +70,7 @@ for required in AndroidProducts.mk device.mk iceos_x86_64.mk; do
   }
 done
 
-mkdir -p "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_DEVICE"
+mkdir -p "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_PLATFORM" "$DEST_DEVICE"
 cp "$SOURCE_ROOT/apps/Android.bp" "$DEST_APPS/Android.bp"
 for app in "${APPS[@]}"; do
   mkdir -p "$DEST_APPS/$app"
@@ -77,6 +79,8 @@ for app in "${APPS[@]}"; do
 done
 
 cp -R "$SOURCE_ROOT/device/iceos/x86_64/." "$DEST_DEVICE/"
+cp "$SOURCE_ROOT/platform/systemui/IceDockRepository.java" "$DEST_PLATFORM/IceDockRepository.java"
+echo "Staged SystemUI dock-state client scaffold"
 echo "Staged IceOS x86_64 development product"
 
 cat > "$DEST_PRODUCTS/iceos_apps.mk" <<'MAKE'
