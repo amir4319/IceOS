@@ -39,7 +39,7 @@ class HostedBuildGateTests(unittest.TestCase):
             self.assertIn("steps.capacity.outputs.can_build == 'true'", block, step)
 
     def test_capacity_gate_is_fail_closed_and_resource_only(self):
-        self.assertIn('echo "can_build={\'true\' if passed else \'false\'}', self.checker)
+        self.assertIn("can_build={'true' if passed else 'false'}", self.checker)
         self.assertIn("return 0 if passed else 3", self.checker)
         self.assertIn('elif [ "$gate_status" -eq 3 ]', self.workflow)
         self.assertIn("Full AOSP/BlissOS build was not started", self.workflow)
