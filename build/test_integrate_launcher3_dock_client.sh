@@ -88,6 +88,23 @@ grep -q 'dockNextIndex' "$TASKBAR_CALLBACKS"
 grep -q 'hotseatItemInfos\[i\]\.cellX = i' "$TASKBAR_CALLBACKS"
 grep -q 'closeOnDestroy(mIceDockController)' "$TASKBAR_CALLBACKS"
 
+# The source patcher must be idempotent on an already-integrated Launcher3 file.
+patched_before="$(sha256sum "$TASKBAR_CALLBACKS" | cut -d' ' -f1)"
+python3 "$ROOT/build/patch_launcher3_taskbar_model_callbacks.py" "$TASKBAR_CALLBACKS" >/dev/null
+patched_after="$(sha256sum "$TASKBAR_CALLBACKS" | cut -d' ' -f1)"
+test "$patched_before" = "$patched_after"
+
+# Unsupported source must be rejected without writing a partial patch.
+UNSUPPORTED_CALLBACKS="$TMP/UnsupportedTaskbarModelCallbacks.java"
+printf '%s\\n' 'class TaskbarModelCallbacks { void init() {} }' > "$UNSUPPORTED_CALLBACKS"
+unsupported_before="$(sha256sum "$UNSUPPORTED_CALLBACKS" | cut -d' ' -f1)"
+if python3 "$ROOT/build/patch_launcher3_taskbar_model_callbacks.py" "$UNSUPPORTED_CALLBACKS" >/dev/null 2>&1; then
+  echo "TaskbarModelCallbacks patcher unexpectedly accepted unsupported source" >&2
+  exit 1
+fi
+unsupported_after="$(sha256sum "$UNSUPPORTED_CALLBACKS" | cut -d' ' -f1)"
+test "$unsupported_before" = "$unsupported_after"
+
 python3 - "$LAUNCHER/quickstep/AndroidManifest.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
