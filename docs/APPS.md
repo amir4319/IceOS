@@ -20,11 +20,11 @@ The IceWindow platform-integration roadmap and current boundaries are documented
 - Each module has an Android.bp file and a manifest; `apps/Android.bp` declares the shared Soong namespace used by the product package list.
 - CI checks source presence, manifest XML validity, selected module metadata, shell scripts, and compiles all Java sources against the Android 35 SDK.
 - This SDK compilation is not an AOSP Soong build; the modules still have not been built inside an AOSP source tree.
-- A registered `iceos_x86_64-userdebug` development product now inherits AOSP's generic x86_64 emulator product and includes the staged app package list.
+- A registered `iceos_x86_64-userdebug` development product now inherits AOSP's generic x86_64 emulator product and includes the staged app package list plus the AOSP freeform/desktop-windowing overlay.
 - This is not a T530 hardware product and does not imply bare-metal PC support.
 - None of these modules has yet been built, installed, or tested on the ThinkPad T530.
-- `bash build/stage_apps_into_aosp.sh --aosp-root PATH` stages the current app modules under `vendor/iceos/apps` and generates `vendor/iceos/products/iceos_apps.mk`.
-- Include that generated makefile from a real IceOS product makefile before compiling. The helper does not invent or modify a device product configuration.
+- `bash build/stage_apps_into_aosp.sh --aosp-root PATH` stages the current app modules under `vendor/iceos/apps`, copies the x86_64 product including its desktop resource overlay, and generates `vendor/iceos/products/iceos_apps.mk`.
+- Include that generated makefile from a real IceOS product makefile before compiling. The helper does not modify upstream AOSP product files; the IceOS product's own `device.mk` declares its overlay and freeform feature.
 
 ## Planned UI direction
 
