@@ -24,6 +24,7 @@ cat > "$TMP/bin/aapt" <<'AAPT'
 #!/usr/bin/env bash
 set -e
 [[ "$1" == "dump" && "$2" == "badging" ]]
+[[ "$(basename "$3")" != "corrupt.apk" ]]
 case "$(basename "$3")" in
   duplicate.apk) pkg="com.iceos.home" ;;
   *) pkg="com.iceos.$(basename "$3" .apk)" ;;
@@ -40,6 +41,14 @@ printf 'synthetic-not-an-apk\n' > "$TMP/input/home.apk"
 PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/input" --output-dir "$TMP/success"
 grep -q $'^home.apk\tcom.iceos.home\t[0-9a-f]\{64\}\tverified$' "$TMP/success/iceos-apks.tsv"
 cmp "$TMP/input/home.apk" "$TMP/success/APKS/home.apk"
+
+mkdir -p "$TMP/aapt-failure-input" "$TMP/aapt-failure-output"
+printf 'synthetic-unreadable-apk\\n' > "$TMP/aapt-failure-input/corrupt.apk"
+if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/aapt-failure-input" --output-dir "$TMP/aapt-failure-output" >/dev/null 2>&1; then
+  echo "ERROR: unreadable APK was accepted." >&2; exit 1
+fi
+[[ -d "$TMP/aapt-failure-output" ]] && [[ -z "$(find "$TMP/aapt-failure-output" -mindepth 1 -print -quit)" ]]
+[[ -z "$(find "$TMP" -maxdepth 1 -name '.aapt-failure-output.iceos.*' -print -quit)" ]]
 
 mkdir -p "$TMP/signature-failure-input" "$TMP/signature-failure-output"
 printf 'synthetic-invalid-signature-apk\\n' > "$TMP/signature-failure-input/bad-signature.apk"
