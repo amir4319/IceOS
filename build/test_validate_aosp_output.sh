@@ -12,7 +12,7 @@ cat > "$TMP_ROOT/bin/file" <<'EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
 [[ "${1:-}" == "-b" && "${2:-}" == "--" && -n "${3:-}" ]] || exit 2
-if grep -aq 'ICEOS_TEST_ANDROID_SPARSE_IMAGE' "$3"; then
+if [[ "$(head -c 4 "$3" | od -An -tx1 | tr -d ' \n')" == "3aff26ed" ]]; then
   echo 'Android sparse image, version: 1.0'
 else
   echo 'ASCII text'
@@ -59,8 +59,24 @@ fi
 
 # A recognized Android sparse image fixture passes the format gate.
 mkdir -p "$TMP_ROOT/valid"
-printf 'ICEOS_TEST_ANDROID_SPARSE_IMAGE\\n' > "$TMP_ROOT/valid/system.img"
+python3 - "$TMP_ROOT/valid/system.img" <<'PY'
+import struct
+import sys
+with open(sys.argv[1], "wb") as image:
+    image.write(struct.pack("<I4H4I", 0xED26FF3A, 1, 0, 28, 12, 4, 2, 1, 0))
+    image.write(struct.pack("<2H2I", 0xCAC1, 0, 2, 20))
+    image.write(b"ABCDEFGH")
+PY
 PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/valid" >/dev/null
+
+# A sparse image with a truncated RAW payload must be rejected even when file(1) recognizes it.
+mkdir -p "$TMP_ROOT/malformed"
+cp "$TMP_ROOT/valid/system.img" "$TMP_ROOT/malformed/system.img"
+truncate -s -1 "$TMP_ROOT/malformed/system.img"
+if PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/malformed" >/dev/null 2>&1; then
+  echo "FAIL: validator accepted a truncated Android sparse image." >&2
+  exit 1
+fi
 
 echo "Generic PC product output validator tests passed."
 echo "NOTE: Format identification is mocked; this fixture is not a bootable Android image."
