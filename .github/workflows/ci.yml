@@ -60,6 +60,8 @@ jobs:
           test -f device/iceos/x86_64/device.mk
           test -f device/iceos/x86_64/iceos_x86_64.mk
           test -f device/iceos/x86_64/README.md
+          test -f device/iceos/x86_64/android.software.freeform_window_management.xml
+          test -f device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml
           test -f apps/Android.bp
           test -f apps/IceHome/Android.bp
           test -f apps/IceHome/AndroidManifest.xml
@@ -106,6 +108,13 @@ jobs:
           grep -q 'PRODUCT_NAME := iceos_x86_64' device/iceos/x86_64/iceos_x86_64.mk
           grep -q 'aosp_x86_64.mk' device/iceos/x86_64/iceos_x86_64.mk
           grep -q 'iceos_x86_64.mk' device/iceos/x86_64/AndroidProducts.mk
+          grep -q 'PRODUCT_PACKAGE_OVERLAYS' device/iceos/x86_64/device.mk
+          grep -q 'android.software.freeform_window_management.xml' device/iceos/x86_64/device.mk
+          grep -q 'config_supportsMultiWindow' device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml
+          grep -q 'config_isDesktopModeSupported' device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml
+          grep -q 'config_enterDesktopByDefaultOnFreeformDisplay' device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml
+          grep -q 'android.software.freeform_window_management' device/iceos/x86_64/android.software.freeform_window_management.xml
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("device/iceos/x86_64/android.software.freeform_window_management.xml"); ET.parse("device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml")'
 
       - name: Validate IceHome module metadata
         run: |
