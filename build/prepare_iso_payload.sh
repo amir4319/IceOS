@@ -98,7 +98,9 @@ A base-image-specific installer integration is required.
 NOTICE
 
 if [[ -d "$OUTPUT_DIR" ]]; then rmdir -- "$OUTPUT_DIR"; fi
-mv -- "$STAGING_DIR" "$OUTPUT_DIR"
+# -T prevents a concurrently-created destination directory from receiving
+# the staging directory as a nested child.
+mv -T -- "$STAGING_DIR" "$OUTPUT_DIR"
 STAGING_DIR=""
 echo "Prepared ${#APKS[@]} APK(s) in $OUTPUT_DIR"
 echo "Manifest: $OUTPUT_DIR/iceos-apks.tsv"
