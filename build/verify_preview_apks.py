@@ -36,8 +36,8 @@ def run(command: list[str]) -> str:
 
 def verify_checksums(apk_dir: Path, expected_files: set[str]) -> None:
     sums = apk_dir / "SHA256SUMS"
-    if not sums.is_file():
-        raise SystemExit("ERROR: SHA256SUMS is missing")
+    if sums.is_symlink() or not sums.is_file():
+        raise SystemExit("ERROR: SHA256SUMS is missing or is not a regular file")
     try:
         lines = sums.read_text(encoding="ascii").splitlines()
     except (OSError, UnicodeError) as exc:
@@ -75,7 +75,13 @@ def main() -> int:
     if not aapt.is_file() or not apksigner.is_file():
         raise SystemExit("ERROR: Android build-tools aapt/apksigner not found")
 
-    actual = {p.name for p in args.apk_dir.glob("*-preview.apk") if p.is_file()}
+    if not args.apk_dir.is_dir():
+        raise SystemExit("ERROR: APK directory does not exist")
+    candidates = list(args.apk_dir.glob("*-preview.apk"))
+    symlinks = sorted(p.name for p in candidates if p.is_symlink())
+    if symlinks:
+        raise SystemExit("ERROR: APK files must not be symlinks: " + str(symlinks))
+    actual = {p.name for p in candidates if p.is_file()}
     expected_files = {f"{name}-preview.apk" for name in EXPECTED}
     if actual != expected_files:
         raise SystemExit(
