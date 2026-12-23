@@ -11,6 +11,13 @@ elif [[ "$PROFILE" == "16gb" ]]; then
 else
   JOBS="$(nproc)"
 fi
+if [[ -n "${SYNC_JOBS:-}" ]]; then
+  :
+elif [[ "$PROFILE" == "16gb" ]]; then
+  SYNC_JOBS=2
+else
+  SYNC_JOBS=4
+fi
 DO_SYNC=0
 
 usage() {
