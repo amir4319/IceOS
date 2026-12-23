@@ -32,6 +32,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        sortMode = getSharedPreferences("ice_explorer", MODE_PRIVATE).getInt("sort_mode", 0);
+        if (sortMode < 0 || sortMode > 2) sortMode = 0;
         buildUi();
         showSavedFolder();
     }
@@ -87,7 +89,7 @@ public class MainActivity extends Activity {
         searchBox.setHint("جستجو در پوشهٔ فعلی");
         root.addView(searchBox);
         root.addView(button("جستجو", v -> listFolderContents()));
-        sortButton = button("مرتب‌سازی: نام", v -> cycleSortMode());
+        sortButton = button(sortLabel(), v -> cycleSortMode());
         root.addView(sortButton);
         root.addView(button("پاک‌کردن جستجو", v -> {
             searchBox.setText("");
@@ -238,10 +240,18 @@ public class MainActivity extends Activity {
 
     private void cycleSortMode() {
         sortMode = (sortMode + 1) % 3;
-        String[] labels = {"نام", "حجم", "آخرین تغییر"};
-        sortButton.setText("مرتب‌سازی: " + labels[sortMode]);
-        status.setText("مرتب‌سازی بر اساس " + labels[sortMode]);
+        getSharedPreferences("ice_explorer", MODE_PRIVATE).edit()
+                .putInt("sort_mode", sortMode).apply();
+        sortButton.setText(sortLabel());
+        status.setText("مرتب‌سازی بر اساس " + sortLabelValue());
         listFolderContents();
+    }
+
+    private String sortLabel() { return "مرتب‌سازی: " + sortLabelValue(); }
+
+    private String sortLabelValue() {
+        String[] labels = {"نام", "حجم", "آخرین تغییر"};
+        return labels[sortMode];
     }
 
     private String readableSize(long bytes) {
