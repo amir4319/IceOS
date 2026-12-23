@@ -80,6 +80,16 @@ Patch the exact Android 17 Launcher3 taskbar model/view to render the IceDock pa
 ### Stage 4 — build and validate
 Build the Launcher3 Quickstep target in the full AOSP tree, then boot the generic x86_64 development image. Test pin changes, missing apps, app launch, recent/running task display, desktop entry/exit, display add/remove, and narrow-screen overflow. Only after these tests may the integration be called complete.
 
+## Validation hardening (2026-12-23)
+
+- CI now runs the pin-order regression test exactly once as a dedicated plain-Java test.
+- The read-only AOSP inspector reports the Launcher3 callback seam symbols
+  (`commitItemsToUI`, `updateHotseatItemInfos`,
+  `commitHotseatItemUpdates`, and the taskbar UI executor) and the separate
+  pinned/recent containers in `TaskbarView`.
+- The inspector fixture includes these symbols so regressions in the inspection
+  script are caught by CI. This is a source-layout guard, not a Launcher3 build.
+
 ## Current limitations
 
 - No full AOSP checkout is available in this environment.
