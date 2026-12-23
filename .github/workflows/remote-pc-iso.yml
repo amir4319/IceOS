@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build-pc-iso:
-    name: Build IceOS x86_64 PC ISO
+    name: Build, structurally validate, and QEMU-smoke-test IceOS x86_64 ISO
     runs-on: [self-hosted, linux, x64, iceos-aosp-builder]
     timeout-minutes: 360
     env:
@@ -47,7 +47,9 @@ jobs:
           echo "Selected profile: $ICEOS_BUILD_PROFILE"
           bash build/host_preflight.sh --strict --profile "$ICEOS_BUILD_PROFILE" --path "$RUNNER_TEMP"
           command -v xorriso
-          command -v qemu-system-x86_64 || true
+          command -v file
+          command -v qemu-system-x86_64
+          test -s /usr/share/OVMF/OVMF_CODE.fd || test -s /usr/share/ovmf/OVMF.fd || test -s /usr/share/edk2/x64/OVMF_CODE.4m.fd || test -s /usr/share/edk2/ovmf/OVMF_CODE.fd
           mkdir -p "$AOSP_WORKSPACE"
 
       - name: Initialize and synchronize pinned BlissOS PC source
@@ -61,11 +63,19 @@ jobs:
         run: |
           set -Eeuo pipefail
           bash build/build_pc_iso.sh --workspace "$AOSP_WORKSPACE" --jobs "$BUILD_JOBS" 2>&1 | tee "$RUNNER_TEMP/iceos-build.log"
-          bash build/record_build_manifest.sh "$AOSP_WORKSPACE/out/target/product/x86_64_tablet" 2>&1 | tee "$RUNNER_TEMP/iceos-build-manifest.log"
           ISO="$AOSP_WORKSPACE/out/target/product/x86_64_tablet/IceOS-x86_64.iso"
+          bash build/validate_pc_iso.sh "$ISO" 2>&1 | tee "$RUNNER_TEMP/iceos-iso-structural-validation.log"
+          bash build/record_build_manifest.sh "$AOSP_WORKSPACE/out/target/product/x86_64_tablet" 2>&1 | tee "$RUNNER_TEMP/iceos-build-manifest.log"
           test -s "$ISO"
           sha256sum "$ISO" | tee "$RUNNER_TEMP/iceos-iso-sha256.txt"
           file "$ISO" | tee "$RUNNER_TEMP/iceos-iso-file.txt"
+
+      - name: Run bounded BIOS and UEFI QEMU boot smoke tests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ISO="$AOSP_WORKSPACE/out/target/product/x86_64_tablet/IceOS-x86_64.iso"
+          bash build/test_pc_iso_qemu.sh --iso "$ISO" --firmware both --wait-seconds 90 --out-dir "$RUNNER_TEMP/iceos-qemu-boot-evidence" 2>&1 | tee "$RUNNER_TEMP/iceos-qemu-boot.log"
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
@@ -75,7 +85,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload build evidence and logs
+      - name: Upload build, validation, and QEMU evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -84,8 +94,11 @@ jobs:
             ${{ runner.temp }}/iceos-source-sync.log
             ${{ runner.temp }}/iceos-build.log
             ${{ runner.temp }}/iceos-build-manifest.log
+            ${{ runner.temp }}/iceos-iso-structural-validation.log
             ${{ runner.temp }}/iceos-iso-sha256.txt
             ${{ runner.temp }}/iceos-iso-file.txt
+            ${{ runner.temp }}/iceos-qemu-boot.log
+            ${{ runner.temp }}/iceos-qemu-boot-evidence/
             ${{ runner.temp }}/iceos-aosp/iceos-build-report.txt
           if-no-files-found: ignore
           retention-days: 14
