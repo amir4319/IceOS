@@ -62,6 +62,12 @@ The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_
 
 `build/iceos.sh` now orchestrates host preflight, optional AOSP synchronization, application/product staging, the `iceos_x86_64-userdebug` build, output validation, and build-manifest recording. A source sync is opt-in via `--sync` because it is a large download. The pipeline has not been run against a real AOSP source tree in this environment.
 
+## IceDock taskbar state bridge
+
+IceDock now includes a read-only `DockStateProvider` that exposes the ordered pinned package names through `content://com.iceos.dock.provider/pins`. Access requires the signature-level `com.iceos.permission.READ_DOCK_STATE` permission, intended for a future SystemUI consumer signed with the platform certificate. The provider shares the existing private preference keys with the IceDock activity and rejects insert, update, and delete operations. CI compiles this provider and checks its manifest/security contract; the AOSP staging integration test verifies that its source is copied into the vendor app tree.
+
+This is a platform-integration seam only. There is still no SystemUI host, task-organizer controller, running-task indicator, task focus/minimize/close implementation, or persistent system taskbar. Those require a synchronized Android 17 AOSP checkout and branch-specific platform patches.
+
 ## Desktop platform source inspection
 
 A read-only inspector is available at `build/inspect_aosp_desktop.sh`. After an AOSP checkout is initialized, run:
