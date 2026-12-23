@@ -28,7 +28,6 @@ public final class MainActivity extends Activity {
     private TextView status;
     private TextView details;
     private Button chooseButton;
-    private Uri pendingUri;
 
     @Override
     public void onCreate(Bundle state) {
@@ -81,7 +80,7 @@ public final class MainActivity extends Activity {
         root.addView(details);
 
         TextView warning = new TextView(this);
-        warning.setText("توجه: این نسخه فقط فایل و SHA-256 آن را بررسی می‌کند. اعتبارسنجی امضای انتشار، سازگاری دستگاه و نصب سیستم‌عامل هنوز فعال نیست؛ هیچ پارتیشنی تغییر داده نمی‌شود.");
+        warning.setText("این نسخه ساختار بسته، امضای Ed25519، کلید مورداعتماد، سازگاری محصول و معماری و SHA-256 محموله را بررسی می‌کند. تا زمان افزودن کلید انتشار به ایمیج و سرویس نصب امن، بسته نصب نمی‌شود و هیچ پارتیشنی تغییر نمی‌کند.");
         warning.setTextSize(13);
         warning.setPadding(0, dp(24), 0, 0);
         warning.setTextColor(0xff9a3412);
@@ -117,7 +116,6 @@ public final class MainActivity extends Activity {
     }
 
     private void inspect(Uri uri) {
-        pendingUri = uri;
         chooseButton.setEnabled(false);
         status.setText("در حال آماده‌سازی و اعتبارسنجی بسته…");
         details.setText("");
