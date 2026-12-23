@@ -49,7 +49,7 @@ DEST_APPS="$DEST_ROOT/apps"
 DEST_PRODUCTS="$DEST_ROOT/products"
 DEST_DEVICE="$AOSP_ROOT/device/iceos/x86_64"
 
-APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF)
+APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow)
 [[ -f "$SOURCE_ROOT/apps/Android.bp" ]] || {
   echo "Missing Soong namespace declaration: apps/Android.bp" >&2
   exit 1
