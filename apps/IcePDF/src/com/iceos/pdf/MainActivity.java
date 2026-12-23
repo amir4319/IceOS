@@ -22,6 +22,10 @@ import android.widget.Toast;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int OPEN_PDF = 6101;
@@ -108,7 +112,7 @@ public class MainActivity extends Activity {
                 if (file == null) throw new IllegalStateException("PDF file unavailable");
                 renderer = new PdfRenderer(file);
                 pageIndex = 0;
-                markup.resetDocument();
+                markup.resetDocument(data.getData().toString());
                 showPage(pageIndex);
             } catch (Exception ex) {
                 closePdf();
@@ -245,6 +249,7 @@ public class MainActivity extends Activity {
     }
 
     private void closePdf() {
+        if (markup != null) markup.persistDocument();
         if (page != null) { page.close(); page = null; }
         if (renderer != null) { renderer.close(); renderer = null; }
         if (file != null) {
@@ -269,6 +274,7 @@ public class MainActivity extends Activity {
         private int activePageIndex = -1;
         private float startX, startY;
         private int mode = 0;
+        private String annotationKey;
 
         void setMode(int value) { mode = value; }
 
@@ -283,16 +289,110 @@ public class MainActivity extends Activity {
             pen.setStyle(Paint.Style.STROKE);
         }
 
-        void clear() { marks.clear(); undone.clear(); path.reset(); invalidate(); }
+        void clear() { marks.clear(); undone.clear(); path.reset(); persistDocument(); invalidate(); }
 
-        void resetDocument() {
+        void resetDocument(String documentUri) {
             marks.clear();
             undone.clear();
             savedMarks.clear();
             savedUndone.clear();
             activePageIndex = -1;
             path.reset();
+            annotationKey = annotationKey(documentUri);
+            loadDocument();
             invalidate();
+        }
+
+        private String annotationKey(String uri) {
+            try {
+                byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(uri.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                StringBuilder hex = new StringBuilder();
+                for (byte value : digest) hex.append(String.format(java.util.Locale.ROOT, "%02x", value & 0xff));
+                return "document_" + hex;
+            } catch (java.security.NoSuchAlgorithmException impossible) {
+                return "document_" + Integer.toHexString(uri.hashCode());
+            }
+        }
+
+        private void loadDocument() {
+            if (annotationKey == null) return;
+            String saved = getSharedPreferences("ice_pdf_annotations", MODE_PRIVATE)
+                    .getString(annotationKey, null);
+            if (saved == null) return;
+            try {
+                JSONObject root = new JSONObject(saved);
+                restorePathMap(root.optJSONObject("marks"), savedMarks);
+                restorePathMap(root.optJSONObject("undone"), savedUndone);
+            } catch (JSONException ignored) {
+                savedMarks.clear();
+                savedUndone.clear();
+            }
+        }
+
+        private void restorePathMap(JSONObject source, HashMap<Integer, ArrayList<Path>> target)
+                throws JSONException {
+            if (source == null) return;
+            JSONArray keys = source.names();
+            if (keys == null) return;
+            for (int i = 0; i < keys.length(); i++) {
+                String key = keys.getString(i);
+                int pageNumber;
+                try { pageNumber = Integer.parseInt(key); }
+                catch (NumberFormatException ignored) { continue; }
+                JSONArray paths = source.optJSONArray(key);
+                if (paths == null) continue;
+                ArrayList<Path> restored = new ArrayList<>();
+                for (int j = 0; j < paths.length(); j++) {
+                    JSONArray points = paths.optJSONArray(j);
+                    if (points == null || points.length() < 3) continue;
+                    Path item = new Path();
+                    for (int k = 0; k + 2 < points.length(); k += 3) {
+                        float x = (float) points.optDouble(k + 1, 0);
+                        float y = (float) points.optDouble(k + 2, 0);
+                        if (k == 0) item.moveTo(x, y); else item.lineTo(x, y);
+                    }
+                    restored.add(item);
+                }
+                target.put(pageNumber, restored);
+            }
+        }
+
+        void persistDocument() {
+            if (annotationKey == null) return;
+            try {
+                JSONObject root = new JSONObject();
+                root.put("version", 1);
+                root.put("marks", serializePathMap(savedMarks, marks));
+                root.put("undone", serializePathMap(savedUndone, undone));
+                getSharedPreferences("ice_pdf_annotations", MODE_PRIVATE).edit()
+                        .putString(annotationKey, root.toString()).apply();
+            } catch (JSONException ignored) {
+                // Keep the in-memory annotations available if serialization fails.
+            }
+        }
+
+        private JSONObject serializePathMap(
+                HashMap<Integer, ArrayList<Path>> saved, ArrayList<Path> active) throws JSONException {
+            JSONObject result = new JSONObject();
+            for (Map.Entry<Integer, ArrayList<Path>> entry : saved.entrySet()) {
+                result.put(String.valueOf(entry.getKey()), serializePaths(entry.getValue()));
+            }
+            if (activePageIndex >= 0) {
+                result.put(String.valueOf(activePageIndex), serializePaths(active));
+            }
+            return result;
+        }
+
+        private JSONArray serializePaths(ArrayList<Path> paths) throws JSONException {
+            JSONArray result = new JSONArray();
+            for (Path item : paths) {
+                float[] approximation = item.approximate(0.5f);
+                JSONArray points = new JSONArray();
+                for (float value : approximation) points.put((double) value);
+                result.put(points);
+            }
+            return result;
         }
 
         void switchPage(int newIndex) {
@@ -309,14 +409,17 @@ public class MainActivity extends Activity {
             if (pageUndone != null) undone.addAll(pageUndone);
             activePageIndex = newIndex;
             path.reset();
+            persistDocument();
             invalidate();
         }
         void undo() {
             if (!marks.isEmpty()) undone.add(marks.remove(marks.size() - 1));
+            persistDocument();
             invalidate();
         }
         void redo() {
             if (!undone.isEmpty()) marks.add(undone.remove(undone.size() - 1));
+            persistDocument();
             invalidate();
         }
 
@@ -338,6 +441,7 @@ public class MainActivity extends Activity {
                 marks.add(saved);
                 undone.clear();
                 path.reset();
+                persistDocument();
                 invalidate();
                 return true;
             }
