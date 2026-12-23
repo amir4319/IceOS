@@ -121,10 +121,19 @@ if [[ "${#BUILT_ISOS[@]}" -ne 1 ]]; then
   exit 1
 fi
 
-if [[ "${BUILT_ISOS[0]}" != "$FINAL_ISO" ]]; then
-  mv -f -- "${BUILT_ISOS[0]}" "$FINAL_ISO"
+BUILT_ISO="${BUILT_ISOS[0]}"
+if [[ "$BUILT_ISO" == "$FINAL_ISO" ]]; then
+  bash "$SCRIPT_DIR/validate_pc_iso.sh" "$FINAL_ISO"
+else
+  # Validate the newly built image before publishing it. A hard link is an
+  # atomic, no-overwrite publication on the same product-output filesystem.
+  bash "$SCRIPT_DIR/validate_pc_iso.sh" "$BUILT_ISO"
+  ln -- "$BUILT_ISO" "$FINAL_ISO" || {
+    echo "ERROR: refusing to replace an existing IceOS ISO: $FINAL_ISO" >&2
+    exit 1
+  }
+  rm -- "$BUILT_ISO"
 fi
-bash "$SCRIPT_DIR/validate_pc_iso.sh" "$FINAL_ISO"
 sha256sum "$FINAL_ISO"
 echo "IceOS PC ISO build and structural validation completed: $FINAL_ISO"
 echo "A successful structural check is not a QEMU boot test or hardware compatibility certification."
