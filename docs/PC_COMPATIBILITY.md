@@ -16,7 +16,9 @@ A successful boot is only the first test. Hardware support is tracked by layer:
 6. **Networking:** wired Ethernet first, then Wi-Fi and Bluetooth by chipset/driver.
 7. **Audio and power:** common HDA/USB audio, suspend/resume, battery reporting, thermal controls, and external displays.
 
-## Compatibility tiers (planning targets, not certified minimums)\n\n| Tier | RAM target | Intended configuration |\n|---|---:|---|\n| Lite | 4 GB | Reduced background services, conservative animations, fallback graphics path where supported |\n| Standard | 8 GB | Normal desktop experience and common multitasking |\n| Performance | 16 GB+ | Higher multitasking limits and richer desktop effects |\n\nThe tier is selected from available resources at runtime; it must not change the supported CPU architecture or silently disable essential security, networking, storage, or accessibility features. Four gigabytes is a compatibility goal to investigate, not a promise that current Android 17/BlissOS builds will run acceptably.\n\n## Candidate baseline (not a certified minimum)
+## Compatibility tiers (planning targets, not certified minimums)
+
+| Tier | RAM target | Intended configuration |\n|---|---:|---|\n| Lite | 4 GB | Reduced background services, conservative animations, fallback graphics path where supported |\n| Standard | 8 GB | Normal desktop experience and common multitasking |\n| Performance | 16 GB+ | Higher multitasking limits and richer desktop effects |\n\nThe tier is selected from available resources at runtime; it must not change the supported CPU architecture or silently disable essential security, networking, storage, or accessibility features. Four gigabytes is a compatibility goal to investigate, not a promise that current Android 17/BlissOS builds will run acceptably.\n\n## Candidate baseline (not a certified minimum)
 
 - 64-bit Intel or AMD CPU with x86_64-v2 instruction support; the upstream generic PC board currently targets Sandy Bridge-class CPU features. Older 64-bit processors may not boot.
 - UEFI firmware and a GPT-formatted USB drive for initial live testing.
