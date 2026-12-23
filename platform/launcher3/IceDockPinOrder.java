@@ -12,10 +12,6 @@ public final class IceDockPinOrder {
     private IceDockPinOrder() {}
 
     /**
-     * Trims names, drops null/blank entries, and removes duplicates while preserving
-     * the first occurrence. The returned list is immutable.
-     */
-    /**
      * Normalizes rows grouped by provider position. Multiple rows with the same
      * position are retained in their original cursor order rather than overwritten.
      */
@@ -32,6 +28,10 @@ public final class IceDockPinOrder {
         return normalize(flattened);
     }
 
+    /**
+     * Trims names, drops null/blank entries, and removes duplicates while preserving
+     * the first occurrence. The returned list is immutable.
+     */
     public static List<String> normalize(List<String> packageNames) {
         if (packageNames == null || packageNames.isEmpty()) {
             return Collections.emptyList();
