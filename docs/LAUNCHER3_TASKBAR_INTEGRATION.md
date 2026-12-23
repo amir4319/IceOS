@@ -104,4 +104,4 @@ regression test is invoked exactly once through the workflow source.
 - No full AOSP checkout is available in this environment.
 - No Launcher3 source patch has yet been applied to a real Android 17 tree in this environment; the helper will stage the client when the full build is run on a compatible checkout.
 - The current standalone IceDock activity remains a pin editor, not the persistent system taskbar.
-- No AOSP image, bootable ISO, or T530 test image exists.
+- No IceOS image or bootable ISO has been produced yet.
