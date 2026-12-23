@@ -57,7 +57,7 @@ if [[ -f "$DEST" ]] && ! cmp -s "$SOURCE" "$DEST"; then
 fi
 
 python3 - "$MANIFEST" "$PERMISSION" <<'PY'
-import pathlib, re, sys, xml.etree.ElementTree as ET
+import pathlib, sys, xml.etree.ElementTree as ET
 path = pathlib.Path(sys.argv[1])
 permission = sys.argv[2]
 source = path.read_text(encoding="utf-8")
@@ -66,16 +66,14 @@ android_name = "{http://schemas.android.com/apk/res/android}name"
 if any(node.tag == "uses-permission" and node.attrib.get(android_name) == permission
        for node in root):
     raise SystemExit(0)
-if "<application" not in source:
+marker = "<application"
+if marker not in source:
     raise SystemExit("Quickstep manifest has no application element")
-line = f'    <uses-permission android:name="{permission}" />\\n'
-updated, count = re.subn(r"(?m)^(\\s*)<application\\b", line + r"\\1<application", source, count=1)
-if count != 1:
-    raise SystemExit("Could not safely insert Launcher3 provider permission")
+line = f'    <uses-permission android:name="{permission}" />\\n    <application'
+updated = source.replace(marker, line, 1)
 ET.fromstring(updated)
 path.write_text(updated, encoding="utf-8")
 PY
-
 mkdir -p "$DEST_DIR"
 if [[ ! -f "$DEST" ]]; then
   cp "$SOURCE" "$DEST"
