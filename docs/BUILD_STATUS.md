@@ -91,6 +91,10 @@ bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output desktop-int
 It inventories Launcher3 taskbar and per-display lifecycle sources alongside SystemUI, Shell initialization, task organizer, desktop-mode controllers, and framework freeform configuration. Its fixture test verifies report generation against a small temporary source tree. No real AOSP checkout has been inspected yet, so the exact branch-specific integration APIs and platform patch plan remain unverified. A matching symbol in the report is only a navigation hint, not proof of API stability or runtime support.
 
 
+## Product image validation
+
+The product-output validator rejects missing, empty, symlinked, and unrecognized `system.img` artifacts. Android sparse images receive a structural chunk-layout check without expanding the image. Raw ext2/ext3/ext4 images are identified by file type; an optional consistency pass can be enabled with `ICEOS_CHECK_EXT_FS=1`, which invokes `e2fsck -f -n` in read-only mode. The filesystem check is opt-in because it can take time on large images. Neither check proves Android partition correctness or bootability.
+
 ## Latest repository validation
 
 Verified on 2026-12-23:
