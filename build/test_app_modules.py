@@ -88,6 +88,9 @@ def main():
             for token in ("copyDocumentToCurrentFolder", "DocumentsContract.copyDocument",
                           "کپی به این پوشه", "ارائه‌دهنده ممکن است این عملیات را پشتیبانی نکند"):
                 require(token in java, f"IceExplorer: missing safe copy feature {token}")
+            for token in ("moveDocumentToCurrentFolder", "DocumentsContract.findDocumentPath",
+                          "DocumentsContract.moveDocument", "انتقال یک پوشه به داخل خودش"):
+                require(token in java, f"IceExplorer: missing safe move feature {token}")
 
         if module == "IceDock":
             provider_path = folder / "src" / Path(*package.split(".")) / "DockStateProvider.java"
