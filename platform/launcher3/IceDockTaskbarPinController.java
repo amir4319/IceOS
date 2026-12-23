@@ -6,6 +6,7 @@ import android.os.UserHandle;
 
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.util.Executors;
+import com.android.launcher3.util.SafeCloseable;
 
 import java.util.Collections;
 import java.util.List;
@@ -19,7 +20,7 @@ import java.util.function.Consumer;
  * of its TaskbarModelCallbacks instance, and close it when that instance is destroyed.
  * The consumer is always invoked on Launcher3's taskbar UI executor.
  */
-public final class IceDockTaskbarPinController implements AutoCloseable {
+public final class IceDockTaskbarPinController implements SafeCloseable {
     private final Context context;
     private final UserHandle user;
     private final int maxItems;
