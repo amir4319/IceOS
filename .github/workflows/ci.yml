@@ -387,3 +387,24 @@ jobs:
 
       - name: Report success
         run: echo "IceOS repository and build tooling validation passed."
+
+
+  windows-hardware-inventory:
+    name: Test Windows hardware inventory
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Run read-only PowerShell inventory
+        shell: pwsh
+        run: |
+          ./build/collect_pc_hardware_windows.ps1 -OutputPath ./iceos-ci-hardware-report.txt
+          if (-not (Test-Path ./iceos-ci-hardware-report.txt)) {
+            throw "Hardware inventory report was not created."
+          }
+          $report = Get-Content ./iceos-ci-hardware-report.txt -Raw
+          foreach ($required in @("CPU:", "Physical RAM GiB:", "GPU:", "Disks:", "Privacy:")) {
+            if (-not $report.Contains($required)) {
+              throw "Missing expected report field: $required"
+            }
+          }
