@@ -89,6 +89,8 @@ jobs:
           test -f docs/EXPERIMENTAL_ISO.md
           test -f docs/PC_ISO_TESTING.md
           test -f build/test_validate_aosp_output.sh
+          test -f build/validate_android_sparse_image.py
+          test -f build/test_validate_android_sparse_image.py
           test -f build/record_build_manifest.sh
           test -f build/test_record_build_manifest.sh
           test -f build/stage_apps_into_aosp.sh
@@ -327,6 +329,7 @@ jobs:
           bash -n build/iceos.sh
           bash -n build/validate_aosp_output.sh
           bash -n build/test_validate_aosp_output.sh
+          python3 -m py_compile build/validate_android_sparse_image.py build/test_validate_android_sparse_image.py
           bash -n build/record_build_manifest.sh
           bash -n build/test_record_build_manifest.sh
           bash -n build/stage_apps_into_aosp.sh
@@ -368,6 +371,8 @@ jobs:
           bash build/test_upstream_launcher3_compatibility.sh
           bash build/test_launcher3_dock_profile_matcher.sh
           bash build/test_validate_aosp_output.sh
+          python3 build/test_validate_android_sparse_image.py --help
+          python3 -m unittest build/test_validate_android_sparse_image.py
           bash build/test_record_build_manifest.sh
           bash build/test_validate_pc_iso.sh
           bash build/test_build_pc_iso.sh
