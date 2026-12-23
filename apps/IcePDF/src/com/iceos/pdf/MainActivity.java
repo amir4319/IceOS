@@ -9,6 +9,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.pdf.PdfRenderer;
+import android.graphics.pdf.PdfDocument;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.view.View;
@@ -25,6 +26,7 @@ import java.util.HashMap;
 public class MainActivity extends Activity {
     private static final int OPEN_PDF = 6101;
     private static final int SAVE_PAGE = 6102;
+    private static final int SAVE_PDF = 6103;
     private ParcelFileDescriptor file;
     private PdfRenderer renderer;
     private PdfRenderer.Page page;
@@ -61,7 +63,11 @@ public class MainActivity extends Activity {
         bar.addView(button("انجام دوباره", () -> { if (markup != null) markup.redo(); }));
         bar.addView(button("پاک‌کردن یادداشت", () -> { if (markup != null) markup.clear(); }));
         bar.addView(button("خروجی صفحه", () -> savePage()));
-        root.addView(bar);
+        bar.addView(button("خروجی PDF", () -> saveAnnotatedPdf()));
+        android.widget.HorizontalScrollView toolbar = new android.widget.HorizontalScrollView(this);
+        toolbar.setHorizontalScrollBarEnabled(false);
+        toolbar.addView(bar);
+        root.addView(toolbar);
         pageLabel = new TextView(this);
         pageLabel.setTextColor(Color.WHITE);
         pageLabel.setPadding(dp(10), dp(6), dp(10), dp(6));
@@ -109,12 +115,25 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "باز کردن PDF ناموفق بود.", Toast.LENGTH_SHORT).show();
             }
         } else if (requestCode == SAVE_PAGE) {
+            Bitmap result = null;
             try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
-                Bitmap result = composePage();
-                if (out != null) result.compress(Bitmap.CompressFormat.PNG, 100, out);
+                result = composePage();
+                if (out == null || !result.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                    throw new IllegalStateException("PNG export failed");
+                }
                 Toast.makeText(this, "تصویر صفحه ذخیره شد.", Toast.LENGTH_SHORT).show();
             } catch (Exception ex) {
                 Toast.makeText(this, "ذخیره‌سازی ناموفق بود.", Toast.LENGTH_SHORT).show();
+            } finally {
+                if (result != null) result.recycle();
+            }
+        } else if (requestCode == SAVE_PDF) {
+            try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                if (out == null) throw new IllegalStateException("PDF destination unavailable");
+                exportAnnotatedPdf(out);
+                Toast.makeText(this, "PDF حاشیه‌نویسی‌شده ذخیره شد.", Toast.LENGTH_SHORT).show();
+            } catch (Exception ex) {
+                Toast.makeText(this, "خروجی PDF ناموفق بود.", Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -135,7 +154,7 @@ public class MainActivity extends Activity {
             pageImage.setImageBitmap(pageBitmap);
             markup.switchPage(pageIndex);
             pageLabel.setText("صفحه " + (pageIndex + 1) + " از " + renderer.getPageCount()
-                    + " • یادداشت‌ها با خروجی PNG ذخیره می‌شوند.");
+                    + " • خروجی PNG و PDF حاشیه‌نویسی‌شده در دسترس است.");
         } catch (Exception ex) {
             Toast.makeText(this, "نمایش صفحه ناموفق بود.", Toast.LENGTH_SHORT).show();
         }
@@ -151,6 +170,61 @@ public class MainActivity extends Activity {
         i.setType("image/png");
         i.putExtra(Intent.EXTRA_TITLE, "IcePDF-page-" + (pageIndex + 1) + ".png");
         startActivityForResult(i, SAVE_PAGE);
+    }
+
+    private void saveAnnotatedPdf() {
+        if (renderer == null) {
+            Toast.makeText(this, "ابتدا یک PDF باز کن.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/pdf");
+        i.putExtra(Intent.EXTRA_TITLE, "IcePDF-annotated.pdf");
+        startActivityForResult(i, SAVE_PDF);
+    }
+
+    /**
+     * Rebuilds a visually faithful PDF by rendering each source page and flattening
+     * that page's saved markup into it. The selected source PDF is never modified.
+     */
+    private void exportAnnotatedPdf(OutputStream output) throws Exception {
+        if (renderer == null) throw new IllegalStateException("No PDF is open");
+        int pageToRestore = pageIndex;
+        if (page != null) {
+            page.close();
+            page = null;
+        }
+        PdfDocument document = new PdfDocument();
+        try {
+            for (int i = 0; i < renderer.getPageCount(); i++) {
+                PdfRenderer.Page sourcePage = renderer.openPage(i);
+                Bitmap bitmap = null;
+                try {
+                    int width = sourcePage.getWidth();
+                    int height = sourcePage.getHeight();
+                    bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                    bitmap.eraseColor(Color.WHITE);
+                    sourcePage.render(bitmap, null, null,
+                            PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+
+                    PdfDocument.PageInfo info = new PdfDocument.PageInfo.Builder(
+                            width, height, i + 1).create();
+                    PdfDocument.Page outputPage = document.startPage(info);
+                    Canvas canvas = outputPage.getCanvas();
+                    canvas.drawBitmap(bitmap, 0, 0, null);
+                    markup.drawPageOn(canvas, width, height, i);
+                    document.finishPage(outputPage);
+                } finally {
+                    if (bitmap != null) bitmap.recycle();
+                    sourcePage.close();
+                }
+            }
+            document.writeTo(output);
+        } finally {
+            document.close();
+            showPage(pageToRestore);
+        }
     }
 
     private Bitmap composePage() {
@@ -283,6 +357,23 @@ public class MainActivity extends Activity {
             pen.setColor(Color.RED);
             for (Path p : marks) c.drawPath(p, pen);
             c.drawPath(path, pen);
+        }
+
+        void drawPageOn(Canvas canvas, int targetWidth, int targetHeight, int targetPage) {
+            ArrayList<Path> pageMarks = targetPage == activePageIndex
+                    ? marks : savedMarks.get(targetPage);
+            if (pageMarks == null || pageMarks.isEmpty()
+                    || getWidth() <= 0 || getHeight() <= 0) return;
+            float fit = Math.min((float) getWidth() / targetWidth,
+                    (float) getHeight() / targetHeight);
+            float left = (getWidth() - targetWidth * fit) / 2f;
+            float top = (getHeight() - targetHeight * fit) / 2f;
+            canvas.save();
+            canvas.translate(-left / fit, -top / fit);
+            canvas.scale(1f / fit, 1f / fit);
+            pen.setColor(Color.RED);
+            for (Path mark : pageMarks) canvas.drawPath(mark, pen);
+            canvas.restore();
         }
 
         void drawOn(Canvas c, int targetWidth, int targetHeight) {
