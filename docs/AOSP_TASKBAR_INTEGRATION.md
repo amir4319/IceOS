@@ -26,7 +26,7 @@ After initializing or synchronizing the selected AOSP checkout, run `bash build/
 
 ## Branch-specific implementation sequence
 
-- Sync and identify the exact AOSP release before selecting framework hooks. SystemUI and Shell injection points change between Android releases.
+- Use `android17-release` as the initial source baseline (the fetch helper default); override `AOSP_BRANCH` only when intentionally changing the baseline. SystemUI and Shell injection points change between Android releases.\n- The current product overlay uses framework resources present in the Android 17 `frameworks/base/core/res/res/values/config.xml`, and enables the SystemUI `config_enableDesktopFeatureSet` resource. This is source-level alignment only; it is not proof of a successful Soong build or desktop boot. See the [Android 17 framework config](https://android.googlesource.com/platform/frameworks/base/+/android17-release/core/res/res/values/config.xml) and [SystemUI config](https://android.googlesource.com/platform/frameworks/base/+/android17-release/packages/SystemUI/res/values/config.xml).
 - Inspect the selected branch's SystemUI component registration, Shell initialization, task-organizer interfaces, and existing desktop/freeform implementation.
 - Implement a small platform-side controller and UI host in a dedicated IceOS AOSP patch set. Keep the existing IceDock activity as a settings/preview and compatibility fallback until the platform host is proven.
 - Add unit tests for task appearance/disappearance, task-token invalidation, package uninstall, user switching, display removal, process restart, and fallback navigation.
