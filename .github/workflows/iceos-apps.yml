@@ -1,0 +1,133 @@
+name: IceOS App APK Build
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/**", ".github/workflows/iceos-apps.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["apps/**", ".github/workflows/iceos-apps.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apks:
+    name: Build IceOS apps (debug APKs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout IceOS
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35,build-tools;35.0.0"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Prepare lightweight Gradle project
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/iceos-apk-build
+          cp -R apps /tmp/iceos-apk-build/apps
+          cd /tmp/iceos-apk-build
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "IceOSApps"
+          include(":IceHome", ":IceExplorer", ":IceSettings", ":IceDock",
+                  ":IceControlCenter", ":IceNotes", ":IcePDF", ":IceWindow")
+          project(":IceHome").projectDir = file("apps/IceHome")
+          project(":IceExplorer").projectDir = file("apps/IceExplorer")
+          project(":IceSettings").projectDir = file("apps/IceSettings")
+          project(":IceDock").projectDir = file("apps/IceDock")
+          project(":IceControlCenter").projectDir = file("apps/IceControlCenter")
+          project(":IceNotes").projectDir = file("apps/IceNotes")
+          project(":IcePDF").projectDir = file("apps/IcePDF")
+          project(":IceWindow").projectDir = file("apps/IceWindow")
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins {
+              id "com.android.application" version "8.7.3" apply false
+          }
+          EOF
+          for app in IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow; do
+            cat > "apps/$app/build.gradle" <<'EOF'
+          plugins {
+              id "com.android.application"
+          }
+          def manifestText = file("AndroidManifest.xml").getText("UTF-8")
+          def matcher = manifestText =~ /package="([^"]+)"/
+          if (!matcher.find()) {
+              throw new GradleException("AndroidManifest.xml has no package attribute")
+          }
+          android {
+              namespace matcher.group(1)
+              compileSdk 35
+              defaultConfig {
+                  applicationId matcher.group(1)
+                  minSdk 29
+                  targetSdk 28
+                  versionCode 1
+                  versionName "0.1.0"
+              }
+              sourceSets {
+                  main {
+                      manifest.srcFile "AndroidManifest.xml"
+                      java.srcDirs = ["src"]
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+          done
+      - name: Compile all eight applications
+        working-directory: /tmp/iceos-apk-build
+        run: gradle --no-daemon --stacktrace :IceHome:assembleDebug :IceExplorer:assembleDebug :IceSettings:assembleDebug :IceDock:assembleDebug :IceControlCenter:assembleDebug :IceNotes:assembleDebug :IcePDF:assembleDebug :IceWindow:assembleDebug
+      - name: Collect APK outputs
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          for app in IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow; do
+            apk="/tmp/iceos-apk-build/apps/$app/build/outputs/apk/debug/$app-debug.apk"
+            if [[ ! -f "$apk" ]]; then
+              echo "Missing expected APK: $apk" >&2
+              find "/tmp/iceos-apk-build/apps/$app/build/outputs" -maxdepth 5 -type f -print || true
+              exit 1
+            fi
+            cp "$apk" "$GITHUB_WORKSPACE/dist/$app-debug.apk"
+          done
+          sha256sum "$GITHUB_WORKSPACE"/dist/*.apk | tee "$GITHUB_WORKSPACE/dist/SHA256SUMS.txt"
+          ls -lh "$GITHUB_WORKSPACE/dist"
+      - name: Upload installable debug APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: IceOS-Apps-debug-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
