@@ -63,6 +63,7 @@ Already present in this repository:
 
 - A read-only IceDock provider client and package-order normalizer.
 - A user-scoped activity resolver that preserves pin order, deterministically chooses one launcher activity per package, and skips unavailable or suspended apps.
+- A deterministic package merge helper that preserves the existing hotseat order, appends IceDock pins, removes duplicates, and enforces a caller-supplied item limit. This is package-level logic only; Launcher3 model conversion and overflow policy remain with the caller.
 - A staging helper that places the provider client, normalizer, and activity resolver in Quickstep source.
 - A signature-protected provider permission and platform-signing checks.
 - Fixture tests for staging, idempotence, certificate conflicts, and malformed
