@@ -108,13 +108,13 @@ final class UpdateBundleVerifier {
                 return fail("طول امضای Ed25519 معتبر نیست.", null);
             }
 
-            PublicKey trustedKey = loadTrustedKey();
+            TrustedKey trustedKey = loadTrustedKey();
             if (trustedKey == null) {
                 return fail("کلید عمومی انتشار IceOS در ایمیج سیستم نصب نشده است؛ بسته رد شد.", null);
             }
 
             Signature verifier = Signature.getInstance("Ed25519");
-            verifier.initVerify(trustedKey);
+            verifier.initVerify(trustedKey.publicKey);
             verifier.update(manifestBytes);
             if (!verifier.verify(signatureBytes)) {
                 return fail("امضای دیجیتال بسته معتبر نیست.", null);
@@ -124,6 +124,11 @@ final class UpdateBundleVerifier {
                 manifestJson = new JSONObject(new String(manifestBytes, "UTF-8"));
             } catch (JSONException ex) {
                 return fail("مانیفست امضاشده JSON معتبر نیست.", null);
+            }
+
+            String declaredKeyId = requiredString(manifestJson, "key_id");
+            if (!trustedKey.keyId.equalsIgnoreCase(declaredKeyId)) {
+                return fail("شناسهٔ کلید مانیفست با کلید مورداعتماد مطابقت ندارد.", manifestJson);
             }
 
             String format = requiredString(manifestJson, "format_version");
@@ -178,7 +183,6 @@ final class UpdateBundleVerifier {
 
             requiredString(manifestJson, "target_version");
             requiredString(manifestJson, "channel");
-            requiredString(manifestJson, "key_id");
             return new Result(true, "امضای انتشار و محتوای بسته معتبر است؛ نصب هنوز فعال نیست.",
                     manifestJson);
         } catch (Exception ex) {
@@ -187,14 +191,29 @@ final class UpdateBundleVerifier {
         }
     }
 
-    private static PublicKey loadTrustedKey() {
+    private static final class TrustedKey {
+        final PublicKey publicKey;
+        final String keyId;
+
+        TrustedKey(PublicKey publicKey, String keyId) {
+            this.publicKey = publicKey;
+            this.keyId = keyId;
+        }
+    }
+
+    private static TrustedKey loadTrustedKey() {
         File keyFile = new File(TRUST_KEY_PATH);
         if (!keyFile.isFile() || !keyFile.canRead()) return null;
         try (InputStream input = new FileInputStream(keyFile)) {
             byte[] encoded = readBounded(input, 8192);
             byte[] der = Base64.decode(new String(encoded, "UTF-8").trim(), Base64.DEFAULT);
-            return KeyFactory.getInstance("Ed25519")
+            PublicKey key = KeyFactory.getInstance("Ed25519")
                     .generatePublic(new X509EncodedKeySpec(der));
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] fingerprint = digest.digest(der);
+            StringBuilder id = new StringBuilder(64);
+            for (byte b : fingerprint) id.append(String.format(Locale.ROOT, "%02x", b & 0xff));
+            return new TrustedKey(key, id.toString());
         } catch (Exception ex) {
             return null;
         }
