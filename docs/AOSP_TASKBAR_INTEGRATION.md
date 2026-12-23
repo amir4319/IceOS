@@ -53,6 +53,23 @@ bash build/integrate_systemui_dock_client.sh --aosp-root ~/iceos-aosp
 
 The helper checks that the checkout contains the SystemUI module and its existing `src/**/*.java` source glob, copies the client into `frameworks/base/packages/SystemUI/src/com/android/systemui/iceos/`, and idempotently adds the signature permission to SystemUI's manifest. It refuses unknown source layouts and refuses to overwrite a different existing client file. It does not modify the upstream Soong file, instantiate the repository, change task management, or prove a SystemUI build. After staging, build the SystemUI module and inspect the exact Android 17 desktop/Shell integration points before wiring lifecycle callbacks.
 
+## SystemUI CoreStartable integration
+
+Android 17's SystemUI architecture documents `CoreStartable` as the process-startup extension point and Dagger map binding as the mechanism that registers it. IceOS now provides:
+
+- `IceDockCoreStartable.java`: starts the pin-state observer in the SystemUI process and logs state availability; it does not draw the taskbar or manipulate tasks.
+- `IceDockStartableModule.java`: feature-specific Dagger binding.
+- `build/integrate_systemui_startable.sh`: guarded helper that stages the Java classes, declares the signature permission, and includes the feature module in the reference SystemUI Dagger module.
+- `build/test_integrate_systemui_startable.sh`: fixture test for staging, Dagger inclusion, permission insertion, and idempotence.
+
+Run after syncing the Android 17 tree:
+
+```bash
+bash build/integrate_systemui_startable.sh --aosp-root ~/iceos-aosp
+```
+
+This is the first actual startup integration step, but it is still source-level only until the helper is run against a complete Android 17 checkout and the SystemUI Soong target compiles. The CoreStartable currently observes pinned-package state only; it is not a visible taskbar and has no task organizer operations.
+
 ## Read-only source inspection
 
 After initializing or synchronizing the selected AOSP checkout, run `bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output desktop-integration-report.md` from the IceOS repository. The helper inventories actual SystemUI, Shell, task-organizer, desktop-mode, and framework configuration source locations in that checkout. It is read-only and does not infer a supported API solely from a matching symbol. Review the report and the surrounding branch source before implementing a platform patch.
