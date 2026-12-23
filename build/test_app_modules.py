@@ -80,6 +80,36 @@ def main():
                 f"{module}: Java package declaration mismatch")
         require("class MainActivity" in java,
                 f"{module}: MainActivity class missing")
+        if module == "IceDock":
+            provider_path = folder / "src" / Path(*package.split(".")) / "DockStateProvider.java"
+            require(provider_path.is_file(), "IceDock: DockStateProvider missing")
+            provider = provider_path.read_text(encoding="utf-8")
+            permission = "com.iceos.permission.READ_DOCK_STATE"
+            declared = root.findall("permission")
+            require(any(p.attrib.get(ANDROID + "name") == permission
+                        and p.attrib.get(ANDROID + "protectionLevel") == "signature"
+                        for p in declared),
+                    "IceDock: dock-state permission must be signature protected")
+            providers = app.findall("provider")
+            require(any(p.attrib.get(ANDROID + "name") == ".DockStateProvider"
+                        and p.attrib.get(ANDROID + "authorities") == "com.iceos.dock.provider"
+                        and p.attrib.get(ANDROID + "exported") == "true"
+                        and p.attrib.get(ANDROID + "readPermission") == permission
+                        for p in providers),
+                    "IceDock: provider authority/export/read permission mismatch")
+            for token in ("content://", "/pins", "package_name", "position",
+                          "MatrixCursor", "UnsupportedOperationException",
+                          'getSharedPreferences(PREFS, 0)'):
+                require(token in provider, f"IceDock: provider missing {token}")
+            require('private static final String PREFS = "ice_dock"' in provider
+                    and 'private static final String KEY_PINS = "pinned_packages"' in provider,
+                    "IceDock: provider preference keys mismatch")
+            require('private static final String PREFS = "ice_dock"' in java
+                    and 'private static final String KEY_PINS = "pinned_packages"' in java,
+                    "IceDock: Activity/provider preference keys must match")
+            require("getLaunchIntentForPackage" not in provider,
+                    "IceDock: provider must not launch applications")
+
         if module == "IceWindow":
             require("\\n" not in java,
                     "IceWindow: literal escaped newline found in Java source")
