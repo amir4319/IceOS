@@ -87,6 +87,16 @@ jobs:
           bash build/validate_pc_iso.sh "$RUNNER_TEMP/IceOS-Android17-PC.iso" | tee "$RUNNER_TEMP/iceos-patch/structural-validation.txt"
           bash build/test_pc_iso_qemu.sh --iso "$RUNNER_TEMP/IceOS-Android17-PC.iso" --firmware both --wait-seconds 90 --out-dir "$RUNNER_TEMP/iceos-patch/qemu-boot-evidence" 2>&1 | tee "$RUNNER_TEMP/iceos-patch/qemu-boot.log"
 
+      - name: Upload bootable IceOS-branded Android 17 base ISO (intermediate)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IceOS-Android17-PC-intermediate-${{ github.sha }}
+          path: ${{ runner.temp }}/IceOS-Android17-PC.iso
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
       - name: Upload small customization evidence
         if: always()
         uses: actions/upload-artifact@v4
