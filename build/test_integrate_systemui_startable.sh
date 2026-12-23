@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+SYS="$TMP/aosp/frameworks/base/packages/SystemUI"
+mkdir -p "$SYS/src/com/android/systemui/dagger"
+cat > "$SYS/Android.bp" <<'BP'
+android_library { name: "SystemUI-core", srcs: ["src/**/*.java"] }
+BP
+cat > "$SYS/AndroidManifest.xml" <<'XML'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.android.systemui">
+  <application />
+</manifest>
+XML
+cat > "$SYS/src/com/android/systemui/dagger/ReferenceSystemUIModule.java" <<'JAVA'
+package com.android.systemui.dagger;
+import com.android.systemui.CoreStartable;
+@Module(includes = {
+    SystemUICoreStartableModule.class,
+})
+public abstract class ReferenceSystemUIModule {}
+JAVA
+bash "$SCRIPT_DIR/integrate_systemui_startable.sh" --aosp-root "$TMP/aosp"
+DEST="$SYS/src/com/android/systemui/iceos"
+for f in IceDockRepository.java IceDockCoreStartable.java IceDockStartableModule.java; do
+  cmp "$ROOT/platform/systemui/$f" "$DEST/$f"
+done
+grep -q 'IceDockStartableModule.class' "$SYS/src/com/android/systemui/dagger/ReferenceSystemUIModule.java"
+grep -q 'com.iceos.permission.READ_DOCK_STATE' "$SYS/AndroidManifest.xml"
+# Idempotent run must not duplicate module or permission declarations.
+bash "$SCRIPT_DIR/integrate_systemui_startable.sh" --aosp-root "$TMP/aosp"
+test "$(grep -c 'IceDockStartableModule.class' "$SYS/src/com/android/systemui/dagger/ReferenceSystemUIModule.java")" -eq 1
+test "$(grep -c 'com.iceos.permission.READ_DOCK_STATE' "$SYS/AndroidManifest.xml")" -eq 1
+echo "IceOS SystemUI CoreStartable integration test passed."
