@@ -9,6 +9,7 @@ WORKFLOW = ROOT / ".github/workflows/iceos-github-hosted-build.yml"
 CHECKER = ROOT / "build/check_build_capacity.py"
 PREFLIGHT = ROOT / "build/host_preflight.sh"
 BUILD = ROOT / "build/build_pc_iso.sh"
+PIPELINE = ROOT / "build/iceos.sh"
 
 
 class HostedBuildGateTests(unittest.TestCase):
@@ -18,6 +19,7 @@ class HostedBuildGateTests(unittest.TestCase):
         cls.checker = CHECKER.read_text(encoding="utf-8")
         cls.preflight = PREFLIGHT.read_text(encoding="utf-8")
         cls.build = BUILD.read_text(encoding="utf-8")
+        cls.pipeline = PIPELINE.read_text(encoding="utf-8")
 
     def test_capacity_gate_precedes_expensive_source_sync(self):
         gate = self.workflow.index("Measure runner resources and decide safely")
@@ -50,6 +52,10 @@ class HostedBuildGateTests(unittest.TestCase):
         self.assertIn('MIN_SWAP_KB=$((24 * 1024 * 1024))', self.preflight)
         self.assertIn('MIN_DISK_KB=$((500 * 1024 * 1024))', self.preflight)
         self.assertRegex(self.build, r"16gb\s+Best-effort: 12 GiB visible RAM \+ 24 GiB swap")
+
+    def test_all_build_entrypoints_document_the_same_16gb_ram_threshold(self):
+        self.assertRegex(self.build, r"16gb\\s+Best-effort: 12 GiB visible RAM \\+ 24 GiB swap")
+        self.assertRegex(self.pipeline, r"16gb\\s+Best-effort constrained profile: 12 GiB visible RAM, 24 GiB swap")
 
     def test_hosted_runner_does_not_bypass_gate(self):
         self.assertIn("runs-on: ubuntu-latest", self.workflow)
