@@ -47,7 +47,8 @@ for key, upstream, iceos in specs:
     index, body, ending = candidates[0]
     accepted = re.fullmatch(
         r"([ \t]*" + re.escape(key) + r"[ \t]*:=[ \t]*)"
-        + r"(BlissOS|IceOS)" + r"([ \t]*)",
+        + r"(" + re.escape(upstream) + r"|" + re.escape(iceos) + r")"
+        + r"([ \t]*)",
         body,
     )
     if accepted is None:
