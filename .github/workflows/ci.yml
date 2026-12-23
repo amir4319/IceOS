@@ -59,6 +59,8 @@ jobs:
           test -f build/fetch_aosp.sh
           test -f build/host_preflight.sh
           test -f build/collect_t530_hardware.sh
+          test -f build/collect_pc_hardware.sh
+          test -f build/test_collect_pc_hardware.sh
           test -f build/build_aosp_x86_64.sh
           test -f build/iceos.sh
           test -f build/validate_aosp_output.sh
@@ -270,6 +272,8 @@ jobs:
           bash -n build/fetch_aosp.sh
           bash -n build/host_preflight.sh
           bash -n build/collect_t530_hardware.sh
+          bash -n build/collect_pc_hardware.sh
+          bash -n build/test_collect_pc_hardware.sh
           bash -n build/build_aosp_x86_64.sh
           grep -Fq 'integrate_launcher3_dock_client.sh' build/build_aosp_x86_64.sh
           bash -n build/iceos.sh
@@ -300,6 +304,7 @@ jobs:
           python3 build/test_app_modules.py
           python3 build/test_icedock_provider_contract.py
           bash build/test_stage_apps_into_aosp.sh
+          bash build/test_collect_pc_hardware.sh
           bash build/test_integrate_systemui_dock_client.sh
           bash build/test_integrate_systemui_startable.sh
           bash build/test_integrate_launcher3_dock_client.sh
