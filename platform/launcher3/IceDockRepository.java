@@ -111,7 +111,7 @@ public final class IceDockRepository implements AutoCloseable {
         } finally {
             cursor.close();
         }
-        return new ArrayList<>(ordered.values());
+        return IceDockPinOrder.normalize(new ArrayList<>(ordered.values()));
     }
 
     private void notifyUnavailable() {
