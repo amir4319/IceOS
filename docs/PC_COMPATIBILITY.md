@@ -18,10 +18,10 @@ A successful boot is only the first test. Hardware support is tracked by layer:
 
 ## Candidate baseline (not a certified minimum)
 
-- 64-bit Intel or AMD processor capable of running the selected Android/AOSP x86_64 kernel.
+- 64-bit Intel or AMD CPU with x86_64-v2 instruction support; the upstream generic PC board currently targets Sandy Bridge-class CPU features. Older 64-bit processors may not boot.
 - UEFI firmware and a GPT-formatted USB drive for initial live testing.
-- At least 8 GB RAM and 32 GB free storage are practical initial test targets; these are project planning values, not verified platform minimums.
-- Integrated Intel/AMD graphics are the first compatibility focus.
+- At least 8 GB RAM and 32 GB free storage are practical initial test targets; these are project planning values, not verified minimums.
+- Intel and AMD graphics are first-class upstream Mesa targets; discrete GPU support still depends on model and driver.
 - Internet access is optional for booting but needed for online services and updates.
 
 ## Test matrix
@@ -43,9 +43,9 @@ A model is listed as **tested** only after these checks are recorded. Partial re
 
 ## Current implementation boundary
 
-The repository's `iceos_x86_64-userdebug` target still inherits AOSP's generic x86_64 emulator product. It is not a bare-metal PC distribution and does not provide the bootloader, PC kernel configuration, complete driver set, live ISO, or installer needed for broad physical-PC support.
+The repository now selects the BlissOS `xylobium-x86` PC manifest and layers `iceos_x86_64` on `device/generic/x86_64_tablet`. The upstream tree includes an x86 PC kernel source, firmware, Mesa/DRM components, and generic audio/input/network integration. The board configuration lists Intel and AMD Mesa drivers plus Nouveau, but this is not a guarantee that every GPU or peripheral works.
 
-The next engineering stage is to select and validate a redistributable x86_64 PC boot/kernel base, add IceOS platform integration, and test live boot on multiple Intel and AMD machines. AOSP app APK compilation alone does not satisfy this milestone.
+IceOS has not yet completed a full build against this tree, produced a bootable live ISO, or passed physical-PC boot tests. The selected upstream manifest is an actively moving development branch; exact project revisions must be recorded with `repo manifest -r` for each build. App APK compilation alone does not satisfy the PC compatibility milestone.
 
 ## Safe installation policy
 
