@@ -20,7 +20,8 @@ PRODUCT_PACKAGES += \
     IceControlCenter \
     IceNotes \
     IcePDF \
-    IceWindow
+    IceWindow \
+    IceUpdater
 
 # Vendor init service and read-only hardware inventory policy.
 PRODUCT_PACKAGES += \
