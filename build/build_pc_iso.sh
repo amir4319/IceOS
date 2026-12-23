@@ -123,12 +123,8 @@ source build/envsetup.sh
 lunch iceos_x86_64-userdebug
 m -j"$JOBS" iso_img
 
-mapfile -t BUILT_ISOS < <(find "$PRODUCT_OUT" -maxdepth 1 -type f -name '*.iso' -size +0c -newer "$BUILD_MARKER" -print | sort)
-if [[ "${#BUILT_ISOS[@]}" -ne 1 ]]; then
-  printf 'ERROR: expected exactly one non-empty ISO newly produced by this run in %s, found %s.\n' "$PRODUCT_OUT" "${#BUILT_ISOS[@]}" >&2
-  printf '%s\n' "${BUILT_ISOS[@]}" >&2
-  exit 1
-fi
+BUILT_ISO="$(bash "$SCRIPT_DIR/find_new_iso.sh" "$PRODUCT_OUT" "$BUILD_MARKER")"
+BUILT_ISOS=("$BUILT_ISO")
 rm -f -- "$BUILD_MARKER"
 BUILD_MARKER=""
 trap - EXIT
