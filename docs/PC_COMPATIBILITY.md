@@ -20,7 +20,7 @@ A successful boot is only the first test. Hardware support is tracked by layer:
 
 - 64-bit Intel or AMD CPU with x86_64-v2 instruction support; the upstream generic PC board currently targets Sandy Bridge-class CPU features. Older 64-bit processors may not boot.
 - UEFI firmware and a GPT-formatted USB drive for initial live testing.
-- At least 8 GB RAM and 32 GB free storage are practical initial test targets; these are project planning values, not verified minimums.
+- At least 8 GB RAM and 32 GB free storage are practical initial test targets for running the OS; these are project planning values, not verified minimums. Build-host requirements are much higher and are checked separately.
 - Intel and AMD graphics are first-class upstream Mesa targets; discrete GPU support still depends on model and driver.
 - Internet access is optional for booting but needed for online services and updates.
 
