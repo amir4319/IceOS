@@ -45,12 +45,12 @@ These are not yet included in a product image, compiled against the AOSP tree, i
 
 CI now compiles the Java source of all eight app modules against the Android 35 SDK. This verifies Java/API compilation at the SDK level, but does not replace a Soong build inside AOSP.
 
-A staging helper now copies the eight Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. It deliberately does not edit a product/device configuration automatically. The staging helper has not yet been run because no initialized AOSP source tree is available in this environment.
+A staging helper now copies the eight Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. The product's own `device.mk` explicitly includes its desktop overlay and feature declaration; the staging helper copies these files without modifying upstream AOSP product files. The staging helper is covered by a temporary-tree integration test, but it has not yet been run against a complete initialized AOSP source tree.
 
 
 ## Registered x86_64 development product
 
-The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_x86_64.mk`. The staging helper copies this product into the AOSP tree and the build helper selects `iceos_x86_64-userdebug`. This enables early product-level integration of IceOS applications on the upstream generic x86_64 emulator configuration only. It is not a ThinkPad T530 device configuration.
+The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_x86_64.mk`. The staging helper copies this product into the AOSP tree and the build helper selects `iceos_x86_64-userdebug`. The product now includes a framework resource overlay enabling AOSP multi-window/desktop-windowing settings and the standard freeform-window feature XML. This enables early product-level integration of IceOS applications on the upstream generic x86_64 emulator configuration only. It is not a ThinkPad T530 device configuration.
 
 
 ## Unified build pipeline
