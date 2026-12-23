@@ -27,6 +27,7 @@ import java.util.Set;
 public class MainActivity extends Activity {
     private static final String PREFS = "ice_dock";
     private static final String KEY_PINS = "pinned_packages";
+    private static final int MAX_PINS = 9;
     private LinearLayout pinRow;
     private TextView status;
 
@@ -130,13 +131,23 @@ public class MainActivity extends Activity {
         PackageManager manager = getPackageManager();
         List<ResolveInfo> apps = new ArrayList<>(
                 manager.queryIntentActivities(query, 0));
-        Collections.sort(apps, new Comparator<ResolveInfo>() {
+        // A package can expose more than one launcher activity. IceDock pins
+        // packages, so present each package only once in the picker.
+        Set<String> seenPackages = new LinkedHashSet<>();
+        List<ResolveInfo> uniqueApps = new ArrayList<>();
+        for (ResolveInfo app : apps) {
+            if (app.activityInfo != null
+                    && seenPackages.add(app.activityInfo.packageName)) {
+                uniqueApps.add(app);
+            }
+        }
+        Collections.sort(uniqueApps, new Comparator<ResolveInfo>() {
             @Override public int compare(ResolveInfo left, ResolveInfo right) {
                 return String.valueOf(left.loadLabel(manager)).compareToIgnoreCase(
                         String.valueOf(right.loadLabel(manager)));
             }
         });
-        return apps;
+        return uniqueApps;
     }
 
     private Set<String> getPins() {
@@ -193,13 +204,33 @@ public class MainActivity extends Activity {
                 }
             });
             item.setOnLongClickListener(v -> {
-                new AlertDialog.Builder(this).setTitle("حذف میان‌بر")
-                        .setMessage("میان‌بر «" + name + "» از IceDock حذف شود؟")
-                        .setNegativeButton("لغو", null)
-                        .setPositiveButton("حذف", (dialog, which) -> {
-                            Set<String> updated = getPins();
-                            updated.remove(pkg);
-                            savePins(updated);
+                List<String> ordered = new ArrayList<>(getPins());
+                int position = ordered.indexOf(pkg);
+                List<String> actions = new ArrayList<>();
+                List<Integer> actionIds = new ArrayList<>();
+                if (position > 0) {
+                    actions.add("انتقال به چپ");
+                    actionIds.add(0);
+                }
+                if (position >= 0 && position < ordered.size() - 1) {
+                    actions.add("انتقال به راست");
+                    actionIds.add(1);
+                }
+                actions.add("حذف از نوار");
+                actionIds.add(2);
+                new AlertDialog.Builder(this).setTitle(name)
+                        .setItems(actions.toArray(new String[0]), (dialog, which) -> {
+                            int action = actionIds.get(which);
+                            int current = ordered.indexOf(pkg);
+                            if (current < 0) return;
+                            if (action == 0 && current > 0) {
+                                Collections.swap(ordered, current, current - 1);
+                            } else if (action == 1 && current < ordered.size() - 1) {
+                                Collections.swap(ordered, current, current + 1);
+                            } else if (action == 2) {
+                                ordered.remove(current);
+                            }
+                            savePins(new LinkedHashSet<>(ordered));
                         }).show();
                 return true;
             });
@@ -254,6 +285,10 @@ public class MainActivity extends Activity {
         ArrayList<ResolveInfo> available = new ArrayList<>();
         ArrayList<String> names = new ArrayList<>();
         Set<String> pins = getPins();
+        if (pins.size() >= MAX_PINS) {
+            Toast.makeText(this, "حداکثر ۹ میان‌بر قابل ثبت است.", Toast.LENGTH_SHORT).show();
+            return;
+        }
         for (ResolveInfo app : apps) {
             String pkg = app.activityInfo.packageName;
             if (pins.contains(pkg)) continue;
@@ -267,6 +302,11 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("افزودن به IceDock")
                 .setItems(names.toArray(new String[0]), (dialog, which) -> {
                     Set<String> updated = getPins();
+                    if (updated.size() >= MAX_PINS) {
+                        Toast.makeText(this, "حداکثر ۹ میان‌بر قابل ثبت است.",
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     updated.add(available.get(which).activityInfo.packageName);
                     savePins(updated);
                 }).setNegativeButton("بستن", null).show();
