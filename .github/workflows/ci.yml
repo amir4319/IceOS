@@ -200,7 +200,7 @@ jobs:
           grep -q 'queryIntentActivities' apps/IceWindow/src/com/iceos/window/MainActivity.java
           grep -q 'KEY_ADJACENT' apps/IceWindow/src/com/iceos/window/MainActivity.java
           grep -q 'togglePreferredMode()' apps/IceWindow/src/com/iceos/window/MainActivity.java
-          grep -q 'launch(selected, isAdjacentPreferred())' apps/IceWindow/src/com/iceos/window/MainActivity.java
+          grep -q 'launch(launchableApps.get(index), isAdjacentPreferred())' apps/IceWindow/src/com/iceos/window/MainActivity.java
           grep -q 'KeyEvent.KEYCODE_M' apps/IceWindow/src/com/iceos/window/MainActivity.java
           grep -q 'KeyEvent.KEYCODE_9' apps/IceWindow/src/com/iceos/window/MainActivity.java
           grep -q 'Alt+1' apps/IceWindow/README.md
