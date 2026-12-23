@@ -13,7 +13,9 @@ This registry tracks source prototypes in the repository. Presence in this list 
 | IcePDF | PDF open/render/page navigation, per-page in-memory annotation and undo state, pen/line/rectangle/ellipse markup, undo/redo, annotated-page PNG export | Write annotations back into a PDF, persistent annotation storage across app restarts, text and shape tools |
 | IceWindow | Installed-app discovery, normal launch and Android adjacent-window launch requests | Privileged floating-window manager, taskbar integration, guaranteed split-screen placement; these require platform WindowManager integration |
 
-The IceWindow platform-integration roadmap and current boundaries are documented in [ICEWINDOW_DESIGN.md](ICEWINDOW_DESIGN.md).\n\n## Build and integration status
+The IceWindow platform-integration roadmap and current boundaries are documented in [ICEWINDOW_DESIGN.md](ICEWINDOW_DESIGN.md).
+
+## Build and integration status
 
 - Each module has an Android.bp file and a manifest; `apps/Android.bp` declares the shared Soong namespace used by the product package list.
 - CI checks source presence, manifest XML validity, selected module metadata, shell scripts, and compiles all Java sources against the Android 35 SDK.
