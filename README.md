@@ -24,8 +24,8 @@ The project is no longer tied to the Lenovo ThinkPad T530. No individual PC mode
 
 - GitHub Actions for lightweight application CI
 - Privacy-conscious hardware inventory: `bash build/collect_pc_hardware.sh`
-- Registered `iceos_x86_64-userdebug` product currently inherits AOSP's generic x86_64 emulator configuration. It is a development target, **not yet a general bare-metal PC image**.
-- AOSP manifest baseline: `android17-release` (overridable with `AOSP_BRANCH`)
+- The `iceos_x86_64-userdebug` product now layers IceOS on the BlissOS/Android-x86 generic x86_64 PC device tree, including PC kernel, Mesa/DRM and device integration. It is not yet a tested ISO or certified for all PCs.
+- PC build manifest: `BlissOS/platform_manifest` branch `xylobium-x86` (overridable with `AOSP_MANIFEST_URL` and `AOSP_BRANCH`); the manifest includes Android 17 sources and the generic PC device tree
 - One-command pipeline: `bash build/iceos.sh` (add `--sync` only on a capable Linux build host)
 - Full AOSP source compilation and a bootable PC ISO have not yet been completed.
 
@@ -33,7 +33,7 @@ The project is no longer tied to the Lenovo ThinkPad T530. No individual PC mode
 
 The repository contains build-preparation scripts, a generic x86_64 development product, CI checks, and Java prototypes for IceHome, IceExplorer, IceSettings, IceDock, IceControlCenter, IceNotes, IcePDF, and IceWindow. The eight applications have compiled into debug APKs, but that does not establish hardware compatibility or a complete operating system.
 
-No bootable general-PC ISO, PC kernel/driver bundle, production installer, or verified hardware compatibility list exists yet.
+No verified bootable IceOS ISO, production installer, or hardware compatibility list exists yet. The upstream PC kernel/driver sources are now part of the selected build manifest, but IceOS integration still needs a successful full build and real-hardware tests.
 
 ## Safety
 
@@ -47,7 +47,7 @@ See [Launcher3 Taskbar Integration](docs/LAUNCHER3_TASKBAR_INTEGRATION.md) for t
 
 ## Next milestones
 
-1. Define and build a generic x86_64 PC boot/kernel platform rather than a model-specific device tree.
+1. Complete IceOS product integration with the upstream generic x86_64 PC boot/kernel platform.
 2. Add UEFI boot and a safe live-USB test image.
 3. Validate graphics, storage, USB, keyboard, touchpad, audio, Ethernet, Wi-Fi, Bluetooth, suspend/resume, and external displays across multiple PC families.
 4. Create a hardware compatibility list from actual test reports.
