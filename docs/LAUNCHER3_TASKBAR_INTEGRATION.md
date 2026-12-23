@@ -67,6 +67,15 @@ title and icon through `IconCache.getTitleAndIcon` with
 entries. The factory remains a source-level adapter until the complete Quickstep
 module is compiled and exercised on a booted image.
 
+The controller now queues activity resolution and icon-cache population on
+Launcher3's `MODEL_EXECUTOR`, then posts the newest completed snapshot to the
+taskbar UI executor. A monotonically increasing generation rejects stale
+snapshots when pin changes arrive rapidly or the taskbar is destroyed.
+
+CI compiles the Launcher3-side Java bridge against the Android SDK plus narrow
+Launcher3 API stubs. This catches Java syntax and API-shape mismatches in the
+bridge, but it is not a substitute for the full upstream Soong/Quickstep build.
+
 ## Per-taskbar pin controller bridge (2026-12-23)
 
 Added `IceDockTaskbarPinController` as the lifecycle-owned bridge for one
