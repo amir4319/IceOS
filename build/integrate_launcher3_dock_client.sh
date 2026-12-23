@@ -49,6 +49,21 @@ TASKBAR_PATCHER="$SOURCE_ROOT/build/patch_launcher3_taskbar_model_callbacks.py"
 CONTROLLER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockTaskbarPinController.java"
 MATCHER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockHotseatMatcher.java"
 
+# Never write through symlinked AOSP parents, Launcher3 directories, or target files.
+for path in "$AOSP_ROOT/packages" "$AOSP_ROOT/packages/apps" "$LAUNCHER" \
+            "$LAUNCHER/quickstep" "$LAUNCHER/quickstep/src" \
+            "$LAUNCHER/quickstep/src/com" \
+            "$LAUNCHER/quickstep/src/com/android" \
+            "$LAUNCHER/quickstep/src/com/android/launcher3" \
+            "$LAUNCHER/quickstep/src/com/android/launcher3/iceos" \
+            "$LAUNCHER/quickstep/src/com/android/launcher3/taskbar" \
+            "$BP" "$MANIFEST" "$TASKBAR_CALLBACKS"; do
+  if [[ -L "$path" ]]; then
+    echo "Refusing symlinked Launcher3 integration path: $path" >&2
+    exit 1
+  fi
+done
+
 for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE" "$RESOLVER_SOURCE" "$MERGE_SOURCE" "$FACTORY_SOURCE" "$CONTROLLER_SOURCE" "$MATCHER_SOURCE" "$TASKBAR_CALLBACKS" "$TASKBAR_PATCHER"; do
   [[ -f "$file" ]] || { echo "Missing required Launcher3 integration input: $file" >&2; exit 1; }
 done
