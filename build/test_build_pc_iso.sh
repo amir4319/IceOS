@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 SCRIPT="$ROOT/build/build_pc_iso.sh"
+AOSP_SCRIPT="$ROOT/build/build_aosp_x86_64.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -18,6 +19,16 @@ grep -Fq 'prepare_aaropa_branding.sh' "$SCRIPT" || {
   echo "FAIL: PC ISO pipeline does not use the guarded, idempotent branding helper." >&2
   exit 1
 }
+for pipeline in "$SCRIPT" "$AOSP_SCRIPT"; do
+  grep -Fq 'integrate_systemui_startable.sh' "$pipeline" || {
+    echo "FAIL: $pipeline does not integrate IceDock into SystemUI CoreStartable." >&2
+    exit 1
+  }
+  grep -Fq 'integrate_launcher3_dock_client.sh' "$pipeline" || {
+    echo "FAIL: $pipeline does not integrate the Launcher3 Quickstep client." >&2
+    exit 1
+  }
+done
 if grep -Fq "grep -q '^RELEASE_OS_TITLE := BlissOS$'" "$SCRIPT"; then
   echo "FAIL: PC ISO pipeline still rejects an already IceOS-branded checkout." >&2
   exit 1
