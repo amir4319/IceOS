@@ -15,6 +15,25 @@ This registry tracks source prototypes in the repository. Presence in this list 
 
 The IceWindow platform-integration roadmap and current boundaries are documented in [ICEWINDOW_DESIGN.md](ICEWINDOW_DESIGN.md).
 
+## Hosted preview APKs
+
+The GitHub-hosted CI workflow now builds and signature-verifies installable preview APKs for all eight modules without syncing or compiling the full AOSP tree:
+
+- Run: [latest IceOS CI](https://github.com/amir4319/IceOS/actions/workflows/ci.yml)
+- Artifact name: `IceOS-app-previews-<commit-sha>`
+- The artifact contains eight APK files and `SHA256SUMS`; it is retained for seven days.
+- Download it from the completed workflow run's **Artifacts** section.
+
+All preview APKs in one artifact share a temporary debug certificate so the IceDock signature-protected provider and IceHome preview can communicate during testing. The certificate is regenerated for each CI run; uninstall an older preview set before installing APKs from a newer run if Android reports a signature conflict.
+
+These are installable application previews, not platform-signed privileged apps. They do not include the AOSP framework, kernel, drivers, Launcher3 integration, bootloader, or installer, and they are not an IceOS PC ISO. They are suitable for app-level UI and behavior checks on Android 10+ devices, not certification of the desktop OS.
+
+For a local preview build, install Android SDK platform 35 and build-tools 35.0.0, then run:
+
+```bash
+bash build/build_preview_apks.sh --output ./iceos-preview-apks
+```
+
 ## Build and integration status
 
 - Each module has an Android.bp file and a manifest; `apps/Android.bp` declares the shared Soong namespace used by the product package list.
