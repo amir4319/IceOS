@@ -92,7 +92,7 @@ slots of the existing hotseat array, and call `close()` when its taskbar model
 callbacks are destroyed. The controller is now staged by the guarded integration
 script and covered by its fixture test. The guarded integration script now patches the verified
 `TaskbarModelCallbacks` lifecycle: it starts one controller per callbacks
-instance, resolves the process user with the public `UserHandle.myUserHandle()` API,
+instance, resolves the process user with `UserHandle.getUserHandleForUid(Process.myUid())`,
 registers controller cleanup through Launcher3's `SafeCloseable` lifecycle contract,
 and places IceDock items into free hotseat slots after persisted pins but before
 predictions. Duplicate packages already persisted in the hotseat are skipped. A fixture
