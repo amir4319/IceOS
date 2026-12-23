@@ -227,6 +227,8 @@ jobs:
           bash build/inspect_aosp_desktop.sh --help
           bash build/test_inspect_aosp_desktop.sh
           bash build/fetch_aosp.sh --help
+          bash build/host_preflight.sh --help
+          bash build/host_preflight.sh
           bash build/iceos.sh --help
           bash build/validate_aosp_output.sh --help
           bash build/stage_apps_into_aosp.sh --help
