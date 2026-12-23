@@ -71,9 +71,12 @@ The owner is required to retain the controller for the taskbar session, call
 `start()` on the taskbar UI thread, merge the resulting items into the empty
 slots of the existing hotseat array, and call `close()` when its taskbar model
 callbacks are destroyed. The controller is now staged by the guarded integration
-script and covered by its fixture test. It is not yet instantiated by
-`TaskbarModelCallbacks`; visible IceDock taskbar integration is therefore
-still pending.
+script and covered by its fixture test. The guarded integration script now patches the verified
+`TaskbarModelCallbacks` lifecycle: it starts one controller per callbacks
+instance, registers controller cleanup with the taskbar context, and places IceDock
+items into free hotseat slots after persisted pins but before predictions. A fixture
+test checks these patch points and rerun safety. The patch is source-level integration;
+a full Launcher3/Soong compile and device runtime validation are still required.
 
 ## Why this replaces the first design
 
