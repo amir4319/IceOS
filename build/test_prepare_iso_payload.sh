@@ -56,8 +56,6 @@ fi
 mkdir -p "$TMP/unsigned-input"
 printf 'synthetic-development-apk\n' > "$TMP/unsigned-input/notes.apk"
 PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/unsigned-input" --output-dir "$TMP/unsigned-output" --allow-unsigned
-grep -q 
-^notes.apk\tcom.iceos.notes\t[0-9a-f]\\{64\\}\tunsigned-development
- "$TMP/unsigned-output/iceos-apks.tsv"
+awk -F '\t' 'NR == 2 { if ($1 != "notes.apk" || $2 != "com.iceos.notes" || length($3) != 64 || $3 ~ /[^0-9a-f]/ || $4 != "unsigned-development") exit 1; found=1 } END { if (!found) exit 1 }' "$TMP/unsigned-output/iceos-apks.tsv"
 
 echo "ISO APK payload argument and packaging tests passed."
