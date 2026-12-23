@@ -77,7 +77,9 @@ loop_replacement = """            if (hotseatItemInfos[i] == null && dockNextInd
                 String dockPackage = dockItem.getTargetPackage();
                 boolean alreadyInHotseat = false;
                 if (dockPackage != null) {
-                    for (ItemInfo existingItem : hotseatItemInfos) {
+                    for (int existingIndex = 0;
+                            existingIndex < mHotseatItems.size(); existingIndex++) {
+                        ItemInfo existingItem = mHotseatItems.valueAt(existingIndex);
                         if (existingItem != null
                                 && dockPackage.equals(existingItem.getTargetPackage())) {
                             alreadyInHotseat = true;
