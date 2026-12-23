@@ -185,6 +185,39 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (event.isAltPressed() && keyCode >= KeyEvent.KEYCODE_1
+                && keyCode <= KeyEvent.KEYCODE_9) {
+            int index = keyCode - KeyEvent.KEYCODE_1;
+            launchPinnedAt(index);
+            return true;
+        }
+        if (event.isAltPressed() && keyCode == KeyEvent.KEYCODE_A) {
+            showAppPicker();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    private void launchPinnedAt(int index) {
+        List<String> pins = new ArrayList<>(getPins());
+        if (index < 0 || index >= pins.size()) {
+            status.setText("برای این شماره میان‌بری ثبت نشده است.");
+            return;
+        }
+        String pkg = pins.get(index);
+        Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+        if (launch == null) {
+            status.setText("برنامه دیگر قابل اجرا نیست؛ فهرست را تازه‌سازی کن.");
+            return;
+        }
+        try {
+            startActivity(launch);
+        } catch (Exception ex) {
+            Toast.makeText(this, "اجرای برنامه ممکن نشد.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void showAppPicker() {
         List<ResolveInfo> apps = installedLaunchers();
         if (apps.isEmpty()) {
