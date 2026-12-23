@@ -18,7 +18,15 @@ A successful boot is only the first test. Hardware support is tracked by layer:
 
 ## Compatibility tiers (planning targets, not certified minimums)
 
-| Tier | RAM target | Intended configuration |\n|---|---:|---|\n| Lite | 4 GB | Reduced background services, conservative animations, fallback graphics path where supported |\n| Standard | 8 GB | Normal desktop experience and common multitasking |\n| Performance | 16 GB+ | Higher multitasking limits and richer desktop effects |\n\nThe tier is selected from available resources at runtime; it must not change the supported CPU architecture or silently disable essential security, networking, storage, or accessibility features. Four gigabytes is a compatibility goal to investigate, not a promise that current Android 17/BlissOS builds will run acceptably.\n\n## Candidate baseline (not a certified minimum)
+| Tier | RAM target | Intended configuration |
+|---|---:|---|
+| Lite | 4 GB | Reduced background services, conservative animations, fallback graphics path where supported |
+| Standard | 8 GB | Normal desktop experience and common multitasking |
+| Performance | 16 GB+ | Higher multitasking limits and richer desktop effects |
+
+The tier is selected from available resources at runtime; it must not change the supported CPU architecture or silently disable essential security, networking, storage, or accessibility features. Four gigabytes is a compatibility goal to investigate, not a promise that current Android 17/BlissOS builds will run acceptably.
+
+## Candidate baseline (not a certified minimum)
 
 - 64-bit Intel or AMD CPU with x86_64-v2 instruction support; the upstream generic PC board currently targets Sandy Bridge-class CPU features. Older 64-bit processors may not boot.
 - UEFI firmware and a GPT-formatted USB drive for initial live testing.
@@ -98,3 +106,15 @@ The Windows host can be used for source editing, Java/app work, documentation,
 and lightweight validation. The current Android/BlissOS full-tree build path
 still requires a supported Linux build environment or remote build host; a
 Windows inventory script does not remove that requirement.
+
+
+## Hardware matrix validation
+
+Validate the hardware test plan and, optionally, a recorded per-PC result file before sharing it:
+
+```powershell
+python .\build\validate_pc_hardware_matrix.py --self-test
+python .\build\validate_pc_hardware_matrix.py --result .\pc-hardware-results.json
+```
+
+A result file must contain a status for every check in the matrix. Use `not_applicable` only when a component or feature is genuinely absent; unresolved checks must remain `not_tested`. The validator checks structure and completeness, not whether a device actually passed a physical test.
