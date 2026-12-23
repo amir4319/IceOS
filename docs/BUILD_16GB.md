@@ -6,7 +6,7 @@ The default build guard remains the conservative 64 GiB RAM profile. A separate
 best-effort profile is available for a nominal 16 GB computer:
 
 - 64-bit x86_64 Linux host (not the Android 17 installation itself).
-- At least 14 GiB physical memory visible to Linux.
+- At least 12 GiB physical memory visible to Linux.
 - At least 24 GiB configured swap.
 - At least 500 GiB free disk space on the source/build filesystem.
 - All normal BlissOS PC build dependencies, including the Rust Android targets.
