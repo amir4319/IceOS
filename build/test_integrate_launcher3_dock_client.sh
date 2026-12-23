@@ -107,6 +107,21 @@ grep -q 'closeOnDestroy(mIceDockController)' "$TASKBAR_CALLBACKS"
 grep -q 'android.os.UserHandle.getUserHandleForUid(android.os.Process.myUid())' "$TASKBAR_CALLBACKS"
 grep -q 'SafeCloseable' "$CONTROLLER_DEST"
 
+# Reject symlinked Launcher3 destinations before reading or writing through them.
+SYMLINK_AOSP="$TMP/symlink-aosp"
+SYMLINK_LAUNCHER="$SYMLINK_AOSP/packages/apps/Launcher3"
+OUTSIDE_QUICKSTEP="$TMP/outside-quickstep"
+mkdir -p "$SYMLINK_LAUNCHER" "$OUTSIDE_QUICKSTEP"
+cp "$LAUNCHER/Android.bp" "$SYMLINK_LAUNCHER/Android.bp"
+printf "%s\\n" "outside sentinel" > "$OUTSIDE_QUICKSTEP/KEEP_ME"
+ln -s "$OUTSIDE_QUICKSTEP" "$SYMLINK_LAUNCHER/quickstep"
+if bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$SYMLINK_AOSP" >/dev/null 2>&1; then
+  echo "Integration unexpectedly accepted a symlinked Quickstep destination" >&2
+  exit 1
+fi
+grep -q "outside sentinel" "$OUTSIDE_QUICKSTEP/KEEP_ME"
+test "$(find "$OUTSIDE_QUICKSTEP" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1
+
 # The source patcher must be idempotent on an already-integrated Launcher3 file.
 patched_before="$(sha256sum "$TASKBAR_CALLBACKS" | cut -d' ' -f1)"
 python3 "$ROOT/build/patch_launcher3_taskbar_model_callbacks.py" "$TASKBAR_CALLBACKS" >/dev/null
