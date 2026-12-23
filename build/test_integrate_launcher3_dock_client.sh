@@ -46,6 +46,9 @@ cmp "$ROOT/platform/launcher3/IceDockActivityResolver.java" "$RESOLVER_DEST"
 MERGE_DEST="$LAUNCHER/quickstep/src/com/android/launcher3/iceos/IceDockPinMerge.java"
 test -f "$MERGE_DEST"
 cmp "$ROOT/platform/launcher3/IceDockPinMerge.java" "$MERGE_DEST"
+FACTORY_DEST="$LAUNCHER/quickstep/src/com/android/launcher3/iceos/IceDockWorkspaceItemFactory.java"
+test -f "$FACTORY_DEST"
+cmp "$ROOT/platform/launcher3/IceDockWorkspaceItemFactory.java" "$FACTORY_DEST"
 python3 - "$LAUNCHER/quickstep/AndroidManifest.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
