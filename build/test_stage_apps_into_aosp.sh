@@ -27,6 +27,10 @@ for app in IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes Ice
   test -f "$TMP/aosp/vendor/iceos/apps/$app/Android.bp"
   cmp "$REPO_ROOT/apps/$app/Android.bp" "$TMP/aosp/vendor/iceos/apps/$app/Android.bp"
   cmp "$REPO_ROOT/apps/$app/AndroidManifest.xml" "$TMP/aosp/vendor/iceos/apps/$app/AndroidManifest.xml"
+  if [[ "$app" == "IceDock" ]]; then
+    test -f "$TMP/aosp/vendor/iceos/apps/IceDock/src/com/iceos/dock/DockStateProvider.java"
+    cmp "$REPO_ROOT/apps/IceDock/src/com/iceos/dock/DockStateProvider.java" "$TMP/aosp/vendor/iceos/apps/IceDock/src/com/iceos/dock/DockStateProvider.java"
+  fi
 done
 
 test -f "$TMP/aosp/device/iceos/x86_64/AndroidProducts.mk"
