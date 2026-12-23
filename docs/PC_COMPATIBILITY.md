@@ -64,7 +64,7 @@ After syncing the BlissOS PC source tree, verify that its generic x86_64 board c
 bash build/verify_pc_source.sh --aosp-root /path/to/pc-source
 ```
 
-The staging command runs this check automatically. It validates source configuration only; it does not compile Android or certify any physical computer.
+The staging command runs this check automatically. It also confirms that the product-selected `kernel/x86/zenith/Makefile` is present, because the upstream generic product enables its Zenith kernel configuration. It validates source configuration only; it does not compile Android or certify any physical computer.
 
 ## Hardware inventory command
 
