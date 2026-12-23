@@ -52,4 +52,15 @@ after="$(sha256sum "$SYS/AndroidManifest.xml" | cut -d' ' -f1)"
 test "$before" = "$after"
 grep -q 'upstream sentinel' "$TMP/aosp/frameworks/base/UPSTREAM_SENTINEL"
 
+# Unsupported source layout must be rejected before manifest mutation.
+mkdir -p "$TMP/unsupported/frameworks/base/packages/SystemUI"
+UNSUPPORTED="$TMP/unsupported/frameworks/base/packages/SystemUI"
+printf '%s\n' 'android_library { name: "SystemUI-core", srcs: ["src/**/*.kt"], }' > "$UNSUPPORTED/Android.bp"
+cp "$SYS/AndroidManifest.xml" "$UNSUPPORTED/AndroidManifest.xml"
+if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$TMP/unsupported" >/dev/null 2>&1; then
+  echo "Integration unexpectedly accepted unsupported SystemUI source layout" >&2
+  exit 1
+fi
+cmp "$SYS/AndroidManifest.xml" "$UNSUPPORTED/AndroidManifest.xml"
+
 echo "IceOS SystemUI client integration test passed."
