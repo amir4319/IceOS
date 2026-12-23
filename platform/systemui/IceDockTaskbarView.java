@@ -6,14 +6,14 @@ import android.content.ActivityNotFoundException;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -21,19 +21,21 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Reusable desktop dock surface for a SystemUI-owned window host.
+ * Harmony-tablet-inspired floating shortcut dock for the IceOS desktop.
  *
- * The view deliberately does not create its own WindowManager window. The
- * selected Android branch's desktop display/window host must own attachment,
- * bounds, insets, visibility and teardown.
+ * The dock is intentionally a content view, not a WindowManager overlay.
+ * The SystemUI desktop host owns placement, display cutouts/insets, task
+ * integration, visibility and teardown. A separate host-owned status area
+ * should render live Wi-Fi, audio, battery and clock information.
  */
 public final class IceDockTaskbarView extends HorizontalScrollView {
-    private static final int SURFACE_COLOR = Color.rgb(27, 31, 40);
-    private static final int TILE_COLOR = Color.rgb(49, 56, 69);
-    private static final int TEXT_COLOR = Color.WHITE;
-    private static final int HEIGHT_DP = 64;
-    private static final int ICON_DP = 28;
-    private static final int TILE_DP = 52;
+    private static final int DOCK_HEIGHT_DP = 76;
+    private static final int TILE_SIZE_DP = 58;
+    private static final int ICON_SIZE_DP = 42;
+    private static final int DOCK_FILL = Color.argb(218, 16, 38, 72);
+    private static final int DOCK_STROKE = Color.argb(105, 220, 240, 255);
+    private static final int TILE_FOCUS = Color.argb(55, 225, 242, 255);
+    private static final int TILE_IDLE = Color.TRANSPARENT;
 
     private final PackageManager packageManager;
     private final LinearLayout dockContents;
@@ -45,27 +47,33 @@ public final class IceDockTaskbarView extends HorizontalScrollView {
         setHorizontalScrollBarEnabled(false);
         setFillViewport(false);
         setClipToPadding(false);
-        setBackground(background(SURFACE_COLOR, 22));
+        setOverScrollMode(View.OVER_SCROLL_NEVER);
         setFocusable(true);
-        setFocusableInTouchMode(true);
-        setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        setContentDescription("IceOS desktop taskbar");
-        setMinimumHeight(dp(HEIGHT_DP));
+        setContentDescription("IceOS floating application dock");
+
+        GradientDrawable surface = new GradientDrawable();
+        surface.setColor(DOCK_FILL);
+        surface.setCornerRadius(dp(30));
+        surface.setStroke(dp(1), DOCK_STROKE);
+        setBackground(surface);
+        setElevation(dp(14));
+        setMinimumHeight(dp(DOCK_HEIGHT_DP));
 
         dockContents = new LinearLayout(context);
         dockContents.setOrientation(LinearLayout.HORIZONTAL);
-        dockContents.setGravity(Gravity.CENTER_VERTICAL);
-        dockContents.setPadding(dp(8), dp(6), dp(8), dp(6));
-        addView(dockContents, new android.widget.FrameLayout.LayoutParams(
+        dockContents.setGravity(Gravity.CENTER);
+        dockContents.setPadding(dp(10), dp(8), dp(10), dp(8));
+        addView(dockContents, new FrameLayout.LayoutParams(
                 LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
     }
 
-    /** Replace the dock contents while preserving the provider's explicit order. */
+    /** Replace dock contents while preserving the provider's explicit order. */
     public void setPinnedPackages(List<String> packages) {
         ArrayList<String> safe = new ArrayList<>();
         if (packages != null) {
             for (String name : packages) {
-                if (name != null && !name.trim().isEmpty() && !safe.contains(name.trim())) {
+                if (name != null && !name.trim().isEmpty()
+                        && !safe.contains(name.trim())) {
                     safe.add(name.trim());
                 }
             }
@@ -81,46 +89,70 @@ public final class IceDockTaskbarView extends HorizontalScrollView {
     private void rebuild() {
         dockContents.removeAllViews();
         for (String packageName : pinnedPackages) {
-            LayoutParams params = new LayoutParams(dp(TILE_DP), dp(TILE_DP));
-            params.rightMargin = dp(6);
+            LayoutParams params = new LayoutParams(dp(TILE_SIZE_DP), dp(TILE_SIZE_DP));
+            params.rightMargin = dp(3);
+            params.leftMargin = dp(3);
             dockContents.addView(createAppTile(packageName), params);
         }
     }
 
     private View createAppTile(String packageName) {
-        LinearLayout tile = new LinearLayout(getContext());
-        tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setGravity(Gravity.CENTER);
-        tile.setBackground(background(TILE_COLOR, 14));
+        FrameLayout tile = new FrameLayout(getContext());
+        tile.setBackground(tileBackground(TILE_IDLE));
         tile.setFocusable(true);
         tile.setClickable(true);
+        tile.setLongClickable(false);
         tile.setContentDescription(packageLabel(packageName));
         tile.setOnClickListener(v -> launch(packageName));
 
         ImageView icon = new ImageView(getContext());
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LayoutParams iconParams = new LayoutParams(dp(ICON_DP), dp(ICON_DP));
+        FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(
+                dp(ICON_SIZE_DP), dp(ICON_SIZE_DP), Gravity.CENTER);
         tile.addView(icon, iconParams);
-
-        TextView label = new TextView(getContext());
-        label.setText(packageLabel(packageName));
-        label.setTextColor(TEXT_COLOR);
-        label.setTextSize(9);
-        label.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        label.setGravity(Gravity.CENTER);
-        label.setSingleLine(true);
-        label.setMaxEms(6);
-        LayoutParams labelParams = new LayoutParams(
-                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        labelParams.topMargin = dp(2);
-        tile.addView(label, labelParams);
 
         try {
             icon.setImageDrawable(packageManager.getApplicationIcon(packageName));
         } catch (PackageManager.NameNotFoundException ignored) {
             icon.setImageResource(android.R.drawable.sym_def_app_icon);
         }
+
+        View.OnFocusChangeListener focusListener = (view, focused) ->
+                animateTile(tile, focused);
+        tile.setOnFocusChangeListener(focusListener);
+        tile.setOnHoverListener((view, event) -> {
+            switch (event.getAction()) {
+                case android.view.MotionEvent.ACTION_HOVER_ENTER:
+                    animateTile(tile, true);
+                    return true;
+                case android.view.MotionEvent.ACTION_HOVER_EXIT:
+                    animateTile(tile, tile.hasFocus());
+                    return true;
+                default:
+                    return false;
+            }
+        });
         return tile;
+    }
+
+    private void animateTile(View tile, boolean emphasized) {
+        tile.animate().cancel();
+        tile.animate()
+                .scaleX(emphasized ? 1.14f : 1f)
+                .scaleY(emphasized ? 1.14f : 1f)
+                .translationY(emphasized ? -dp(4) : 0f)
+                .setDuration(150)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+        tile.setBackground(tileBackground(emphasized ? TILE_FOCUS : TILE_IDLE));
+        tile.setElevation(emphasized ? dp(8) : 0);
+    }
+
+    private GradientDrawable tileBackground(int color) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(18));
+        return drawable;
     }
 
     private CharSequence packageLabel(String packageName) {
@@ -133,26 +165,20 @@ public final class IceDockTaskbarView extends HorizontalScrollView {
     }
 
     private void launch(String packageName) {
-        Intent intent;
         try {
-            intent = packageManager.getLaunchIntentForPackage(packageName);
+            Intent intent = packageManager.getLaunchIntentForPackage(packageName);
             if (intent == null) {
-                Toast.makeText(getContext(), "برنامه در دسترس نیست", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "برنامه در دسترس نیست",
+                        Toast.LENGTH_SHORT).show();
                 return;
             }
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                     | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
             getContext().startActivity(intent);
         } catch (ActivityNotFoundException | SecurityException exception) {
-            Toast.makeText(getContext(), "اجرای برنامه ممکن نشد", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "اجرای برنامه ممکن نشد",
+                    Toast.LENGTH_SHORT).show();
         }
-    }
-
-    private GradientDrawable background(int color, int radiusDp) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(color);
-        drawable.setCornerRadius(dp(radiusDp));
-        return drawable;
     }
 
     private int dp(int value) {
