@@ -20,7 +20,7 @@ Android 17's persistent desktop taskbar is implemented in Launcher3 Quickstep, n
 - The branch-specific integration plan is in [LAUNCHER3_TASKBAR_INTEGRATION.md](LAUNCHER3_TASKBAR_INTEGRATION.md).
 - The read-only AOSP inspector now searches Launcher3 taskbar and display-lifecycle sources alongside SystemUI, Shell, task organizer, and framework configuration.
 
-**Not yet complete:** no Launcher3 patch has been applied to a full Android 17 checkout; no Launcher3 Quickstep Soong build or emulator boot test has been performed. No AOSP image or bootable installer has been produced.
+**Not yet complete:** no Launcher3 patch has been applied to a full Android 17 checkout; no Launcher3 Quickstep Soong build or physical-PC boot test has been performed. No AOSP image or bootable installer has been produced.
 
 ## Required before a general-PC release
 1. Complete a full build from the selected BlissOS PC manifest and record `repo manifest -r`.
@@ -33,7 +33,7 @@ Android 17's persistent desktop taskbar is implemented in Launcher3 Quickstep, n
 
 ## Build resource requirements and guard
 
-The official Android 17 AOSP host requirements specify a 64-bit x86_64 Linux workstation, at least 64 GB RAM, and at least 500 GB free disk space for checkout plus build output. See the [official AOSP setup requirements](https://source.android.com/docs/setup/start/requirements).
+The selected BlissOS PC source tree recommends a 64-bit x86_64 Linux workstation with at least 64 GB RAM and roughly 500 GB or more of fast free storage for checkout and build output. This is a conservative planning guard for this larger PC tree, not a requirement for running the finished OS. See the [BlissOS PC build instructions](https://github.com/BlissOS/platform_manifest/tree/xylobium-x86).
 
 `build/host_preflight.sh` reports host resources. Its `--strict` mode returns a blocking error when architecture, RAM, or free disk space is below the published minimum. The unified pipeline, direct build helper, and explicit source-sync path invoke strict preflight before expensive work. This prevents accidental full sync/build attempts on low-resource machines. A report-only invocation remains available without `--strict`.
 
@@ -62,7 +62,7 @@ These are not yet included in a product image, compiled against the AOSP tree, i
 
 CI now compiles the Java source of all eight app modules against the Android 35 SDK. This verifies Java/API compilation at the SDK level, but does not replace a Soong build inside AOSP.
 
-A staging helper now copies the eight Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. The product's own `device.mk` explicitly includes its desktop overlay and feature declaration; the staging helper copies these files without modifying upstream AOSP product files. The default manifest baseline is `android17-release`, matching the desktop-windowing resources checked against the Android 17 AOSP source. The staging helper is covered by a temporary-tree integration test, but it has not yet been run against a complete initialized AOSP source tree.
+A staging helper now copies the eight Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. The product's own `device.mk` explicitly includes its desktop overlay and feature declaration; the staging helper copies these files without modifying upstream AOSP product files. The selected PC manifest includes Android 17-based platform sources plus the Android-x86 device, kernel, Mesa, and boot integration. The staging helper is covered by a temporary-tree integration test, but it has not yet been run against a complete initialized AOSP source tree.
 
 
 ## Registered x86_64 development product
@@ -72,7 +72,7 @@ The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_
 
 ## Unified build pipeline
 
-`build/iceos.sh` now orchestrates host preflight, optional AOSP synchronization, application/product staging, the `iceos_x86_64-userdebug` build, output validation, and build-manifest recording. A source sync is opt-in via `--sync` because it is a large download. The pipeline has not been run against a real AOSP source tree in this environment.
+`build/iceos.sh` now orchestrates host preflight, optional AOSP synchronization, application/product staging, the `iceos_x86_64-userdebug` build, output validation, and build-manifest recording. A source sync is opt-in via `--sync` because it is a large download. The pipeline has not been run against a complete BlissOS/Android-x86 PC source tree in this environment.
 
 ## IceDock taskbar state bridge
 
