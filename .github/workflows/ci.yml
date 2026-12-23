@@ -29,7 +29,14 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-35,build-tools;35.0.0"
+          packages: "platforms;android-35"
+
+      - name: Install Android build tools for preview APK packaging
+        run: |
+          set -Eeuo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" "build-tools;35.0.0"
 
       - name: Compile application Java sources against Android SDK
         run: |
