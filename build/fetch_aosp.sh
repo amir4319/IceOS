@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 AOSP_URL="https://android.googlesource.com/platform/manifest"
-AOSP_BRANCH="${AOSP_BRANCH:-android-latest-release}"
+AOSP_BRANCH="${AOSP_BRANCH:-android17-release}"
 WORKSPACE="${AOSP_WORKSPACE:-$HOME/iceos-aosp}"
 SYNC_MODE="ask"
 
@@ -15,7 +15,7 @@ Usage: fetch_aosp.sh [--sync|--no-sync] [--help]
   --help       Show this help.
 
 Environment:
-  AOSP_BRANCH    Manifest branch (default: android-latest-release)
+  AOSP_BRANCH    Manifest branch (default: android17-release)
   AOSP_WORKSPACE Workspace path (default: ~/iceos-aosp)
   SYNC_JOBS      Parallel sync jobs (default: 4)
 USAGE
