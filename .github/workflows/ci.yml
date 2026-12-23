@@ -118,6 +118,8 @@ jobs:
           grep -q 'onKeyDown(int keyCode' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'KEYCODE_A' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'KEYCODE_F' apps/IceHome/src/com/iceos/home/MainActivity.java
+          grep -q 'KEYCODE_W' apps/IceHome/src/com/iceos/home/MainActivity.java
+          grep -q 'com.iceos.window' apps/IceHome/AndroidManifest.xml
           grep -q 'FLAG_ACTIVITY_LAUNCH_ADJACENT' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'showLaunchOptions(String sectionName)' apps/IceHome/src/com/iceos/home/MainActivity.java
           grep -q 'desktop_theme' apps/IceHome/src/com/iceos/home/MainActivity.java
