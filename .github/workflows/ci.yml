@@ -49,6 +49,8 @@ jobs:
           mkdir -p /tmp/iceos-pin-test
           javac -source 8 -target 8 -d /tmp/iceos-pin-test platform/launcher3/IceDockPinOrder.java build/tests/IceDockPinOrderTest.java
           java -cp /tmp/iceos-pin-test IceDockPinOrderTest
+          javac -source 8 -target 8 -d /tmp/iceos-pin-test apps/IceDock/src/com/iceos/dock/DockPinList.java build/tests/DockPinListTest.java
+          java -cp /tmp/iceos-pin-test DockPinListTest
           javac -source 8 -target 8 -d /tmp/iceos-pin-test platform/launcher3/IceDockPinMerge.java build/tests/IceDockPinMergeTest.java
           java -cp /tmp/iceos-pin-test IceDockPinMergeTest
           bash build/test_launcher3_dock_profile_matcher.sh
@@ -121,6 +123,8 @@ jobs:
           test -f apps/IceDock/Android.bp
           test -f apps/IceDock/AndroidManifest.xml
           test -f apps/IceDock/src/com/iceos/dock/MainActivity.java
+          test -f apps/IceDock/src/com/iceos/dock/DockPinList.java
+          test -f build/tests/DockPinListTest.java
           test -f build/test_ice_dock_ui_contract.sh
           test -f apps/IceDock/README.md
           test -f platform/systemui/IceDockRepository.java
