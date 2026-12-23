@@ -36,7 +36,7 @@ m -j"$JOBS"
 echo
 echo "IceOS x86_64 development/emulator build command completed."
 echo "Expected output: $PRODUCT_OUT"
-echo "NOTICE: This inherits AOSP generic x86_64 emulator configuration. It is NOT a ThinkPad T530 kernel, installer, or bootable bare-metal PC ISO."
+echo "NOTICE: This inherits AOSP generic x86_64 emulator configuration. It is NOT a PC kernel, installer, or bootable bare-metal ISO."
 
 if [[ -f "$SCRIPT_DIR/validate_aosp_output.sh" ]]; then
   bash "$SCRIPT_DIR/validate_aosp_output.sh" "$PRODUCT_OUT"
