@@ -24,7 +24,7 @@ PRODUCT_DEVICE := x86_64_tablet
 BOARD_IS_ZENITH_BUILD := true
 PRODUCT
   : > "$root/device/generic/x86_64_tablet/device.mk"
-  : > "$root/kernel/x86/zenith/Makefile"
+  printf '%s\n' 'VERSION = 6.18.21' > "$root/kernel/x86/zenith/Makefile"
 }
 
 # Reject non-source directories and emulator-only trees.
