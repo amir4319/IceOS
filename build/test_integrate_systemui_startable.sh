@@ -29,6 +29,11 @@ for f in IceDockRepository.java IceDockCoreStartable.java IceDockStartableModule
 done
 grep -q 'IceDockStartableModule.class' "$SYS/src/com/android/systemui/dagger/ReferenceSystemUIModule.java"
 grep -q 'com.iceos.permission.READ_DOCK_STATE' "$SYS/AndroidManifest.xml"
+grep -q 'implements CoreStartable' "$ROOT/platform/systemui/IceDockCoreStartable.java"
+grep -q '@SysUISingleton' "$ROOT/platform/systemui/IceDockCoreStartable.java"
+grep -q 'repository.start()' "$ROOT/platform/systemui/IceDockCoreStartable.java"
+grep -q '@ClassKey(IceDockCoreStartable.class)' "$ROOT/platform/systemui/IceDockStartableModule.java"
+grep -q 'throw new IllegalStateException("IceDock provider returned a null cursor")' "$ROOT/platform/systemui/IceDockRepository.java"
 # Idempotent run must not duplicate module or permission declarations.
 bash "$SCRIPT_DIR/integrate_systemui_startable.sh" --aosp-root "$TMP/aosp"
 test "$(grep -c 'IceDockStartableModule.class' "$SYS/src/com/android/systemui/dagger/ReferenceSystemUIModule.java")" -eq 1
