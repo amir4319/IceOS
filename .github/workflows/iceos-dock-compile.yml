@@ -1,0 +1,36 @@
+name: IceDock Android source compile check
+
+on:
+  pull_request:
+    paths:
+      - "platform/systemui/IceDockTaskbarView.java"
+      - ".github/workflows/iceos-dock-compile.yml"
+  push:
+    branches:
+      - "ui/harmony-tablet-dock"
+    paths:
+      - "platform/systemui/IceDockTaskbarView.java"
+      - ".github/workflows/iceos-dock-compile.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compile-dock-view:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Android SDK platform
+        uses: android-actions/setup-android@v3
+      - name: Compile dock view against Android API
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sdkmanager "platforms;android-35"
+          mkdir -p "$RUNNER_TEMP/ice-dock-classes"
+          javac -source 8 -target 8 \
+            -classpath "$ANDROID_HOME/platforms/android-35/android.jar" \
+            -d "$RUNNER_TEMP/ice-dock-classes" \
+            platform/systemui/IceDockTaskbarView.java
+          test -f "$RUNNER_TEMP/ice-dock-classes/com/android/systemui/iceos/IceDockTaskbarView.class"
