@@ -1,0 +1,48 @@
+# IceOS System Taskbar Integration Plan
+
+## Purpose
+
+This document defines the platform boundary for turning the current IceDock shortcut activity into a real desktop taskbar. It is an implementation plan, not a claim that a persistent taskbar already exists.
+
+## Current state
+
+- IceDock is an ordinary Android activity with saved pinned shortcuts and keyboard shortcuts.
+- IceWindow is an ordinary activity that requests normal or adjacent launches.
+- The x86_64 product declares AOSP multi-window/freeform configuration through a resource overlay and feature XML.
+- No persistent taskbar service, SystemUI extension, privileged task organizer, or custom WindowManager policy has been built or boot-tested.
+
+## Target architecture
+
+1. **SystemUI host:** the taskbar must be hosted by the system UI process, or by a platform-integrated component with an explicitly defined lifecycle. It must not depend on an ordinary activity remaining in the foreground.
+2. **Task state source:** use the AOSP-supported task organizer / Shell integration available in the exact selected Android branch. Do not scrape Recents UI or infer task state from app-launch history.
+3. **Dock model:** retain the user-facing pinned-package model and ordering from IceDock. Separate the model from the current Activity renderer so it can be consumed by a SystemUI host.
+4. **Task actions:** expose only supported task operations for focus, minimize, close, and switch. Each action must handle stale task tokens and app removal safely.
+5. **Window policy:** keep bounds, snapping, z-order, focus, and multi-display decisions in the platform window-management layer, not in an app overlay.
+6. **Fallback:** if the task organizer is unavailable or the desktop display exits, remove the taskbar surface and return to standard Android navigation without losing pinned shortcuts.
+
+## Branch-specific implementation sequence
+
+- Sync and identify the exact AOSP release before selecting framework hooks. SystemUI and Shell injection points change between Android releases.
+- Inspect the selected branch's SystemUI component registration, Shell initialization, task-organizer interfaces, and existing desktop/freeform implementation.
+- Implement a small platform-side controller and UI host in a dedicated IceOS AOSP patch set. Keep the existing IceDock activity as a settings/preview and compatibility fallback until the platform host is proven.
+- Add unit tests for task appearance/disappearance, task-token invalidation, package uninstall, user switching, display removal, process restart, and fallback navigation.
+- Build the generic x86_64 product and boot an emulator before attempting T530 hardware.
+- Only after emulator validation, evaluate Intel HD Graphics 4000, input devices, suspend/resume, UEFI boot, and the laptop's display topology.
+
+## Security and reliability constraints
+
+- Do not grant broad hidden-API access to an ordinary APK.
+- Do not use an always-on overlay as a substitute for SystemUI integration.
+- Do not force unsupported applications into freeform or split-screen.
+- Do not kill application processes to implement a close action; use the supported task-management operation.
+- Keep the stock launcher/navigation recovery path available during development.
+- No partitioning, formatting, bootloader, or Windows boot changes are part of this taskbar work.
+
+## Acceptance criteria
+
+- The taskbar remains visible only in the intended desktop mode and does not cover required system surfaces.
+- App launch, task switching, focus, minimize/restore, and close behave consistently.
+- Taskbar state recovers after SystemUI restart and display disconnect.
+- Keyboard and pointer navigation work, with accessible focus indication.
+- Standard Android navigation remains available as a fallback.
+- CI reports source validation separately from full AOSP build and emulator boot results.
