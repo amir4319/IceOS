@@ -9,7 +9,7 @@ if bash "$SCRIPT" --help >/dev/null; then :; else exit 1; fi
 if bash "$SCRIPT" --base-iso "$TMP/missing.iso" --payload-dir "$TMP" >/dev/null 2>&1; then
   echo "ERROR: missing base ISO was accepted." >&2; exit 1
 fi
-: > "$TMP/base.iso"
+printf 'synthetic base ISO fixture\\n' > "$TMP/base.iso"
 mkdir "$TMP/payload"
 if bash "$SCRIPT" --base-iso "$TMP/base.iso" --payload-dir "$TMP/payload" >/dev/null 2>&1; then
   echo "ERROR: empty payload was accepted." >&2; exit 1
