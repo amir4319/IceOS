@@ -330,11 +330,19 @@ public class MainActivity extends Activity {
                 status.setText("مسیر والد فایل مشخص نشد؛ انتقال ممکن نیست.");
                 return;
             }
-            if (ids.subList(0, ids.size() - 1).contains(currentDocumentId)) {
+            String parentId = ids.get(ids.size() - 2);
+            if (parentId.equals(currentDocumentId)) {
+                status.setText("این مورد از قبل در پوشهٔ فعلی قرار دارد.");
+                return;
+            }
+            DocumentsContract.Path destinationPath =
+                    DocumentsContract.findDocumentPath(getContentResolver(), destination);
+            java.util.List<String> destinationIds =
+                    destinationPath == null ? null : destinationPath.getPath();
+            if (destinationIds != null && destinationIds.contains(documentId)) {
                 status.setText("انتقال یک پوشه به داخل خودش یا زیرپوشه‌اش مجاز نیست.");
                 return;
             }
-            String parentId = ids.get(ids.size() - 2);
             Uri sourceParent = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentId);
             Uri moved = DocumentsContract.moveDocument(
                     getContentResolver(), source, sourceParent, destination);
