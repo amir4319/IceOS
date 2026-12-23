@@ -28,7 +28,7 @@ jobs:
       - name: Install ISO tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xorriso squashfs-tools
+          sudo apt-get install -y xorriso squashfs-tools qemu-system-x86 ovmf
 
       - name: Download and verify Android 17 PC base
         env:
@@ -67,6 +67,12 @@ jobs:
           sha256sum "$RUNNER_TEMP/IceOS-Android17-PC.iso" | tee "$RUNNER_TEMP/iceos-patch/custom-iso-sha256.txt"
           stat -c 'ISO bytes: %s' "$RUNNER_TEMP/IceOS-Android17-PC.iso" | tee "$RUNNER_TEMP/iceos-patch/custom-iso-size.txt"
           echo "Base Android system image payload is preserved; only boot-media labels/config text and ISO volume ID are changed." | tee "$RUNNER_TEMP/iceos-patch/scope.txt"
+
+      - name: Run bounded BIOS and UEFI QEMU boot smoke tests
+        run: |
+          set -Eeuo pipefail
+          bash build/validate_pc_iso.sh "$RUNNER_TEMP/IceOS-Android17-PC.iso" | tee "$RUNNER_TEMP/iceos-patch/structural-validation.txt"
+          bash build/test_pc_iso_qemu.sh --iso "$RUNNER_TEMP/IceOS-Android17-PC.iso" --firmware both --wait-seconds 90 --out-dir "$RUNNER_TEMP/iceos-patch/qemu-boot-evidence" 2>&1 | tee "$RUNNER_TEMP/iceos-patch/qemu-boot.log"
 
       - name: Upload small customization evidence
         if: always()
