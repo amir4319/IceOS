@@ -10,7 +10,15 @@ if [[ ! -d "$ROOT/.repo" ]]; then
   exit 1
 fi
 
-mkdir -p "$(dirname "$REPORT")"
+REPORT_DIR="$(dirname -- "$REPORT")"
+mkdir -p "$REPORT_DIR"
+if [[ -d "$REPORT" ]]; then
+  echo "ERROR: Build report destination is a directory: $REPORT" >&2
+  exit 1
+fi
+TMP_REPORT="$(mktemp "$REPORT_DIR/.iceos-build-report.XXXXXX")"
+cleanup() { rm -f -- "$TMP_REPORT"; }
+trap cleanup EXIT
 {
   echo "IceOS generic x86_64 PC Build Report"
   echo "Generated (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -43,6 +51,9 @@ mkdir -p "$(dirname "$REPORT")"
   fi
   echo
   echo "LIMITATION: This report records build artifacts only; it does not certify PC hardware compatibility or live boot."
-} > "$REPORT"
+} > "$TMP_REPORT"
+
+mv -f -- "$TMP_REPORT" "$REPORT"
+trap - EXIT
 
 echo "Build report written to: $REPORT"
