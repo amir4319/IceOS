@@ -11,3 +11,12 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     iceos-hw-init \
     iceos-hardware-policy
+
+# Optional release trust root. The private signing key must never be stored
+# in this repository. Without the public key, IceUpdater intentionally rejects
+# every OS update bundle (fail-closed behavior).
+ICEOS_RELEASE_PUBLIC_KEY := device/iceos/x86_64/keys/iceos-release-ed25519.pub
+ifneq ($(wildcard $(ICEOS_RELEASE_PUBLIC_KEY)),)
+PRODUCT_COPY_FILES += \
+    $(ICEOS_RELEASE_PUBLIC_KEY):$(TARGET_COPY_OUT_SYSTEM)/etc/security/iceos-release-ed25519.pub
+endif

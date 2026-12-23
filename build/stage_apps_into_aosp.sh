@@ -71,7 +71,7 @@ for marker in "$STAGING_MARKER" "$DEVICE_STAGING_MARKER"; do
   fi
 done
 
-APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow)
+APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow IceUpdater)
 [[ -f "$SOURCE_ROOT/apps/Android.bp" ]] || {
   echo "Missing Soong namespace declaration: apps/Android.bp" >&2
   exit 1
@@ -165,7 +165,8 @@ PRODUCT_PACKAGES += \
     IceControlCenter \
     IceNotes \
     IcePDF \
-    IceWindow
+    IceWindow \
+    IceUpdater
 MAKE
 
 echo

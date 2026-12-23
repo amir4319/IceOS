@@ -52,3 +52,6 @@ See [Launcher3 Taskbar Integration](docs/LAUNCHER3_TASKBAR_INTEGRATION.md) for t
 3. Validate graphics, storage, USB, keyboard, touchpad, audio, Ethernet, Wi-Fi, Bluetooth, suspend/resume, and external displays across multiple PC families.
 4. Create a hardware compatibility list from actual test reports.
 5. Build a non-destructive installer only after live-boot and hardware tests pass.
+## Android 17 PC base validation artifact
+
+The `Customize Android 17 PC base for IceOS` workflow downloads the pinned Android 17 PC base, applies only boot-media branding (boot-menu text and ISO volume label), validates the ISO structure, and runs bounded QEMU BIOS and UEFI smoke tests. On success it publishes the resulting **intermediate branded base ISO** as a workflow artifact. This artifact is not a full IceOS product build: it does not yet contain the complete IceOS system-app integration or the final Launcher3 Quickstep product build. See the workflow evidence and the consolidated requirements before treating it as a release.

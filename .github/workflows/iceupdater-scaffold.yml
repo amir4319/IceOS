@@ -1,0 +1,30 @@
+name: IceUpdater scaffold checks
+
+on:
+  push:
+    branches:
+      - iceos/android17-base-customization
+    paths:
+      - 'apps/IceUpdater/**'
+      - 'device/iceos/x86_64/device.mk'
+      - 'build/test_iceupdater_scaffold.sh'
+      - '.github/workflows/iceupdater-scaffold.yml'
+  pull_request:
+    paths:
+      - 'apps/IceUpdater/**'
+      - 'device/iceos/x86_64/device.mk'
+      - 'build/test_iceupdater_scaffold.sh'
+      - '.github/workflows/iceupdater-scaffold.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate updater scaffold
+        run: bash build/test_iceupdater_scaffold.sh
