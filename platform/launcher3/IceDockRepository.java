@@ -20,7 +20,7 @@ import java.util.concurrent.RejectedExecutionException;
 /**
  * Small public-API-only reader for IceDock's pinned-package provider.
  *
- * This class deliberately does not manage Android tasks. Launcher3 must connect
+ * This class deliberately does not manage Android tasks. Launcher3 Quickstep must connect
  * task appearance, focus, minimize, and close to the exact AOSP Shell APIs.
  */
 public final class IceDockRepository implements AutoCloseable {
@@ -120,7 +120,7 @@ public final class IceDockRepository implements AutoCloseable {
         });
     }
 
-    /** Unregister observers and stop background reads. Call when SystemUI host is destroyed. */
+    /** Unregister observers and stop background reads. Call when the owning Launcher3 taskbar/display host is destroyed. */
     @Override public void close() {
         if (closed) return;
         closed = true;
