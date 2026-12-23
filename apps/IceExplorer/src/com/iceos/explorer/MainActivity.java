@@ -20,6 +20,7 @@ public class MainActivity extends Activity {
     private static final int REQUEST_FOLDER = 4101;
     private static final int REQUEST_FILE = 4102;
     private TextView status;
+    private EditText searchBox;
     private LinearLayout recentList;
     private LinearLayout folderContents;
     private Uri treeUri;
@@ -79,6 +80,15 @@ public class MainActivity extends Activity {
                 + "برای دسترسی پایدار به پوشه، مجوز انتخاب‌شده در دستگاه ذخیره می‌شود.", 13));
 
         root.addView(text("محتویات پوشه", 17));
+        searchBox = new EditText(this);
+        searchBox.setSingleLine(true);
+        searchBox.setHint("جستجو در پوشهٔ فعلی");
+        root.addView(searchBox);
+        root.addView(button("جستجو", v -> listFolderContents()));
+        root.addView(button("پاک‌کردن جستجو", v -> {
+            searchBox.setText("");
+            listFolderContents();
+        }));
         root.addView(button("ایجاد پوشه", v -> createFolder()));
         root.addView(button("بازگشت به پوشهٔ قبلی", v -> goUp()));
         folderContents = new LinearLayout(this);
@@ -183,9 +193,15 @@ public class MainActivity extends Activity {
             int typeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE);
             int sizeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_SIZE);
             int count = 0;
+            String filter = searchBox == null ? "" : searchBox.getText().toString().trim()
+                    .toLowerCase(java.util.Locale.ROOT);
             while (cursor.moveToNext()) {
                 String id = cursor.getString(idCol);
                 String name = cursor.getString(nameCol);
+                if (!filter.isEmpty() && (name == null
+                        || !name.toLowerCase(java.util.Locale.ROOT).contains(filter))) {
+                    continue;
+                }
                 String mime = cursor.getString(typeCol);
                 long size = cursor.isNull(sizeCol) ? -1 : cursor.getLong(sizeCol);
                 boolean directory = DocumentsContract.Document.MIME_TYPE_DIR.equals(mime);
@@ -197,8 +213,11 @@ public class MainActivity extends Activity {
                 folderContents.addView(item);
                 count++;
             }
-            if (count == 0) folderContents.addView(text("این پوشه خالی است.", 13));
-            status.setText("موارد نمایش‌داده‌شده: " + count);
+            if (count == 0) {
+                folderContents.addView(text(filter.isEmpty()
+                        ? "این پوشه خالی است." : "موردی با این عبارت پیدا نشد.", 13));
+            }
+            status.setText((filter.isEmpty() ? "موارد نمایش‌داده‌شده: " : "نتایج جستجو: ") + count);
         } catch (Exception ex) {
             folderContents.addView(text("خواندن محتویات پوشه ممکن نشد. ممکن است ارائه‌دهندهٔ فایل دسترسی را لغو کرده باشد.", 13));
         }
