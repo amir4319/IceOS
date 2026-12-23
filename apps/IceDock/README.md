@@ -23,3 +23,4 @@ The current implementation is a standalone activity. It is not a persistent syst
 - Query cursors register the pins URI for change notifications; the IceDock activity notifies observers whenever the pinned list changes, so a SystemUI host can refresh without polling.
 - When IceDock returns to the foreground, it removes shortcuts whose launcher app is no longer installed/available, preserves the remaining order, and emits a change notification only if the list changed.
 - This is a data bridge only. It does not create a persistent taskbar or provide running-task control; those remain platform-side AOSP work.
+- IceDock is built with the AOSP platform certificate in `Android.bp`. The Launcher3 consumer must be built with a certificate compatible with the signature permission; CI checks the provider declaration, read-only operations, URI/schema contract, and IceDock signing configuration.
