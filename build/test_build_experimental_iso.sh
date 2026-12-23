@@ -41,6 +41,18 @@ chmod +x "$TMP/bin/file" "$TMP/bin/xorriso"
 
 PATH="$TMP/bin:$PATH" bash "$SCRIPT" --base-iso "$TMP/base.iso" --payload-dir "$TMP/payload" --output "$TMP/result.iso" >/dev/null
 [[ -s "$TMP/result.iso" ]]
+
+# Reject output nested in the mapped payload: staging there would make xorriso
+# see its own temporary work directory as part of the payload.
+if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --base-iso "$TMP/base.iso" --payload-dir "$TMP/payload" --output "$TMP/payload/nested.iso" >/dev/null 2>&1; then
+  echo "ERROR: output nested in payload directory was accepted." >&2; exit 1
+fi
+# Reject a base image inside the payload rather than silently embedding it.
+cp "$TMP/base.iso" "$TMP/payload/base.iso"
+if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --base-iso "$TMP/payload/base.iso" --payload-dir "$TMP/payload" --output "$TMP/nested-base.iso" >/dev/null 2>&1; then
+  echo "ERROR: base ISO nested in payload directory was accepted." >&2; exit 1
+fi
+rm "$TMP/payload/base.iso"
 [[ -z "$(find "$TMP" -maxdepth 1 -name '.result.iso.iceos.*' -print -quit)" ]]
 
 mkdir -p "$TMP/fail-bin"
