@@ -16,8 +16,22 @@ mkdir -p "$AOSP/build" \
 TASKBAR_DIR="$AOSP/packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar"
 printf '%s\n' 'class TaskbarManagerImpl {}' > "$TASKBAR_DIR/TaskbarManagerImpl.java"
 printf '%s\n' 'class TaskbarActivityContext {}' > "$TASKBAR_DIR/TaskbarActivityContext.java"
-printf '%s\n' 'class TaskbarModelCallbacks {}' > "$TASKBAR_DIR/TaskbarModelCallbacks.java"
-printf '%s\n' 'class TaskbarView {}' > "$TASKBAR_DIR/TaskbarView.java"
+cat > "$TASKBAR_DIR/TaskbarModelCallbacks.java" <<'JAVA'
+class TaskbarModelCallbacks {
+  void commitItemsToUI() {}
+  void updateHotseatItemInfos() {}
+  void commitHotseatItemUpdates() {}
+  void getTaskbarSpecsEvaluator() {}
+  void getTaskbarUiThread() {}
+}
+JAVA
+cat > "$TASKBAR_DIR/TaskbarView.java" <<'JAVA'
+class TaskbarView {
+  void updateItems() {}
+  Object mHotseatIconsContainer;
+  Object mRecentsAppIconContainer;
+}
+JAVA
 printf '%s\n' 'class TaskbarViewController {}' > "$TASKBAR_DIR/TaskbarViewController.java"
 printf '%s\n' 'class TaskbarPinningController {}' > "$TASKBAR_DIR/TaskbarPinningController.kt"
 printf '%s\n' 'class DisplayModel {}' > "$AOSP/packages/apps/Launcher3/quickstep/src/com/android/quickstep/DisplayModel.kt"
@@ -35,6 +49,11 @@ grep -q 'TaskbarModelCallbacks' "$REPORT"
 grep -q 'TaskbarView.java' "$REPORT"
 grep -q 'TaskbarViewController' "$REPORT"
 grep -q 'TaskbarPinningController' "$REPORT"
+grep -q 'commitItemsToUI' "$REPORT"
+grep -q 'updateHotseatItemInfos' "$REPORT"
+grep -q 'commitHotseatItemUpdates' "$REPORT"
+grep -q 'mHotseatIconsContainer' "$REPORT"
+grep -q 'mRecentsAppIconContainer' "$REPORT"
 grep -q 'DisplayModel.kt' "$REPORT"
 grep -q 'SystemUIService.java' "$REPORT"
 grep -q 'ShellInit.java' "$REPORT"
