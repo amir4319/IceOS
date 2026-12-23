@@ -21,7 +21,7 @@ EXPECTED = {
     "IcePDF": "com.iceos.pdf",
     "IceWindow": "com.iceos.window",
 }
-SHA256_LINE = re.compile(r"^([0-9a-fA-F]{64})  ([A-Za-z0-9_-]+-preview\.apk)$")
+SHA256_LINE = re.compile(r"^([0-9a-fA-F]{64})  (?:\./)?([A-Za-z0-9_-]+-preview\.apk)$")
 
 
 def run(command: list[str]) -> str:
