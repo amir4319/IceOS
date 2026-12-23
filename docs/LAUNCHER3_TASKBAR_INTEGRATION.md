@@ -51,6 +51,12 @@ The current upstream Launcher3 source used by the selected BlissOS branch was in
 - The staging helper's provider client is therefore compiled by the selected Quickstep source glob and its signature permission certificate matches the upstream app target. This confirms build inclusion and signing compatibility at source level only; it does not prove that IceDock pins are rendered by the taskbar.
 - The existing model callback still needs a branch-specific integration patch that converts pins into Launcher3 `ItemInfo` objects and merges them without disturbing predictions, recents, drag/drop, profiles, or display lifecycle. No such patch is claimed yet.
 
+## Native workspace-item conversion (2026-12-23)
+
+Added `IceDockWorkspaceItemFactory` against the current BlissOS xylobium Launcher3 API. The upstream `AppInfo.java` source exposes `AppInfo(Context, LauncherActivityInfo, UserHandle)` and `makeWorkspaceItem(Context)`; `ItemInfo.java` exposes the hotseat container, screen ID, rank, and cell coordinates used by the taskbar model. The factory converts already-resolved activities into immutable, ordered `WorkspaceItemInfo` entries, sets hotseat metadata, enforces a maximum count, and skips activities that disappear or belong to a different user.
+
+The staging helper and fixture test now include this factory. This is the next concrete adapter layer, but it is not yet invoked by `TaskbarModelCallbacks`; the visible taskbar is therefore still unchanged. The next required patch is to own and close the provider observer within the per-display taskbar lifecycle, resolve the correct current user/profile, create the native items on the correct model/UI lifecycle, and merge them with existing hotseat items before `updateHotseatItemInfos` without corrupting predictions or persisted launcher state.
+
 ## Why this replaces the first design
 
 A separate SystemUI CoreStartable-owned dock view would create a parallel surface beside the existing Launcher3 taskbar. It would also duplicate display lifecycle, window attachment, insets, transient/stashed behavior, and taskbar navigation. The old SystemUI classes remain experimental source scaffolding only; do not wire them into the product as a second visible taskbar.
