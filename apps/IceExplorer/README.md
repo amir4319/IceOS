@@ -6,7 +6,7 @@ IceExplorer is an AOSP Java prototype for user-selected file access.
 - Select a folder through Android Storage Access Framework.
 - Persist the document-tree permission when the provider supports it.
 - Select and open a file through the system document picker.
-- Browse the selected folder and its subfolders; switch sorting by name, size, or last-modified time.
+- Browse the selected folder and its subfolders; switch sorting by name, size, or last-modified time; the selected sort mode is remembered.
 - Create folders, rename items, copy or move items into the current folder, and delete items after an explicit confirmation.
 - Open files with an installed viewer, navigate back to the previous folder, and show basic file sizes.
 - Search the current folder by name, display file sizes, the selected URI, and a small in-session recent list.
