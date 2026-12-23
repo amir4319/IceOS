@@ -1,0 +1,65 @@
+name: Fetch Android 17 PC ISO (GitHub runner)
+
+on:
+  push:
+    branches:
+      - tools/android17-iso-fetch
+    paths:
+      - .github/workflows/android17-iso-fetch.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android17-iso-fetch
+  cancel-in-progress: true
+
+jobs:
+  fetch-and-inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Show runner capacity
+        run: |
+          free -h
+          df -h "$RUNNER_TEMP"
+
+      - name: Download Android 17 PC ISO
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          URL="https://sourceforge.net/projects/capivaos/files/android-17/lineage-pc-combined-20261222-1705.iso/download"
+          OUT="$RUNNER_TEMP/lineage-pc-combined-20261222-1705.iso"
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 \
+            --user-agent "Mozilla/5.0 IceOS-ISO-fetch/1.0" \
+            --output "$OUT" "$URL"
+          test -s "$OUT"
+          SIZE="$(stat -c '%s' "$OUT")"
+          echo "Downloaded bytes: $SIZE"
+          file "$OUT"
+          sha256sum "$OUT" | tee "$RUNNER_TEMP/iso-sha256.txt"
+          printf 'bytes=%s\n' "$SIZE" > "$RUNNER_TEMP/iso-report.txt"
+
+      - name: Inspect ISO structure
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xorriso
+          ISO="$RUNNER_TEMP/lineage-pc-combined-20261222-1705.iso"
+          xorriso -indev "$ISO" -toc 2>&1 | tee "$RUNNER_TEMP/iso-toc.txt"
+          xorriso -indev "$ISO" -find / -maxdepth 2 -type f -print 2>&1 | head -n 160 | tee "$RUNNER_TEMP/iso-files.txt"
+
+      - name: Upload inspection report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android17-pc-iso-inspection
+          path: |
+            ${{ runner.temp }}/iso-report.txt
+            ${{ runner.temp }}/iso-sha256.txt
+            ${{ runner.temp }}/iso-toc.txt
+            ${{ runner.temp }}/iso-files.txt
+          if-no-files-found: ignore
+          retention-days: 3
