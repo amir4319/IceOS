@@ -88,6 +88,10 @@ jobs:
           test -f apps/IcePDF/AndroidManifest.xml
           test -f apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           test -f apps/IcePDF/README.md
+          test -f apps/IceWindow/Android.bp
+          test -f apps/IceWindow/AndroidManifest.xml
+          test -f apps/IceWindow/src/com/iceos/window/MainActivity.java
+          test -f apps/IceWindow/README.md
 
       - name: Validate architecture metadata
         run: |
@@ -166,6 +170,11 @@ jobs:
           grep -q 'switchPage(pageIndex)' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'resetDocument()' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'ACTION_CREATE_DOCUMENT' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IceWindow/AndroidManifest.xml")'
+          grep -q 'name: "IceWindow"' apps/IceWindow/Android.bp
+          grep -q 'package="com.iceos.window"' apps/IceWindow/AndroidManifest.xml
+          grep -q 'FLAG_ACTIVITY_LAUNCH_ADJACENT' apps/IceWindow/src/com/iceos/window/MainActivity.java
+          grep -q 'queryIntentActivities' apps/IceWindow/src/com/iceos/window/MainActivity.java
 
       - name: Validate shell scripts
         run: |
