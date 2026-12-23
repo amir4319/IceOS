@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
 
     private Set<String> getPins() {
         String stored = getSharedPreferences(PREFS, MODE_PRIVATE)
-                .getString(KEY_PINS, "com.iceos.home,com.iceos.explorer,com.iceos.settings");
+                .getString(KEY_PINS, "com.iceos.home,com.iceos.explorer,com.iceos.settings,com.iceos.window");
         Set<String> pins = new LinkedHashSet<>();
         if (stored != null && !stored.trim().isEmpty()) {
             for (String item : stored.split(",")) {
