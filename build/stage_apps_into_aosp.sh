@@ -7,8 +7,8 @@ Usage:
   bash build/stage_apps_into_aosp.sh --aosp-root PATH
 
 Copies IceOS Android app modules, the Soong namespace, the Launcher3-side dock-state
-client scaffold, and the registered generic x86_64 development product into
-an initialized AOSP source tree.
+client scaffold, and the IceOS product overlay into an initialized BlissOS/Android-x86
+generic PC source tree.
 It generates vendor/iceos/products/iceos_apps.mk, which the IceOS product
 configuration includes.
 
@@ -43,6 +43,11 @@ done
   exit 1
 }
 
+[[ -f "$PC_DEVICE/bliss_x86_64_tablet.mk" && -f "$PC_DEVICE/BoardConfig.mk" ]] || {
+  echo "ERROR: Generic PC device tree not found. Initialize the BlissOS xylobium-x86 manifest; emulator-only AOSP trees are not supported." >&2
+  exit 1
+}
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DEST_ROOT="$AOSP_ROOT/vendor/iceos"
@@ -50,6 +55,7 @@ DEST_APPS="$DEST_ROOT/apps"
 DEST_PRODUCTS="$DEST_ROOT/products"
 DEST_LAUNCHER3="$DEST_ROOT/platform/launcher3"
 DEST_DEVICE="$AOSP_ROOT/device/iceos/x86_64"
+PC_DEVICE="$AOSP_ROOT/device/generic/x86_64_tablet"
 
 APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow)
 [[ -f "$SOURCE_ROOT/apps/Android.bp" ]] || {
@@ -100,5 +106,5 @@ MAKE
 
 echo
 echo "IceOS app modules staged under vendor/iceos/apps."
-echo "Registered build target: iceos_x86_64-userdebug"
-echo "This is an emulator/development target, not a bootable general-PC image."
+echo "Registered PC build target: iceos_x86_64-userdebug"
+echo "IceOS is layered on the upstream generic x86_64 PC board configuration; live-image and hardware validation remain required."
