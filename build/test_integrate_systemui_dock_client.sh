@@ -87,4 +87,38 @@ for relative in \
   test "$(find "$OUTSIDE" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1
 done
 
+# Reject a symlink used as the AOSP root itself.
+ROOT_LINK="$TMP/aosp-root-link"
+ROOT_OUTSIDE="$TMP/aosp-root-outside"
+mkdir -p "$ROOT_OUTSIDE"
+ln -s "$ROOT_OUTSIDE" "$ROOT_LINK"
+if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$ROOT_LINK" >/dev/null 2>&1; then
+  echo "Integration unexpectedly accepted a symlinked AOSP root" >&2
+  exit 1
+fi
+test "$(find "$ROOT_OUTSIDE" -mindepth 1 -maxdepth 1 | wc -l)" -eq 0
+
+# Reject symlinked build metadata and the final destination paths as well.
+for relative in \
+  "frameworks/base/packages/SystemUI/Android.bp" \
+  "frameworks/base/packages/SystemUI/AndroidManifest.xml" \
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/iceos" \
+  "frameworks/base/packages/SystemUI/src/com/android/systemui/iceos/IceDockRepository.java"; do
+  SYMLINK_AOSP="$TMP/symlink-leaf-${relative//\//-}"
+  OUTSIDE="$TMP/outside-leaf-${relative//\//-}"
+  TARGET="$SYMLINK_AOSP/$relative"
+  mkdir -p "$OUTSIDE" "$(dirname "$TARGET")"
+  if [[ "$relative" == */Android.bp ]]; then
+    printf '%s\\n' 'android_library { name: "SystemUI-core", srcs: ["src/**/*.java"], }' > "$OUTSIDE/KEEP_ME"
+  else
+    printf '%s\\n' 'outside SystemUI sentinel' > "$OUTSIDE/KEEP_ME"
+  fi
+  ln -s "$OUTSIDE" "$TARGET"
+  if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$SYMLINK_AOSP" >/dev/null 2>&1; then
+    echo "Integration unexpectedly accepted symlinked leaf: $relative" >&2
+    exit 1
+  fi
+  test -f "$OUTSIDE/KEEP_ME"
+done
+
 echo "IceOS SystemUI client integration test passed."
