@@ -11,7 +11,7 @@ while (($#)); do
       CHECK_PATH="$2"; shift 2 ;;
     --help|-h)
       echo "Usage: host_preflight.sh [--strict] [--path DIRECTORY]"
-      echo "--strict fails when the host is below AOSP's published minimum build resources."
+      echo "--strict fails when the host is below generic PC source-tree build resources."
       exit 0 ;;
     *) echo "ERROR: Unknown option: $1" >&2; exit 2 ;;
   esac
@@ -39,27 +39,27 @@ DISK_KB="$(df -Pk "$CHECK_PATH" | awk 'NR==2 {print $4}')"
   exit 1
 }
 
-# AOSP's published Android 17 build-host minimum: 64 GB RAM and 500 GB free disk.
+# BlissOS PC source-tree planning guard: 64 GB RAM and 500 GB free disk.
 MIN_MEM_KB=$((64 * 1024 * 1024))
 MIN_DISK_KB=$((500 * 1024 * 1024))
 READY=1
 
 echo
 if [[ "$ARCH" != "x86_64" ]]; then
-  echo "[BLOCKER] AOSP build host must be 64-bit x86_64."
+  echo "[BLOCKER] PC build host must be 64-bit x86_64."
   READY=0
 fi
 if (( MEM_KB < MIN_MEM_KB )); then
-  echo "[BLOCKER] RAM is below the AOSP minimum of 64 GB."
+  echo "[BLOCKER] RAM is below the PC source build baseline of 64 GB."
   READY=0
 else
-  echo "[OK] RAM meets the 64 GB AOSP minimum."
+  echo "[OK] RAM meets the 64 GB PC source build baseline."
 fi
 if (( DISK_KB < MIN_DISK_KB )); then
-  echo "[BLOCKER] Free disk space is below the AOSP minimum of 400 GB."
+  echo "[BLOCKER] Free disk space is below the PC source-tree planning guard of 500 GB."
   READY=0
 else
-  echo "[OK] Free disk space meets the 400 GB AOSP minimum."
+  echo "[OK] Free disk space meets the 500 GB PC source-tree planning guard."
 fi
 
 echo
@@ -72,7 +72,7 @@ echo
 echo "Preflight report completed; no source files were changed."
 if (( ! READY )); then
   if (( STRICT )); then
-    echo "ERROR: refusing AOSP sync/build because this host is below published minimum requirements." >&2
+    echo "ERROR: refusing PC source sync/build because this host is below the PC source-tree planning guard." >&2
     exit 3
   fi
   echo "WARNING: This host is not suitable for a full AOSP sync/build."
