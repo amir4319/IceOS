@@ -71,6 +71,31 @@ public class MainActivity extends Activity {
         renderPins();
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        refreshPinnedPackages();
+    }
+
+    /**
+     * Remove shortcuts whose launcher activity is no longer installed/available.
+     * Preserve the user's order and notify the platform taskbar only on change.
+     */
+    private void refreshPinnedPackages() {
+        Set<String> current = getPins();
+        Set<String> available = new LinkedHashSet<>();
+        PackageManager manager = getPackageManager();
+        for (String packageName : current) {
+            if (manager.getLaunchIntentForPackage(packageName) != null) {
+                available.add(packageName);
+            }
+        }
+        if (!available.equals(current)) {
+            savePins(available);
+        } else {
+            renderPins();
+        }
+    }
+
     private GradientDrawable background(int color, int radius) {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color);
