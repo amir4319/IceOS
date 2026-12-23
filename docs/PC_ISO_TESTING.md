@@ -1,10 +1,26 @@
-# IceOS PC ISO validation
+# IceOS PC ISO build and validation
 
-This gate is for a real ISO produced from a completed generic x86_64 PC build. It must never be run against a placeholder file or a raw `system.img`.
+The pinned BlissOS xylobium-x86 manifest includes Ananda-Aropa at `bootable/aaropa`. Its Android makefile supplies the ISO target and the BIOS/UEFI hybrid layout. IceOS uses that upstream PC boot chain rather than wrapping `system.img` in a generic ISO.
+
+## Build a real ISO
+
+On a capable Linux build host with the fully synchronized source tree:
+
+```bash
+bash build/build_pc_iso.sh --workspace "$HOME/iceos-aosp" --jobs 8
+```
+
+The script:
+- Enforces the strict PC build-host preflight before source preparation or compilation.
+- Checks the synced Ananda-Aropa integration and refuses to delete or overwrite a conflicting `bootable/newinstaller` tree.
+- Fetches the Ananda-Aropa installer assets using its pinned manifest integration.
+- Changes only the two exact local ISO branding assignments in `bootable/aaropa/Android.mk` from BlissOS to IceOS, and refuses unexpected upstream content.
+- Stages IceOS apps and Launcher3 integration, selects `iceos_x86_64-userdebug`, and runs `m iso_img`.
+- Renames the single resulting ISO to `out/target/product/x86_64_tablet/IceOS-x86_64.iso`, then validates and hashes it.
+
+The installer flavor defaults to `bliss`; `--installer-source bass` selects the alternate Ananda-Aropa flavor. This changes installer assets, not the IceOS Android product. The script does not repartition or write to attached disks.
 
 ## Structural validation
-
-Install `xorriso` and `file`, then run:
 
 ```bash
 bash build/validate_pc_iso.sh /path/to/IceOS-x86_64.iso
@@ -12,26 +28,25 @@ bash build/validate_pc_iso.sh /path/to/IceOS-x86_64.iso
 
 The validator checks:
 - The input is a non-empty ISO9660 image.
-- xorriso can read its El Torito boot catalog.
-- The UEFI removable-media fallback loader `EFI/BOOT/BOOTX64.EFI` exists.
+- xorriso can read the El Torito boot catalog.
+- Both BIOS and UEFI El Torito boot entries are present, matching the upstream Ananda-Aropa hybrid ISO recipe.
 
-The validator does not create an ISO. The current AOSP build helper validates `system.img`; it does not yet package a bootable PC ISO. ISO packaging must be connected to the exact boot-image/installer tooling provided by the pinned BlissOS xylobium-x86 source tree after that source tree has been synchronized and inspected. Do not substitute a generic `genisoimage` command: Android-x86/BlissOS boot media needs its matching boot configuration and files.
+CI tests the validator and build-script argument guards with fixtures. Those fixtures are not real ISO files and do not count as successful AOSP builds.
 
-## Virtual-machine and physical boot tests
+## Boot tests
 
-After structural validation:
-1. Boot the ISO in QEMU/KVM with UEFI firmware (OVMF), a disposable virtual disk or no writable disk, and network disabled for the first boot.
+After a real ISO passes structural validation:
+1. Boot it in QEMU/KVM with UEFI firmware and a disposable virtual disk (or no writable disk).
 2. Confirm that the boot menu appears, Android reaches the lock/home screen, and keyboard/mouse input works.
-3. Repeat with legacy BIOS only if that boot mode is intentionally supported by the selected upstream boot chain.
-4. Test live boot from USB on real hardware without selecting installation or writing to internal storage.
-5. Record firmware mode, CPU, GPU, display, input, storage, network and audio outcomes per machine.
+3. Record the VM configuration and boot evidence.
+4. Only then proceed to read-only/live USB testing on physical PCs; never select installation or partition editing during compatibility tests.
 
 A QEMU process that merely stays open is not proof of a successful OS boot. A screenshot or serial/console evidence of the completed boot and a recorded input test are required before marking the VM boot test as passed.
 
-## Safety and status
+## Current status and limits
 
-- No installer or partition-writing test is part of this gate.
-- Never point a test at a user's internal disk.
-- Do not claim general PC compatibility from a single VM.
-- CI tests the validator using mocked ISO tooling. Those fixtures are not real ISO files and do not count as boot tests.
-- No verified IceOS ISO currently exists. Full AOSP source sync/build and ISO packaging remain blocked until a suitable Linux build host and the upstream packaging scripts are available.
+- The repository contains the build and validation pipeline, but no real IceOS ISO has been produced in this session.
+- The latest GitHub-hosted CI runner has 15 GiB RAM and 86 GiB free disk, while IceOS's strict source-build guard requires 64 GiB RAM and 500 GiB free disk. CI therefore validates scripts and app source only; it is not the AOSP build host.
+- The user's previously reported Windows PC has 4 GiB RAM and cannot perform this full build.
+- Full AOSP sync/build, actual ISO creation, QEMU boot, and physical hardware testing remain pending until a capable Linux build host is available.
+- Do not claim general PC compatibility from a single VM or a structural ISO check.
