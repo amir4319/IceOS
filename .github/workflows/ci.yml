@@ -88,6 +88,9 @@ jobs:
           test -f platform/systemui/IceDockRepository.java
           test -f platform/systemui/IceDockCoreStartable.java
           test -f platform/systemui/IceDockStartableModule.java
+          grep -q 'implements CoreStartable' platform/systemui/IceDockCoreStartable.java
+          grep -q '@ClassKey(IceDockCoreStartable.class)' platform/systemui/IceDockStartableModule.java
+          grep -q 'READ_DOCK_STATE' platform/systemui/IceDockRepository.java
           test -f build/integrate_systemui_startable.sh
           test -f build/test_integrate_systemui_startable.sh
           test -f apps/IceControlCenter/Android.bp
