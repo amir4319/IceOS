@@ -38,7 +38,8 @@ DEST="$DEST_DIR/IceDockRepository.java"
 PERMISSION='com.iceos.permission.READ_DOCK_STATE'
 
 # Never read or write through symlinked SystemUI parents or destination paths.
-for path in "$AOSP_ROOT/frameworks" "$AOSP_ROOT/frameworks/base" "$SYSTEMUI" \
+for path in "$AOSP_ROOT" "$AOSP_ROOT/frameworks" "$AOSP_ROOT/frameworks/base" \
+            "$AOSP_ROOT/frameworks/base/packages" "$SYSTEMUI" \
             "$SYSTEMUI/src" "$SYSTEMUI/src/com" \
             "$SYSTEMUI/src/com/android" "$SYSTEMUI/src/com/android/systemui" \
             "$DEST_DIR" "$BP" "$MANIFEST" "$DEST"; do
