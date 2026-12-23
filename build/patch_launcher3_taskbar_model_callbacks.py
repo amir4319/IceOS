@@ -28,7 +28,7 @@ if not any(present):
                 hotseatItemInfos[i].screenId = i;
                 predictionNextIndex++;
             }""",
-        "        int predictionNextIndex = 0;\\n",
+        "        int predictionNextIndex = 0;\n",
     )
     missing = [anchor for anchor in required_anchors if anchor not in source]
     if missing:
