@@ -42,6 +42,21 @@ if PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/not-image" >/dev/null 2>&1; th
   exit 1
 fi
 
+# A symlink to a recognized image must not pass the product artifact check.
+mkdir -p "$TMP_ROOT/symlink-image"
+ln -s "$TMP_ROOT/valid/system.img" "$TMP_ROOT/symlink-image/system.img"
+if PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/symlink-image" >/dev/null 2>&1; then
+  echo "FAIL: validator accepted a symlinked system.img." >&2
+  exit 1
+fi
+
+# A directory named system.img must not pass the product artifact check.
+mkdir -p "$TMP_ROOT/directory-image/system.img"
+if PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/directory-image" >/dev/null 2>&1; then
+  echo "FAIL: validator accepted a directory named system.img." >&2
+  exit 1
+fi
+
 # A recognized Android sparse image fixture passes the format gate.
 mkdir -p "$TMP_ROOT/valid"
 printf 'ICEOS_TEST_ANDROID_SPARSE_IMAGE\\n' > "$TMP_ROOT/valid/system.img"
