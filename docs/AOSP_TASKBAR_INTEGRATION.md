@@ -20,6 +20,25 @@ This document defines the platform boundary for turning the current IceDock shor
 5. **Window policy:** keep bounds, snapping, z-order, focus, and multi-display decisions in the platform window-management layer, not in an app overlay.
 6. **Fallback:** if the task organizer is unavailable or the desktop display exits, remove the taskbar surface and return to standard Android navigation without losing pinned shortcuts.
 
+## Dock-state observer contract
+
+The platform-side host must declare `<uses-permission android:name="com.iceos.permission.READ_DOCK_STATE" />` and be signed with the same platform certificate as IceDock. The provider exports only the ordered package list; the provider itself never launches applications or performs task actions.
+
+A minimal observer can use the public ContentResolver contract:
+
+```java
+Uri pinsUri = Uri.parse("content://com.iceos.dock.provider/pins");
+ContentObserver observer = new ContentObserver(new Handler(Looper.getMainLooper())) {
+    @Override public void onChange(boolean selfChange, Uri uri) {
+        reloadPinnedPackages();
+    }
+};
+getContentResolver().registerContentObserver(pinsUri, false, observer);
+reloadPinnedPackages(); // initial state; do not wait for the first notification
+```
+
+`reloadPinnedPackages()` should query the URI, read `package_name` and `position`, close the returned Cursor in a `finally` block or try-with-resources, and rebuild the pinned section on the UI thread. Unregister the observer when the host is destroyed. The provider's query cursor also carries the notification URI. This contract is deliberately limited to pinned shortcuts; running-task state and task operations must come from the selected AOSP Shell/TaskOrganizer implementation.
+
 ## Read-only source inspection
 
 After initializing or synchronizing the selected AOSP checkout, run `bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output desktop-integration-report.md` from the IceOS repository. The helper inventories actual SystemUI, Shell, task-organizer, desktop-mode, and framework configuration source locations in that checkout. It is read-only and does not infer a supported API solely from a matching symbol. Review the report and the surrounding branch source before implementing a platform patch.
