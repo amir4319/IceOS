@@ -53,6 +53,12 @@ public final class ProfileMatcherTest {
                 "missing package must not match");
         check(!IceDockHotseatMatcher.isDuplicateForSameUser(null, personalB),
                 "null candidate must not match");
+        check(!IceDockHotseatMatcher.isDuplicateForSameUser(
+                new ItemInfo("com.example.app", null), personalA),
+                "unknown candidate profile must not be deduplicated");
+        check(!IceDockHotseatMatcher.isDuplicateForSameUser(
+                personalA, new ItemInfo("com.example.app", null)),
+                "unknown existing profile must not be deduplicated");
         System.out.println("IceDock profile-aware hotseat matcher tests passed.");
     }
     private static void check(boolean value, String message) {
