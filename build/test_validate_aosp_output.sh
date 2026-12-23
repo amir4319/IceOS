@@ -4,25 +4,48 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 VALIDATOR="$SCRIPT_DIR/validate_aosp_output.sh"
 TMP_ROOT="$(mktemp -d)"
-trap 'rm -rf "$TMP_ROOT"' EXIT
+trap 'rm -rf -- "$TMP_ROOT"' EXIT
+mkdir -p "$TMP_ROOT/bin"
+
+# Deterministic file(1) fixture: classify only the explicit sparse-image marker.
+cat > "$TMP_ROOT/bin/file" <<'EOF'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+[[ "${1:-}" == "-b" && "${2:-}" == "--" && -n "${3:-}" ]] || exit 2
+if grep -aq 'ICEOS_TEST_ANDROID_SPARSE_IMAGE' "$3"; then
+  echo 'Android sparse image, version: 1.0'
+else
+  echo 'ASCII text'
+fi
+EOF
+chmod +x "$TMP_ROOT/bin/file"
+TEST_PATH="$TMP_ROOT/bin:$PATH"
 
 # Missing product directory must fail.
-if bash "$VALIDATOR" "$TMP_ROOT/missing" >/dev/null 2>&1; then
+if PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/missing" >/dev/null 2>&1; then
   echo "FAIL: validator accepted a missing product directory." >&2
   exit 1
 fi
 
 # Product directory without system.img must fail.
 mkdir -p "$TMP_ROOT/no-image"
-if bash "$VALIDATOR" "$TMP_ROOT/no-image" >/dev/null 2>&1; then
+if PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/no-image" >/dev/null 2>&1; then
   echo "FAIL: validator accepted a product directory without system.img." >&2
   exit 1
 fi
 
-# A non-empty system.img should pass the structural check.
+# A non-empty text placeholder must not be mistaken for a system image.
+mkdir -p "$TMP_ROOT/not-image"
+printf 'test-image-placeholder\\n' > "$TMP_ROOT/not-image/system.img"
+if PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/not-image" >/dev/null 2>&1; then
+  echo "FAIL: validator accepted a text placeholder as system.img." >&2
+  exit 1
+fi
+
+# A recognized Android sparse image fixture passes the format gate.
 mkdir -p "$TMP_ROOT/valid"
-printf 'test-image-placeholder\n' > "$TMP_ROOT/valid/system.img"
-bash "$VALIDATOR" "$TMP_ROOT/valid" >/dev/null
+printf 'ICEOS_TEST_ANDROID_SPARSE_IMAGE\\n' > "$TMP_ROOT/valid/system.img"
+PATH="$TEST_PATH" bash "$VALIDATOR" "$TMP_ROOT/valid" >/dev/null
 
 echo "Generic PC product output validator tests passed."
-echo "NOTE: The fixture is a placeholder, not a bootable Android image."
+echo "NOTE: Format identification is mocked; this fixture is not a bootable Android image."
