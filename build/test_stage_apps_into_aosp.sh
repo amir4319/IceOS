@@ -13,8 +13,10 @@ if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/not-aosp" >/dev/
   exit 1
 fi
 
-mkdir -p "$TMP/aosp/build" "$TMP/aosp/device"
-: > "$TMP/aosp/build/envsetup.sh"
+mkdir -p "$TMP/aosp/build" "$TMP/aosp/device/generic/x86_64_tablet"
+ : > "$TMP/aosp/build/envsetup.sh"
+: > "$TMP/aosp/device/generic/x86_64_tablet/bliss_x86_64_tablet.mk"
+: > "$TMP/aosp/device/generic/x86_64_tablet/BoardConfig.mk"
 printf '%s\n' 'upstream sentinel: must remain unchanged' > "$TMP/aosp/device/UPSTREAM_SENTINEL"
 
 # Run twice to verify repeatable staging.
