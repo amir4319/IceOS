@@ -52,7 +52,7 @@ jobs:
           test -f build/test_stage_apps_into_aosp.sh
           test -f build/test_app_modules.py
           test -f docs/EMULATOR_TESTING.md
-          test -f docs/APPS.md
+          test -f docs/APPS.md\n          test -f docs/ICEWINDOW_DESIGN.md
           test -f docs/INSTALLER_SAFETY.md
           test -f device/iceos/t530/README.md
           test -f device/iceos/x86_64/AndroidProducts.mk
@@ -98,7 +98,7 @@ jobs:
           grep -q "AOSP" README.md
           grep -q "x86_64" README.md
           grep -q "IceOS" docs/ARCHITECTURE.md
-          grep -q "ThinkPad T530" docs/T530_HARDWARE.md
+          grep -q "ThinkPad T530" docs/T530_HARDWARE.md\n          grep -q "WindowManager" docs/ICEWINDOW_DESIGN.md
           grep -q "generic x86_64 development/emulator configuration" docs/BUILD_STATUS.md
           grep -q 'soong_namespace' apps/Android.bp
           grep -q 'PRODUCT_NAME := iceos_x86_64' device/iceos/x86_64/iceos_x86_64.mk
