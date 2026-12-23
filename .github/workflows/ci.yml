@@ -146,6 +146,9 @@ jobs:
           test -f build/verify_iceos_kernel_config.sh
           test -f build/test_hardware_integration.sh
           test -f docs/HARDWARE_INTEGRATION.md
+          test -f installer/README.md
+          test -f installer/iceos-preinstall-build.sh
+          test -f docs/PREINSTALL_SELF_BUILD.md
           test -f device/iceos/x86_64/iceos_x86_64.mk
           test -f device/iceos/x86_64/README.md
           test -f device/pc/hardware-test-matrix.json
@@ -384,6 +387,7 @@ jobs:
           bash -n build/test_inspect_aosp_desktop.sh
           bash -n build/fetch_aosp.sh
           bash -n build/host_preflight.sh
+          bash -n installer/iceos-preinstall-build.sh
           bash -n build/verify_iceos_kernel_config.sh
           bash -n build/test_hardware_integration.sh
           sh -n device/iceos/x86_64/iceos-hw-init.sh
@@ -435,6 +439,7 @@ jobs:
           bash build/test_hardware_integration.sh
           grep -q 'commitItemsToUI' docs/LAUNCHER3_TASKBAR_INTEGRATION.md
           bash build/fetch_aosp.sh --help
+          bash installer/iceos-preinstall-build.sh --help
           bash build/host_preflight.sh --help
           bash build/host_preflight.sh --profile 16gb --help
           if bash build/host_preflight.sh --profile invalid >/dev/null 2>&1; then echo "Invalid host profile unexpectedly accepted" >&2; exit 1; fi
