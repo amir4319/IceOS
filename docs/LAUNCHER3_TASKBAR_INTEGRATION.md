@@ -27,6 +27,21 @@ This confirms the intended integration seam, but not a ready-made API for insert
 
 The read-only inspector and fixture test now explicitly check for `TaskbarModelCallbacks`, `TaskbarView`, `TaskbarViewController`, and `TaskbarPinningController` in addition to the taskbar manager and per-display lifecycle files.
 
+## Pin repository hardening (2026-12-23)
+
+The Launcher3-side client now normalizes provider results through
+`IceDockPinOrder`: blank and null entries are discarded, package names are
+trimmed, duplicate packages are removed while preserving the first occurrence,
+and the resulting list is immutable. The Quickstep staging helper copies both
+the repository and this normalizer, refuses conflicting pre-existing files,
+and its fixture test verifies both files are staged. CI compiles the helper and
+runs a plain-Java regression test for empty input, whitespace, duplicate order,
+and immutability.
+
+This is data-contract hardening only. It does not insert IceDock packages into
+`TaskbarModelCallbacks`, construct Launcher3 `ItemInfo` instances, or alter
+the visible taskbar.
+
 ## Why this replaces the first design
 
 A separate SystemUI CoreStartable-owned dock view would create a parallel surface beside the existing Launcher3 taskbar. It would also duplicate display lifecycle, window attachment, insets, transient/stashed behavior, and taskbar navigation. The old SystemUI classes remain experimental source scaffolding only; do not wire them into the product as a second visible taskbar.
