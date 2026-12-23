@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+# Missing source tree must fail safely.
+mkdir -p "$TMP/empty"
+if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$TMP/empty" >/dev/null 2>&1; then
+  echo "Integration unexpectedly accepted an incomplete AOSP tree" >&2
+  exit 1
+fi
+
+SYS="$TMP/aosp/frameworks/base/packages/SystemUI"
+mkdir -p "$SYS"
+cat > "$SYS/Android.bp" <<'BP'
+android_library {
+    name: "SystemUI-core",
+    srcs: [
+        "src/**/*.kt",
+        "src/**/*.java",
+    ],
+}
+BP
+cat > "$SYS/AndroidManifest.xml" <<'XML'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.android.systemui">
+    <application android:label="SystemUI" />
+</manifest>
+XML
+printf '%s\n' 'upstream sentinel' > "$TMP/aosp/frameworks/base/UPSTREAM_SENTINEL"
+
+bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$TMP/aosp"
+DEST="$SYS/src/com/android/systemui/iceos/IceDockRepository.java"
+test -f "$DEST"
+cmp "$REPO_ROOT/platform/systemui/IceDockRepository.java" "$DEST"
+python3 - "$SYS/AndroidManifest.xml" <<'PY'
+import sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+name = "{http://schemas.android.com/apk/res/android}name"
+matches = [node for node in root if node.tag == "uses-permission"
+           and node.attrib.get(name) == "com.iceos.permission.READ_DOCK_STATE"]
+assert len(matches) == 1, f"expected one permission declaration, got {len(matches)}"
+PY
+
+# Re-running is idempotent.
+before="$(sha256sum "$SYS/AndroidManifest.xml" | cut -d' ' -f1)"
+bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$TMP/aosp"
+after="$(sha256sum "$SYS/AndroidManifest.xml" | cut -d' ' -f1)"
+test "$before" = "$after"
+grep -q 'upstream sentinel' "$TMP/aosp/frameworks/base/UPSTREAM_SENTINEL"
+
+echo "IceOS SystemUI client integration test passed."
