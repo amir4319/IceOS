@@ -207,6 +207,7 @@ jobs:
 
       - name: Validate shell scripts
         run: |
+          bash -n build/inspect_aosp_desktop.sh
           bash -n build/fetch_aosp.sh
           bash -n build/host_preflight.sh
           bash -n build/collect_t530_hardware.sh
@@ -221,6 +222,7 @@ jobs:
 
       - name: Validate helper command interfaces
         run: |
+          bash build/inspect_aosp_desktop.sh --help
           bash build/fetch_aosp.sh --help
           bash build/iceos.sh --help
           bash build/validate_aosp_output.sh --help
