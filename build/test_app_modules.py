@@ -144,8 +144,11 @@ def main():
 
         if module == "IceNotes":
             for token in ("persist()", "restore()", "encodeStrokes", "decodeStrokes",
-                          '"ice_notes"', '"drawing"', "stroke.path.approximate(0.5f)"):
-                require(token in java, f"IceNotes: missing persistent drawing feature {token}")
+                          '"ice_notes"', '"drawing"', "stroke.path.approximate(0.5f)",
+                          '"tool_mode"', '"ink_color"', '"base_width"',
+                          "saveToolPreferences()", "putFloat(\"base_width\", baseWidth)",
+                          "getFloat(\"base_width\", dp(3))"):
+                require(token in java, f"IceNotes: missing persistent drawing/tool preference {token}")
 
         if module == "IcePDF":
             for token in ("PdfDocument", "SAVE_PDF", "exportAnnotatedPdf(OutputStream output)",
