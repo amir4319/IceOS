@@ -9,6 +9,11 @@ on:
       - main
   workflow_dispatch:
 
+# Keep the newest branch/PR validation moving; superseded runs waste runner time.
+concurrency:
+  group: iceos-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
