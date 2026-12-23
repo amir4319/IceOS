@@ -88,7 +88,7 @@ public final class IceDockRepository implements AutoCloseable {
     }
 
     private List<String> readPins() {
-        Map<Integer, String> ordered = new TreeMap<>();
+        Map<Integer, List<String>> ordered = new TreeMap<>();
         Cursor cursor = resolver.query(PINS_URI,
                 new String[] { COLUMN_PACKAGE, COLUMN_POSITION },
                 null, null, null);
@@ -105,13 +105,14 @@ public final class IceDockRepository implements AutoCloseable {
                 String packageName = cursor.getString(packageColumn);
                 if (packageName != null && !packageName.trim().isEmpty()) {
                     int position = cursor.getInt(positionColumn);
-                    ordered.put(position, packageName.trim());
+                    ordered.computeIfAbsent(position, ignored -> new ArrayList<>())
+                            .add(packageName.trim());
                 }
             }
         } finally {
             cursor.close();
         }
-        return IceDockPinOrder.normalize(new ArrayList<>(ordered.values()));
+        return IceDockPinOrder.normalizeByPosition(ordered);
     }
 
     private void notifyUnavailable() {
