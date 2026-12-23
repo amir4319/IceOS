@@ -73,11 +73,25 @@ loop_anchor = """            if (hotseatItemInfos[i] == null && predictionNextIn
                 predictionNextIndex++;
             }"""
 loop_replacement = """            if (hotseatItemInfos[i] == null && dockNextIndex < mIceDockItems.size()) {
-                hotseatItemInfos[i] = mIceDockItems.get(dockNextIndex++);
-                hotseatItemInfos[i].container = Favorites.CONTAINER_HOTSEAT;
-                hotseatItemInfos[i].screenId = i;
-                hotseatItemInfos[i].rank = i;
-                hotseatItemInfos[i].cellX = i;
+                ItemInfo dockItem = mIceDockItems.get(dockNextIndex++);
+                String dockPackage = dockItem.getTargetPackage();
+                boolean alreadyInHotseat = false;
+                if (dockPackage != null) {
+                    for (ItemInfo existingItem : hotseatItemInfos) {
+                        if (existingItem != null
+                                && dockPackage.equals(existingItem.getTargetPackage())) {
+                            alreadyInHotseat = true;
+                            break;
+                        }
+                    }
+                }
+                if (!alreadyInHotseat) {
+                    hotseatItemInfos[i] = dockItem;
+                    hotseatItemInfos[i].container = Favorites.CONTAINER_HOTSEAT;
+                    hotseatItemInfos[i].screenId = i;
+                    hotseatItemInfos[i].rank = i;
+                    hotseatItemInfos[i].cellX = i;
+                }
             }
             if (hotseatItemInfos[i] == null && predictionNextIndex < predictionSize) {
                 hotseatItemInfos[i] = mPredictedItems.get(predictionNextIndex);
