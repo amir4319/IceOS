@@ -1,0 +1,113 @@
+name: IceOS GitHub-hosted build capacity check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/iceos-github-hosted-build.yml"
+      - "build/**"
+      - "device/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iceos-github-hosted-build
+  cancel-in-progress: false
+
+jobs:
+  capacity-and-build:
+    name: Check free GitHub runner, build only if resources are sufficient
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ICEOS_BUILD_PROFILE: "16gb"
+      AOSP_WORKSPACE: ${{ runner.temp }}/iceos-aosp
+
+    steps:
+      - name: Checkout IceOS
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Measure runner resources and decide safely
+        id: capacity
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          echo "## GitHub-hosted runner capacity" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Runner label: ubuntu-latest (public repository standard runner)' >> "$GITHUB_STEP_SUMMARY"
+          echo '### CPU and memory' >> "$GITHUB_STEP_SUMMARY"
+          echo "`nproc`: $(nproc)" >> "$GITHUB_STEP_SUMMARY"
+          free -h | tee "$RUNNER_TEMP/iceos-runner-memory.txt"
+          free -h >> "$GITHUB_STEP_SUMMARY"
+          echo '### Filesystem' >> "$GITHUB_STEP_SUMMARY"
+          df -hT "$RUNNER_TEMP" | tee "$RUNNER_TEMP/iceos-runner-disk.txt"
+          df -hT "$RUNNER_TEMP" >> "$GITHUB_STEP_SUMMARY"
+          available_kb=$(df -Pk "$RUNNER_TEMP" | awk 'END {print $4}')
+          mem_kb=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+          disk_required_kb=$((500 * 1024 * 1024))
+          mem_required_kb=$((12 * 1024 * 1024))
+          if [ "$available_kb" -ge "$disk_required_kb" ] && [ "$mem_kb" -ge "$mem_required_kb" ]; then
+            echo "can_build=true" >> "$GITHUB_OUTPUT"
+            echo '**Capacity gate:** passed; proceeding to strict host preflight.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "can_build=false" >> "$GITHUB_OUTPUT"
+            echo '**Capacity gate:** not met. Full AOSP/BlissOS build was not started.' >> "$GITHUB_STEP_SUMMARY"
+            echo "Required by IceOS build profile: at least 500 GiB free disk and 12 GiB RAM plus 24 GiB swap." >> "$GITHUB_STEP_SUMMARY"
+            echo "Detected free disk: $((available_kb / 1024 / 1024)) GiB; RAM: $((mem_kb / 1024 / 1024)) GiB." >> "$GITHUB_STEP_SUMMARY"
+            echo "This is a resource limitation, not a source-code build failure." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Strict IceOS build-host preflight
+        if: steps.capacity.outputs.can_build == 'true'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash build/host_preflight.sh --strict --profile "$ICEOS_BUILD_PROFILE" --path "$RUNNER_TEMP"
+          command -v xorriso
+          command -v file
+          command -v qemu-system-x86_64
+          mkdir -p "$AOSP_WORKSPACE"
+
+      - name: Synchronize pinned BlissOS x86_64 source
+        if: steps.capacity.outputs.can_build == 'true'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash build/fetch_aosp.sh --sync --profile "$ICEOS_BUILD_PROFILE" 2>&1 | tee "$RUNNER_TEMP/iceos-source-sync.log"
+
+      - name: Build and validate IceOS PC ISO
+        if: steps.capacity.outputs.can_build == 'true'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash build/build_pc_iso.sh --workspace "$AOSP_WORKSPACE" --jobs 1 2>&1 | tee "$RUNNER_TEMP/iceos-build.log"
+          ISO="$AOSP_WORKSPACE/out/target/product/x86_64_tablet/IceOS-x86_64.iso"
+          bash build/validate_pc_iso.sh "$ISO"
+          sha256sum "$ISO" | tee "$RUNNER_TEMP/iceos-iso-sha256.txt"
+          bash build/test_pc_iso_qemu.sh --iso "$ISO" --firmware both --wait-seconds 90 --out-dir "$RUNNER_TEMP/iceos-qemu-evidence"
+
+      - name: Upload ISO if built
+        if: steps.capacity.outputs.can_build == 'true' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IceOS-x86_64-${{ github.sha }}
+          path: ${{ runner.temp }}/iceos-aosp/out/target/product/x86_64_tablet/IceOS-x86_64.iso
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload runner diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IceOS-GitHub-runner-diagnostics-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/iceos-runner-memory.txt
+            ${{ runner.temp }}/iceos-runner-disk.txt
+            ${{ runner.temp }}/iceos-source-sync.log
+            ${{ runner.temp }}/iceos-build.log
+            ${{ runner.temp }}/iceos-iso-sha256.txt
+          if-no-files-found: ignore
+          retention-days: 7
