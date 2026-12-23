@@ -257,6 +257,8 @@ public class MainActivity extends Activity {
             target = getPackageManager().getLaunchIntentForPackage("com.iceos.pdf");
         } else if ("Display".equals(name)) {
             target = new Intent(Settings.ACTION_DISPLAY_SETTINGS);
+        } else if ("Windows".equals(name)) {
+            target = getPackageManager().getLaunchIntentForPackage("com.iceos.window");
         } else if ("All apps".equals(name)) {
             showAppDrawer();
             return;
@@ -283,6 +285,8 @@ public class MainActivity extends Activity {
             launchOrMessage("com.iceos.notes", "IceNotes");
         } else if ("PDF".equals(name)) {
             launchOrMessage("com.iceos.pdf", "IcePDF");
+        } else if ("Windows".equals(name)) {
+            launchOrMessage("com.iceos.window", "IceWindow");
         } else if ("Display".equals(name)) {
             startSafely(new Intent(Settings.ACTION_DISPLAY_SETTINGS));
         } else if ("All apps".equals(name)) {
@@ -367,6 +371,9 @@ public class MainActivity extends Activity {
                     return true;
                 case KeyEvent.KEYCODE_D:
                     openSection("Display");
+                    return true;
+                case KeyEvent.KEYCODE_W:
+                    openSection("Windows");
                     return true;
             }
         }
