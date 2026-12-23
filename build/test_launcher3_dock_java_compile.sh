@@ -40,6 +40,7 @@ public class ItemInfo {
     public int rank;
     public int cellX;
     public int cellY;
+    public String getTargetPackage() { return null; }
 }
 JAVA
 
@@ -139,12 +140,17 @@ import com.android.launcher3.LauncherSettings.Favorites;
 import com.android.launcher3.model.data.ItemInfo;
 class TaskbarModelCallbacks {
     private List<ItemInfo> mPredictedItems = Collections.emptyList();
+    private final TestItems mHotseatItems = new TestItems();
     private final TaskbarActivityContext mContext = null;
     protected TaskbarControllers mControllers;
     public void init(TaskbarControllers controllers) {
         mControllers = controllers;
     }
     void commitItemsToUI() {}
+    private static final class TestItems {
+        int size() { return 0; }
+        ItemInfo valueAt(int index) { return null; }
+    }
     void slots() {
         int predictionSize = mPredictedItems.size();
         int predictionNextIndex = 0;
