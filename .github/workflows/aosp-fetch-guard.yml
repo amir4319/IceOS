@@ -1,0 +1,33 @@
+name: IceOS AOSP fetch guard tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "build/fetch_aosp.sh"
+      - "build/test_fetch_aosp.sh"
+      - ".github/workflows/aosp-fetch-guard.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "build/fetch_aosp.sh"
+      - "build/test_fetch_aosp.sh"
+      - ".github/workflows/aosp-fetch-guard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Validate fetch helper and manifest branch guard
+        run: |
+          bash -n build/fetch_aosp.sh
+          bash -n build/test_fetch_aosp.sh
+          bash build/test_fetch_aosp.sh
