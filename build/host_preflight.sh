@@ -1,35 +1,79 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+STRICT=0
+CHECK_PATH="."
+while (($#)); do
+  case "$1" in
+    --strict) STRICT=1; shift ;;
+    --path)
+      [[ $# -ge 2 ]] || { echo "ERROR: --path needs a directory." >&2; exit 2; }
+      CHECK_PATH="$2"; shift 2 ;;
+    --help|-h)
+      echo "Usage: host_preflight.sh [--strict] [--path DIRECTORY]"
+      echo "--strict fails when the host is below AOSP's published minimum build resources."
+      exit 0 ;;
+    *) echo "ERROR: Unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+
 echo "=== IceOS Build Host Preflight ==="
+[[ "$(uname -s)" == "Linux" ]] || { echo "ERROR: Linux host required."; exit 1; }
 
-if [[ "$(uname -s)" != "Linux" ]]; then
-    echo "ERROR: Linux host required."
-    exit 1
-fi
-
+ARCH="$(uname -m)"
 echo
-echo "CPU:"
-nproc
-
+echo "Architecture: $ARCH"
+echo "CPU threads: $(nproc)"
 echo
 echo "Memory:"
 free -h
-
 echo
 echo "Disk:"
-df -h .
+while [[ ! -e "$CHECK_PATH" && "$CHECK_PATH" != "/" ]]; do CHECK_PATH="$(dirname "$CHECK_PATH")"; done
+df -h "$CHECK_PATH"
+
+MEM_KB="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)"
+DISK_KB="$(df -Pk "$CHECK_PATH" | awk 'NR==2 {print $4}')"
+[[ "$MEM_KB" =~ ^[0-9]+$ && "$DISK_KB" =~ ^[0-9]+$ ]] || {
+  echo "ERROR: Could not determine available build resources." >&2
+  exit 1
+}
+
+# AOSP's published Android 17 build-host minimum: 64 GB RAM and 400 GB free disk.
+MIN_MEM_KB=$((64 * 1024 * 1024))
+MIN_DISK_KB=$((400 * 1024 * 1024))
+READY=1
+
+echo
+if [[ "$ARCH" != "x86_64" ]]; then
+  echo "[BLOCKER] AOSP build host must be 64-bit x86_64."
+  READY=0
+fi
+if (( MEM_KB < MIN_MEM_KB )); then
+  echo "[BLOCKER] RAM is below the AOSP minimum of 64 GB."
+  READY=0
+else
+  echo "[OK] RAM meets the 64 GB AOSP minimum."
+fi
+if (( DISK_KB < MIN_DISK_KB )); then
+  echo "[BLOCKER] Free disk space is below the AOSP minimum of 400 GB."
+  READY=0
+else
+  echo "[OK] Free disk space meets the 400 GB AOSP minimum."
+fi
 
 echo
 echo "Required tools:"
 for tool in git curl python3 make gcc g++; do
-    if command -v "$tool" >/dev/null 2>&1; then
-        echo "[OK] $tool"
-    else
-        echo "[MISSING] $tool"
-    fi
+  if command -v "$tool" >/dev/null 2>&1; then echo "[OK] $tool"; else echo "[MISSING] $tool"; fi
 done
 
 echo
-echo "Preflight report completed."
-echo "This script does not download or modify AOSP sources."
+echo "Preflight report completed; no source files were changed."
+if (( ! READY )); then
+  if (( STRICT )); then
+    echo "ERROR: refusing AOSP sync/build because this host is below published minimum requirements." >&2
+    exit 3
+  fi
+  echo "WARNING: This host is not suitable for a full AOSP sync/build."
+fi
