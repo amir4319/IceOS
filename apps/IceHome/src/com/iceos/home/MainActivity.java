@@ -273,7 +273,17 @@ public class MainActivity extends Activity {
                 Intent target = launch;
                 item.setOnClickListener(v -> startSafely(target));
                 item.setOnLongClickListener(v -> {
-                    showLaunchOptions(label);
+                    new AlertDialog.Builder(this).setTitle(label)
+                            .setItems(new String[]{"بازکردن عادی", "بازکردن کنار پنجرهٔ فعلی"},
+                                    (dialog, which) -> {
+                                        Intent target = new Intent(launch);
+                                        if (which == 1) {
+                                            target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                                    | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
+                                        }
+                                        startSafely(target);
+                                    })
+                            .setNegativeButton("لغو", null).show();
                     return true;
                 });
             }
