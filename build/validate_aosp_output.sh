@@ -25,6 +25,22 @@ if [[ ! -s "$SYSTEM_IMAGE" ]]; then
   exit 1
 fi
 
+if ! command -v file >/dev/null 2>&1; then
+  echo "ERROR: the 'file' utility is required to identify system.img." >&2
+  exit 1
+fi
+IMAGE_TYPE="$(file -b -- "$SYSTEM_IMAGE")"
+case "$IMAGE_TYPE" in
+  *"Android sparse image"*|*"ext2 filesystem data"*|*"ext3 filesystem data"*|*"ext4 filesystem data"*)
+    echo "system.img type: $IMAGE_TYPE"
+    ;;
+  *)
+    echo "ERROR: system.img is not recognized as an Android sparse or ext filesystem image." >&2
+    echo "Detected type: $IMAGE_TYPE" >&2
+    exit 1
+    ;;
+esac
+
 echo "IceOS generic PC product output validation passed."
 echo "Product directory: $PRODUCT_DIR"
 echo "system.img size: $(du -h "$SYSTEM_IMAGE" | awk '{print $1}')"
