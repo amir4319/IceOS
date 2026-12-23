@@ -46,7 +46,6 @@ jobs:
           java -cp /tmp/iceos-pin-test IceDockPinOrderTest
           javac -source 8 -target 8 -d /tmp/iceos-pin-test platform/launcher3/IceDockPinMerge.java build/tests/IceDockPinMergeTest.java
           java -cp /tmp/iceos-pin-test IceDockPinMergeTest
-          javac -source 8 -target 8 -d /tmp/iceos-pin-test platform/launcher3/IceDockHotseatMatcher.java build/test_launcher3_dock_profile_matcher.sh
           bash build/test_launcher3_dock_profile_matcher.sh
           bash build/test_launcher3_dock_java_compile.sh
 
