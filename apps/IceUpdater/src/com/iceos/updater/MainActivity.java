@@ -14,6 +14,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.security.MessageDigest;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -116,16 +119,19 @@ public final class MainActivity extends Activity {
     private void inspect(Uri uri) {
         pendingUri = uri;
         chooseButton.setEnabled(false);
-        status.setText("در حال خواندن فایل و محاسبهٔ SHA-256…");
+        status.setText("در حال آماده‌سازی و اعتبارسنجی بسته…");
         details.setText("");
         worker.execute(() -> {
             String name = queryName(uri);
+            File staged = new File(getCacheDir(), "iceos-update-inspect.tmp");
+            String archiveHash = "";
             long bytes = 0;
-            String digestText;
             String error = null;
+            UpdateBundleVerifier.Result verification = null;
             try {
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
-                try (InputStream input = getContentResolver().openInputStream(uri)) {
+                try (InputStream input = getContentResolver().openInputStream(uri);
+                     OutputStream output = new FileOutputStream(staged, false)) {
                     if (input == null) throw new IllegalStateException("فایل قابل خواندن نیست.");
                     byte[] buffer = new byte[64 * 1024];
                     int count;
@@ -135,30 +141,55 @@ public final class MainActivity extends Activity {
                             throw new IllegalStateException("حجم فایل از سقف بررسی این نسخه بیشتر است.");
                         }
                         digest.update(buffer, 0, count);
+                        output.write(buffer, 0, count);
                     }
+                    output.flush();
                 }
-                digestText = toHex(digest.digest());
+                archiveHash = toHex(digest.digest());
+                verification = UpdateBundleVerifier.verify(staged);
             } catch (Exception e) {
-                digestText = "";
                 error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            } finally {
+                // Keep no staged copy after inspection; installation is not implemented.
+                //noinspection ResultOfMethodCallIgnored
+                staged.delete();
             }
             final long finalBytes = bytes;
-            final String finalDigest = digestText;
+            final String finalArchiveHash = archiveHash;
             final String finalError = error;
+            final UpdateBundleVerifier.Result finalVerification = verification;
             runOnUiThread(() -> {
                 chooseButton.setEnabled(true);
                 if (finalError != null) {
-                    status.setText("بررسی فایل ناموفق بود.");
-                    details.setText("نام: " + name + "\nعلت: " + finalError);
+                    status.setText("بررسی بسته ناموفق بود.");
+                    details.setText("نام: " + name + "\nعلت: " + finalError
+                            + "\n\nوضعیت نصب: غیرفعال");
                     return;
                 }
-                status.setText("فایل خوانده شد؛ بسته هنوز تأییدشده نیست.");
+                if (finalVerification == null || !finalVerification.verified) {
+                    status.setText("بسته تأیید نشد؛ نصب مجاز نیست.");
+                    details.setText("نام: " + name
+                            + "\nحجم فایل: " + finalBytes + " بایت"
+                            + "\nSHA-256 فایل: " + finalArchiveHash
+                            + "\nنتیجهٔ اعتبارسنجی: "
+                            + (finalVerification == null ? "ناموفق" : finalVerification.message)
+                            + "\n\nوضعیت نصب: غیرفعال");
+                    return;
+                }
+                status.setText("امضا و محتوای بسته معتبر است؛ نصب هنوز فعال نیست.");
                 details.setText("نام: " + name
-                        + "\nحجم: " + finalBytes + " بایت"
-                        + "\nSHA-256: " + finalDigest
-                        + "\n\nوضعیت امضا: بررسی نشده؛ کلید عمومی انتشار هنوز در محصول پیکربندی نشده است."
-                        + "\nوضعیت سازگاری: بررسی نشده"
-                        + "\nوضعیت نصب: غیرفعال");
+                        + "\nمحصول: " + finalVerification.product
+                        + "\nمعماری: " + finalVerification.architecture
+                        + "\nنسخهٔ هدف: " + finalVerification.version
+                        + "\nکانال: " + finalVerification.channel
+                        + "\nنوع بسته: " + finalVerification.payloadType
+                        + "\nشناسهٔ کلید: " + finalVerification.keyId
+                        + "\nحجم محموله: " + finalVerification.payloadSize + " بایت"
+                        + "\nSHA-256 محموله: " + finalVerification.payloadSha256
+                        + "\nزمان ساخت هدف: " + finalVerification.targetBuildTimestamp
+                        + "\n\nیادداشت انتشار: " + finalVerification.releaseNotes
+                        + "\n\nنتیجه: " + finalVerification.message
+                        + "\nوضعیت نصب: غیرفعال؛ سرویس اعمال و بازگشت هنوز ساخته نشده است.");
             });
         });
     }
