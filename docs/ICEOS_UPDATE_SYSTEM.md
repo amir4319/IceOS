@@ -49,7 +49,7 @@ Required manifest fields:
 - `target_build_timestamp`: must be newer than the running Android build timestamp.
 - `target_version`, `channel`, `key_id`, `payload_size`, `payload_sha256`, and optional `release_notes`.
 
-The trusted public key is expected at `/system/etc/security/iceos-release-ed25519.pub`, containing Base64-encoded X.509 SubjectPublicKeyInfo DER for Ed25519. The manifest `key_id` is the lowercase/uppercase-insensitive SHA-256 hex fingerprint of those DER bytes. The private key must remain offline and must never be committed.
+The trusted public key is expected at `/system/etc/security/iceos-release-ed25519.pub`, containing Base64-encoded X.509 SubjectPublicKeyInfo DER for Ed25519. The product makefile now copies `device/iceos/x86_64/keys/iceos-release-ed25519.pub` into that location only when the public-key file exists; otherwise the verifier fails closed. A README documents offline key handling. No production public key is currently provisioned. The manifest `key_id` is the lowercase/uppercase-insensitive SHA-256 hex fingerprint of those DER bytes. The private key must remain offline and must never be committed.
 
 ## Security and reliability
 
@@ -75,7 +75,7 @@ The trusted public key is expected at `/system/etc/security/iceos-release-ed2551
 - The app stages the selected file temporarily in app-private cache, inspects it, and deletes the temporary copy. It does not write partitions, invoke update_engine, or execute bundle content.
 
 ### Not implemented / not supported yet
-- Provisioning the actual release public key into the product image and securely managing key rotation/revocation.
+- Supplying the production release public key, independently verifying its fingerprint, and securely managing key rotation/revocation.
 - Build-time Soong compile and runtime verification tests against valid, invalid, tampered, wrong-product, wrong-architecture, stale-source and downgrade test bundles.
 - Privileged updater service, policy/permission integration and progress IPC.
 - update_engine or recovery backend for the actual PC partition layout.
