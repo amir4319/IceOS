@@ -50,6 +50,7 @@ loop_replacement = """            if (hotseatItemInfos[i] == null && dockNextInd
                 hotseatItemInfos[i].container = Favorites.CONTAINER_HOTSEAT;
                 hotseatItemInfos[i].screenId = i;
                 hotseatItemInfos[i].rank = i;
+                hotseatItemInfos[i].cellX = i;
             }
             if (hotseatItemInfos[i] == null && predictionNextIndex < predictionSize) {
                 hotseatItemInfos[i] = mPredictedItems.get(predictionNextIndex);
