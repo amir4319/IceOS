@@ -89,3 +89,16 @@ bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output desktop-int
 ```
 
 It inventories Launcher3 taskbar and per-display lifecycle sources alongside SystemUI, Shell initialization, task organizer, desktop-mode controllers, and framework freeform configuration. Its fixture test verifies report generation against a small temporary source tree. No real AOSP checkout has been inspected yet, so the exact branch-specific integration APIs and platform patch plan remain unverified. A matching symbol in the report is only a navigation hint, not proof of API stability or runtime support.
+
+
+## Latest repository validation
+
+Verified on 2026-12-23:
+- CI run: [IceOS CI](https://github.com/amir4319/IceOS/actions/runs/51215103741)
+- Commit: `02bc5cfafbdf5c5c30684cb6ca806154d5810d19`
+- Result: success. Android SDK compilation included the eight app sources, the Launcher3-side pin repository, and the retained experimental SystemUI classes.
+- The Launcher3 integration helper fixture test passed, including manifest permission insertion, repeat-run idempotence, and rejection of an unsupported source layout.
+- AOSP staging, desktop source-inspector, and other repository helper tests passed.
+
+This validates repository scripts and Java compilation against Android SDK APIs only. It does not validate a full Launcher3 Soong build, a booted AOSP image, or ThinkPad hardware.
+
