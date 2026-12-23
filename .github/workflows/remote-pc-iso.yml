@@ -1,0 +1,91 @@
+name: IceOS remote PC ISO build
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Build-host resource profile"
+        required: true
+        type: choice
+        options:
+          - standard
+          - 16gb
+        default: standard
+
+# This workflow is manual-only and requires an explicitly provisioned,
+# dedicated self-hosted Linux runner. It never runs on GitHub-hosted runners.
+permissions:
+  contents: read
+
+concurrency:
+  group: iceos-remote-iso-build
+  cancel-in-progress: false
+
+jobs:
+  build-pc-iso:
+    name: Build IceOS x86_64 PC ISO
+    runs-on: [self-hosted, linux, x64, iceos-aosp-builder]
+    timeout-minutes: 1440
+    env:
+      ICEOS_BUILD_PROFILE: ${{ inputs.profile }}
+      AOSP_WORKSPACE: ${{ runner.temp }}/iceos-aosp
+      SYNC_JOBS: ${{ inputs.profile == '16gb' && '2' || '4' }}
+      BUILD_JOBS: ${{ inputs.profile == '16gb' && '1' || '8' }}
+
+    steps:
+      - name: Checkout IceOS source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify clean checkout and build host
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -z "$(git status --porcelain)"
+          echo "IceOS commit: $(git rev-parse HEAD)"
+          echo "Selected profile: $ICEOS_BUILD_PROFILE"
+          bash build/host_preflight.sh --strict --profile "$ICEOS_BUILD_PROFILE" --path "$RUNNER_TEMP"
+          command -v xorriso
+          command -v qemu-system-x86_64 || true
+          mkdir -p "$AOSP_WORKSPACE"
+
+      - name: Initialize and synchronize pinned BlissOS PC source
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash build/fetch_aosp.sh --sync --profile "$ICEOS_BUILD_PROFILE" 2>&1 | tee "$RUNNER_TEMP/iceos-source-sync.log"
+
+      - name: Build and structurally validate IceOS ISO
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash build/build_pc_iso.sh --workspace "$AOSP_WORKSPACE" --jobs "$BUILD_JOBS" 2>&1 | tee "$RUNNER_TEMP/iceos-build.log"
+          bash build/record_build_manifest.sh "$AOSP_WORKSPACE/out/target/product/x86_64_tablet" 2>&1 | tee "$RUNNER_TEMP/iceos-build-manifest.log"
+          ISO="$AOSP_WORKSPACE/out/target/product/x86_64_tablet/IceOS-x86_64.iso"
+          test -s "$ISO"
+          sha256sum "$ISO" | tee "$RUNNER_TEMP/iceos-iso-sha256.txt"
+          file "$ISO" | tee "$RUNNER_TEMP/iceos-iso-file.txt"
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IceOS-x86_64-${{ github.sha }}
+          path: ${{ runner.temp }}/iceos-aosp/out/target/product/x86_64_tablet/IceOS-x86_64.iso
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload build evidence and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IceOS-build-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/iceos-source-sync.log
+            ${{ runner.temp }}/iceos-build.log
+            ${{ runner.temp }}/iceos-build-manifest.log
+            ${{ runner.temp }}/iceos-iso-sha256.txt
+            ${{ runner.temp }}/iceos-iso-file.txt
+            ${{ runner.temp }}/iceos-aosp/iceos-build-report.txt
+          if-no-files-found: ignore
+          retention-days: 14
