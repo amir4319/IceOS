@@ -51,12 +51,13 @@ jobs:
             grep -Iq . "$cfg" || continue
             sed -i -E 's/LineageOS/IceOS/g; s/LINEAGE_PC/ICEOS_PC/g; s/lineage-pc/IceOS-PC/g' "$cfg"
           done < "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
-          xorriso -indev "$RUNNER_TEMP/android17-base.iso" -outdev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -boot_image any replay -volid ICEOS_PC
+          xorriso_args=(-indev "$RUNNER_TEMP/android17-base.iso" -outdev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -boot_image any replay -volid ICEOS_PC)
           while IFS= read -r cfg; do
             grep -Iq . "$cfg" || continue
             rel="${cfg#"$RUNNER_TEMP/iso-tree"}"
-            xorriso -indev "$RUNNER_TEMP/android17-base.iso" -outdev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -boot_image any replay -map "$cfg" "$rel" -commit
+            xorriso_args+=(-map "$cfg" "$rel")
           done < "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
+          xorriso "${xorriso_args[@]}" -commit
           xorriso -indev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -report_el_torito plain 2>&1 | tee "$RUNNER_TEMP/iceos-patch/custom-boot-report.txt"
           xorriso -indev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -pvd_info 2>&1 | tee "$RUNNER_TEMP/iceos-patch/custom-volume-report.txt"
           sha256sum "$RUNNER_TEMP/IceOS-Android17-PC.iso" | tee "$RUNNER_TEMP/iceos-patch/custom-iso-sha256.txt"
