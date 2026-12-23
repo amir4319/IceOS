@@ -113,6 +113,10 @@ for app in "${APPS[@]}"; do
   echo "Staged $app"
 done
 
+# These destinations are guarded by their ownership markers above. Remove stale
+# managed files before copying so deleted source files cannot survive a rerun.
+find "$DEST_DEVICE" -mindepth 1 -maxdepth 1 ! -name ".iceos-managed-staging" -exec rm -rf -- {} +
+find "$DEST_LAUNCHER3" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 cp -R "$SOURCE_ROOT/device/iceos/x86_64/." "$DEST_DEVICE/"
 for launcher_source in "$SOURCE_ROOT"/platform/launcher3/*.java; do
   [[ -f "$launcher_source" ]] || continue
