@@ -20,7 +20,7 @@ try {
         git commit -q -m "test fixture"
         if ($LASTEXITCODE -ne 0) { throw "fixture commit failed" }
 
-        $output = Join-Path $tempRoot "nested/handoff.json"
+        $output = Join-Path ([System.IO.Path]::GetTempPath()) ("iceos-handoff-test-output-" + [guid]::NewGuid().ToString("N") + ".json")
         & (Join-Path $tempRoot "build/create_remote_build_handoff.ps1") -OutputPath $output
         if ($LASTEXITCODE -ne 0) { throw "handoff generator failed" }
         if (-not (Test-Path $output)) { throw "handoff manifest was not created" }
@@ -56,5 +56,8 @@ try {
 finally {
     if (Test-Path $tempRoot) {
         Remove-Item -Path $tempRoot -Recurse -Force
+    }
+    if ($output -and (Test-Path $output)) {
+        Remove-Item -Path $output -Force
     }
 }
