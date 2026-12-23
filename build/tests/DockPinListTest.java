@@ -38,6 +38,10 @@ public final class DockPinListTest {
         check(!DockPinList.add(full, "pkg.app0"), "duplicate pin must be rejected");
         check(!DockPinList.add(full, " "), "blank package must be rejected");
         check(DockPinList.parse(null).isEmpty(), "null preferences must be empty");
+        List<String> oversized = DockPinList.parse(
+                "a.a,b.b,c.c,d.d,e.e,f.f,g.g,h.h,i.i,j.j,k.k");
+        check(oversized.size() == DockPinList.MAX_PINS,
+                "stored preferences must be capped at nine entries");
 
         System.out.println("PASS DockPinList ordering, capacity, and serialization");
     }
