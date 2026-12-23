@@ -40,6 +40,7 @@ done
 
 BOARD="$PC_DEVICE/BoardConfig.mk"
 PRODUCT="$PC_DEVICE/bliss_x86_64_tablet.mk"
+KERNEL="$AOSP_ROOT/kernel/x86/zenith"
 require_match() {
   local file="$1" pattern="$2" description="$3"
   if ! grep -Eq "$pattern" "$file"; then
@@ -59,6 +60,11 @@ require_match "$BOARD" '(^|[[:space:]])nouveau([[:space:]]|$)' "Nouveau Mesa dri
 require_match "$BOARD" '^BOARD_WPA_SUPPLICANT_DRIVER[[:space:]]*:=[[:space:]]*NL80211' "generic nl80211 Wi-Fi stack"
 require_match "$PRODUCT" 'PRODUCT_NAME[[:space:]]*:=[[:space:]]*bliss_x86_64_tablet' "expected upstream PC product identity"
 require_match "$PRODUCT" 'PRODUCT_DEVICE[[:space:]]*:=[[:space:]]*x86_64_tablet' "expected generic PC device identity"
+require_match "$PRODUCT" 'BOARD_IS_ZENITH_BUILD[[:space:]]*:=[[:space:]]*true' "Zenith kernel selection"
+[[ -s "$KERNEL/Makefile" ]] || {
+  echo "PC source validation failed: selected Zenith kernel Makefile is missing ($KERNEL/Makefile)" >&2
+  exit 1
+}
 
 echo "Generic x86_64 PC source validation passed."
 echo "This confirms source configuration only; it does not prove a successful build or hardware compatibility."
