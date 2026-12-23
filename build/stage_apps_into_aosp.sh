@@ -114,8 +114,11 @@ for app in "${APPS[@]}"; do
 done
 
 cp -R "$SOURCE_ROOT/device/iceos/x86_64/." "$DEST_DEVICE/"
-cp "$SOURCE_ROOT/platform/launcher3/IceDockRepository.java" "$DEST_LAUNCHER3/IceDockRepository.java"
-echo "Staged Launcher3-side IceDock pin repository scaffold"
+for launcher_source in "$SOURCE_ROOT"/platform/launcher3/*.java; do
+  [[ -f "$launcher_source" ]] || continue
+  cp "$launcher_source" "$DEST_LAUNCHER3/"
+done
+echo "Staged all Launcher3-side IceDock integration sources"
 echo "Staged IceOS x86_64 development product"
 
 cat > "$DEST_PRODUCTS/iceos_apps.mk" <<'MAKE'
