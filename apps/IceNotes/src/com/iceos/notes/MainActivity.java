@@ -139,9 +139,27 @@ public class MainActivity extends Activity {
             restore();
         }
 
-        void setMode(int value) { mode = value; }
-        void setInkColor(int value) { ink = value; }
-        void setBaseWidth(float value) { baseWidth = value; }
+        void setMode(int value) {
+            if (value < PEN || value > CIRCLE) return;
+            mode = value;
+            saveToolPreferences();
+        }
+        void setInkColor(int value) {
+            ink = value;
+            saveToolPreferences();
+        }
+        void setBaseWidth(float value) {
+            baseWidth = Math.max(dp(1), Math.min(dp(16), value));
+            saveToolPreferences();
+        }
+
+        private void saveToolPreferences() {
+            getSharedPreferences("ice_notes", MODE_PRIVATE).edit()
+                    .putInt("tool_mode", mode)
+                    .putInt("ink_color", ink)
+                    .putFloat("base_width", baseWidth)
+                    .apply();
+        }
         void clear() { strokes.clear(); undone.clear(); active = null; persist(); invalidate(); }
         void undo() {
             if (!strokes.isEmpty()) undone.add(strokes.remove(strokes.size() - 1));
@@ -245,16 +263,23 @@ public class MainActivity extends Activity {
         }
 
         private void restore() {
-            String saved = getSharedPreferences("ice_notes", MODE_PRIVATE)
-                    .getString("drawing", null);
-            if (saved == null) return;
-            try {
-                JSONObject root = new JSONObject(saved);
-                decodeStrokes(root.optJSONArray("strokes"), strokes);
-                decodeStrokes(root.optJSONArray("undone"), undone);
-            } catch (JSONException ignored) {
-                strokes.clear();
-                undone.clear();
+            android.content.SharedPreferences preferences =
+                    getSharedPreferences("ice_notes", MODE_PRIVATE);
+            mode = preferences.getInt("tool_mode", PEN);
+            if (mode < PEN || mode > CIRCLE) mode = PEN;
+            ink = preferences.getInt("ink_color", Color.BLACK);
+            baseWidth = Math.max(dp(1), Math.min(dp(16),
+                    preferences.getFloat("base_width", dp(3))));
+            String saved = preferences.getString("drawing", null);
+            if (saved != null) {
+                try {
+                    JSONObject root = new JSONObject(saved);
+                    decodeStrokes(root.optJSONArray("strokes"), strokes);
+                    decodeStrokes(root.optJSONArray("undone"), undone);
+                } catch (JSONException ignored) {
+                    strokes.clear();
+                    undone.clear();
+                }
             }
             invalidate();
         }
