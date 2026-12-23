@@ -88,6 +88,13 @@ public class LauncherAppState {
 }
 JAVA
 
+cat > "$STUBS/com/android/launcher3/util/SafeCloseable.java" <<'JAVA'
+package com.android.launcher3.util;
+public interface SafeCloseable extends AutoCloseable {
+    @Override void close();
+}
+JAVA
+
 cat > "$STUBS/com/android/launcher3/util/Executors.java" <<'JAVA'
 package com.android.launcher3.util;
 import java.util.concurrent.Executor;
@@ -116,7 +123,7 @@ public abstract class TaskbarActivityContext extends Context {
     public TaskbarSpecsEvaluator getTaskbarSpecsEvaluator() {
         return new TaskbarSpecsEvaluator();
     }
-    public void closeOnDestroy(AutoCloseable closeable) {}
+    public void closeOnDestroy(com.android.launcher3.util.SafeCloseable closeable) {}
 }
 JAVA
 
