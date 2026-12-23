@@ -54,8 +54,7 @@ class HostedBuildGateTests(unittest.TestCase):
         self.assertRegex(self.build, r"16gb\s+Best-effort: 12 GiB visible RAM \+ 24 GiB swap")
 
     def test_all_build_entrypoints_document_the_same_16gb_ram_threshold(self):
-        self.assertRegex(self.build, r"16gb\\s+Best-effort: 12 GiB visible RAM \\+ 24 GiB swap")
-        self.assertRegex(self.pipeline, r"16gb\\s+Best-effort constrained profile: 12 GiB visible RAM, 24 GiB swap")
+        self.assertRegex(self.pipeline, r"16gb\s+Best-effort constrained profile: 12 GiB visible RAM, 24 GiB swap")
 
     def test_hosted_runner_does_not_bypass_gate(self):
         self.assertIn("runs-on: ubuntu-latest", self.workflow)
