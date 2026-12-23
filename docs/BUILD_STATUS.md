@@ -8,7 +8,7 @@
 - Reproducible AOSP x86_64 prototype build command.
 
 ## Current milestone: source-build preparation
-The build script now stages IceOS modules and the product configuration, then targets `iceos_x86_64-userdebug`. This inherits AOSP's generic x86_64 development/emulator configuration. It is useful for validating the source build and early IceOS framework work, but it does not produce a verified bare-metal general-PC installer.
+The build scripts now initialize the BlissOS `xylobium-x86` manifest and stage IceOS modules into a product layered on `device/generic/x86_64_tablet`. This upstream PC tree includes x86 kernel, firmware, Mesa/DRM, and PC device integrations. The full IceOS build and bootable image have not yet been validated.
 
 ## Taskbar integration progress
 
@@ -22,14 +22,14 @@ Android 17's persistent desktop taskbar is implemented in Launcher3 Quickstep, n
 
 **Not yet complete:** no Launcher3 patch has been applied to a full Android 17 checkout; no Launcher3 Quickstep Soong build or emulator boot test has been performed. No AOSP image or bootable installer has been produced.
 
-## Required before a generic-PC boot image
-1. Collect hardware inventory from several Intel- and AMD-based PCs and review each report locally.
-2. Select and pin an AOSP release/manifest after checking target availability.
-3. Build and validate a PC kernel with the required Intel graphics, storage, input, audio and network drivers.
-4. Create a dedicated x86_64 device/product configuration and boot chain.
-5. Test UEFI and legacy boot from removable media without altering the Windows disk.
-6. Validate suspend/resume, graphics acceleration, Wi-Fi, audio, touchpad and external display.
-7. Only then package a tested installer image.
+## Required before a general-PC release
+1. Complete a full build from the selected BlissOS PC manifest and record `repo manifest -r`.
+2. Resolve Soong/product conflicts introduced by IceOS overlays and app modules.
+3. Produce a live UEFI image and validate its boot chain.
+4. Collect anonymized hardware inventories from multiple Intel- and AMD-based PCs.
+5. Test graphics acceleration, storage, USB, keyboard, touchpad, audio, Wi-Fi, Bluetooth, suspend/resume, and external displays on each device.
+6. Publish only per-component results supported by real test evidence.
+7. Only then package a non-destructive installer.
 
 ## Build resource requirements and guard
 
@@ -67,7 +67,7 @@ A staging helper now copies the eight Java app modules into `vendor/iceos/apps` 
 
 ## Registered x86_64 development product
 
-The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_x86_64.mk`. The staging helper copies this product into the AOSP tree and the build helper selects `iceos_x86_64-userdebug`. The product now includes a framework resource overlay enabling AOSP multi-window/desktop-windowing settings and the standard freeform-window feature XML. This enables early product-level integration of IceOS applications on the upstream generic x86_64 emulator configuration only. It is not a bare-metal general-PC device configuration.
+The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_x86_64.mk`. The staging helper copies this product into the AOSP tree and the build helper selects `iceos_x86_64-userdebug`. The product now includes a framework resource overlay enabling AOSP multi-window/desktop-windowing settings and the standard freeform-window feature XML. This enables early product-level integration of IceOS applications on the upstream generic x86_64 PC device configuration only. It is a PC-oriented device configuration, but still needs a full build and real-hardware validation.
 
 
 ## Unified build pipeline
