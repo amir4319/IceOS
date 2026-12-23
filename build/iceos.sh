@@ -17,7 +17,7 @@ Options:
   --jobs N           Parallel build/sync jobs (default: detected CPU count).
   --help             Show this help.
 
-Without --sync, the script requires an already initialized AOSP source tree.
+Without --sync, the script requires an already initialized generic PC source tree.
 It stages IceOS apps/product, builds iceos_x86_64-userdebug, validates system.img,
 and records a build manifest. This builds the generic PC product on the BlissOS/Android-x86 hardware base.
 USAGE
@@ -57,8 +57,8 @@ if (( DO_SYNC )); then
   AOSP_WORKSPACE="$WORKSPACE" SYNC_JOBS="$JOBS" \
     bash "$SCRIPT_DIR/fetch_aosp.sh" --sync
 elif [[ ! -f "$WORKSPACE/build/envsetup.sh" ]]; then
-  echo "ERROR: No initialized AOSP source tree at $WORKSPACE." >&2
-  echo "Run with --sync on a capable Linux host to download AOSP." >&2
+  echo "ERROR: No initialized generic PC source tree at $WORKSPACE." >&2
+  echo "Run with --sync on a capable Linux host to download the generic PC build tree." >&2
   exit 1
 fi
 
