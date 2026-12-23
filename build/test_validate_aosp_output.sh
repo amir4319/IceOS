@@ -24,5 +24,5 @@ mkdir -p "$TMP_ROOT/valid"
 printf 'test-image-placeholder\n' > "$TMP_ROOT/valid/system.img"
 bash "$VALIDATOR" "$TMP_ROOT/valid" >/dev/null
 
-echo "AOSP output validator tests passed."
+echo "Generic PC product output validator tests passed."
 echo "NOTE: The fixture is a placeholder, not a bootable Android image."
