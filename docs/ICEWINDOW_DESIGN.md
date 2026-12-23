@@ -10,6 +10,12 @@ The current `IceWindow` module is an application-level controller. It enumerates
 
 These requests are advisory. Android's system WindowManager decides whether split-screen or adjacent placement is allowed. Neither application can guarantee that another app appears in a particular region, force unsupported apps into multi-window, or create a persistent desktop taskbar.
 
+## AOSP desktop-windowing configuration
+
+The x86_64 product now stages a framework resource overlay that enables `config_supportsMultiWindow`, `config_isDesktopModeSupported`, and `config_enterDesktopByDefaultOnFreeformDisplay`, with an initial limit of eight active desktop tasks. Its product makefile also installs the standard `android.software.freeform_window_management` system feature declaration. This connects IceOS to AOSP's built-in freeform/desktop-windowing path rather than pretending an ordinary app can control system windows.
+
+This configuration is not yet verified by a full Soong/AOSP build or emulator boot. The effective behavior also depends on the selected AOSP release, display eligibility, memory classification, and framework support.
+
 ## Target desktop architecture
 
 A complete IceOS desktop environment is intended to have these separately testable layers:
@@ -38,4 +44,4 @@ A complete IceOS desktop environment is intended to have these separately testab
 
 ## Current limitations
 
-No AOSP WindowManager source has been patched yet. No privileged taskbar, floating-window compositor, guaranteed split-screen policy, bootable image, or T530 hardware support is implemented. The repository's current CI validates source and Java SDK compilation only.
+No AOSP WindowManager source has been patched yet. The x86_64 product now declares AOSP's standard freeform/desktop-windowing configuration, but it has not been built or boot-tested. No IceOS-specific privileged taskbar, custom window policy, bootable image, or T530 hardware support is implemented. The repository's current CI validates source and Java SDK compilation only.
