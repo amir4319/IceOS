@@ -42,3 +42,13 @@ user-provided base image, verifies its checksum, and adds the IceOS APK bundle.
 That image will initially be a customized Android distribution, not a pure
 AOSP build. ThinkPad T530 boot, graphics, Wi-Fi, suspend, and installer safety
 must be tested separately before calling it supported.
+
+## First successful APK build
+
+Verified on 2026-12-23:
+- Workflow: [IceOS App APK Build](https://github.com/amir4319/IceOS/actions/runs/51213278949)
+- Source commit: `671bd8457a3970b9b4f14c69b1a040c0c0c7b7c8`
+- Result: success; all eight debug APKs were collected and uploaded as artifact `IceOS-Apps-debug-671bd8457a3970b9b4f14c69b1a040c0c0c7b7c8`.
+- The downloaded ZIP was inspected: each APK contains an Android manifest, DEX bytecode, resources table, and debug signature metadata.
+
+This validates compilation and packaging only. No app installation/runtime test, AOSP build, ISO build, or ThinkPad hardware test has been completed.
