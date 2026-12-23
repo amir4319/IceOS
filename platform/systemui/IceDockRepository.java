@@ -92,7 +92,9 @@ public final class IceDockRepository implements AutoCloseable {
         Cursor cursor = resolver.query(PINS_URI,
                 new String[] { COLUMN_PACKAGE, COLUMN_POSITION },
                 null, null, null);
-        if (cursor == null) return new ArrayList<>();
+        if (cursor == null) {
+            throw new IllegalStateException("IceDock provider returned a null cursor");
+        }
         try {
             int packageColumn = cursor.getColumnIndex(COLUMN_PACKAGE);
             int positionColumn = cursor.getColumnIndex(COLUMN_POSITION);
