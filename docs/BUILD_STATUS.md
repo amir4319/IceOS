@@ -3,7 +3,7 @@
 ## Completed repository preparation
 - AOSP source initialization/download helper.
 - Linux build-host preflight script.
-- Generic x86_64 PC hardware inventory script (legacy filename retained).
+- Generic x86_64 PC hardware inventory script with a test that checks serial/MAC filtering.
 - CI checks for required files and shell syntax.
 - Reproducible AOSP x86_64 prototype build command.
 
@@ -37,7 +37,7 @@ The official Android 17 AOSP host requirements specify a 64-bit x86_64 Linux wor
 
 `build/host_preflight.sh` reports host resources. Its `--strict` mode returns a blocking error when architecture, RAM, or free disk space is below the published minimum. The unified pipeline, direct build helper, and explicit source-sync path invoke strict preflight before expensive work. This prevents accidental full sync/build attempts on low-resource machines. A report-only invocation remains available without `--strict`.
 
-The current GitHub Actions workflow performs lightweight repository validation only; it does not compile AOSP. AOSP sync/build should be run only on a suitable dedicated Linux workstation. Android 17's build process also documents read-only source-tree behavior; platform build changes must follow the branch's documented source-tree write rules.
+The current GitHub Actions workflow performs lightweight repository validation only; it does not compile AOSP. It now tests the generic PC hardware inventory script and verifies that serial numbers and MAC addresses are not included. AOSP sync/build should be run only on a suitable dedicated Linux workstation. Android 17's build process also documents read-only source-tree behavior; platform build changes must follow the branch's documented source-tree write rules.
 
 ## Safety
 No script in this repository formats disks, changes partitions, installs a bootloader or modifies Windows.
