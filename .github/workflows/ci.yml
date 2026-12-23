@@ -53,6 +53,7 @@ jobs:
           test -f README.md
           test -f docs/ARCHITECTURE.md
           test -f docs/T530_HARDWARE.md
+          test -f docs/PC_COMPATIBILITY.md
           test -f docs/BUILD_STATUS.md
           test -f docs/TEST_PLAN.md
           test -f build/fetch_aosp.sh
@@ -144,8 +145,10 @@ jobs:
         run: |
           grep -q "AOSP" README.md
           grep -q "x86_64" README.md
+          grep -q "mainstream x86_64 PCs" README.md
           grep -q "IceOS" docs/ARCHITECTURE.md
-          grep -q "ThinkPad T530" docs/T530_HARDWARE.md
+          grep -q "target retired" docs/T530_HARDWARE.md
+          grep -q "Intel or AMD" docs/PC_COMPATIBILITY.md
           grep -q "WindowManager" docs/ICEWINDOW_DESIGN.md
           grep -q "generic x86_64 development/emulator configuration" docs/BUILD_STATUS.md
           grep -q 'soong_namespace' apps/Android.bp
