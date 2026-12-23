@@ -45,7 +45,7 @@ These are not yet included in a product image, compiled against the AOSP tree, i
 
 CI now compiles the Java source of all eight app modules against the Android 35 SDK. This verifies Java/API compilation at the SDK level, but does not replace a Soong build inside AOSP.
 
-A staging helper now copies the eight Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. The product's own `device.mk` explicitly includes its desktop overlay and feature declaration; the staging helper copies these files without modifying upstream AOSP product files. The staging helper is covered by a temporary-tree integration test, but it has not yet been run against a complete initialized AOSP source tree.
+A staging helper now copies the eight Java app modules into `vendor/iceos/apps` inside an initialized AOSP source tree and generates a `PRODUCT_PACKAGES` makefile snippet. The product's own `device.mk` explicitly includes its desktop overlay and feature declaration; the staging helper copies these files without modifying upstream AOSP product files. The default manifest baseline is `android17-release`, matching the desktop-windowing resources checked against the Android 17 AOSP source. The staging helper is covered by a temporary-tree integration test, but it has not yet been run against a complete initialized AOSP source tree.
 
 
 ## Registered x86_64 development product
