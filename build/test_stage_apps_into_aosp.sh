@@ -56,6 +56,7 @@ grep -q 'user-owned content' "$TMP/aosp-unmanaged/vendor/iceos/KEEP_ME"
 
 # The device tree is outside vendor/iceos and must have its own ownership guard.
 cp -a "$TMP/aosp" "$TMP/aosp-device-unmanaged"
+rm -f "$TMP/aosp-device-unmanaged/device/iceos/x86_64/.iceos-managed-staging"
 mkdir -p "$TMP/aosp-device-unmanaged/device/iceos/x86_64"
 printf '%s\n' 'device-owned content' > "$TMP/aosp-device-unmanaged/device/iceos/x86_64/KEEP_ME"
 if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-device-unmanaged" >/dev/null 2>&1; then
