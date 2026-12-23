@@ -81,8 +81,8 @@ loop_replacement = """            if (hotseatItemInfos[i] == null && dockNextInd
                             existingIndex < mHotseatItems.size(); existingIndex++) {
                         ItemInfo existingItem = mHotseatItems.valueAt(existingIndex);
                         if (existingItem != null
-                                && dockPackage.equals(existingItem.getTargetPackage())
-                                && java.util.Objects.equals(dockItem.user, existingItem.user)) {
+                                && com.android.launcher3.iceos.IceDockHotseatMatcher
+                                        .isDuplicateForSameUser(dockItem, existingItem)) {
                             alreadyInHotseat = true;
                             break;
                         }
