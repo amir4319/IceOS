@@ -78,7 +78,7 @@ for relative in \
   TARGET="$SYMLINK_AOSP/$relative"
   mkdir -p "$OUTSIDE" "$(dirname "$TARGET")"
   ln -s "$OUTSIDE" "$TARGET"
-  printf '%s\\n' 'outside SystemUI sentinel' > "$OUTSIDE/KEEP_ME"
+  printf '%s\n' 'outside SystemUI sentinel' > "$OUTSIDE/KEEP_ME"
   if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$SYMLINK_AOSP" >/dev/null 2>&1; then
     echo "Integration unexpectedly accepted symlinked path: $relative" >&2
     exit 1
