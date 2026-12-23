@@ -268,6 +268,7 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {
                 label = packageName.equals("com.iceos.home") ? "Home" : packageName;
             }
+            final String dockLabel = label;
             Button item = new Button(this);
             item.setText(label);
             item.setAllCaps(false);
@@ -279,7 +280,7 @@ public class MainActivity extends Activity {
                 Intent target = launch;
                 item.setOnClickListener(v -> startSafely(target));
                 item.setOnLongClickListener(v -> {
-                    new AlertDialog.Builder(this).setTitle(label)
+                    new AlertDialog.Builder(this).setTitle(dockLabel)
                             .setItems(new String[]{"بازکردن عادی", "بازکردن کنار پنجرهٔ فعلی"},
                                     (dialog, which) -> {
                                         Intent launchIntent = new Intent(launch);
