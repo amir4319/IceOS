@@ -25,7 +25,7 @@ cat > "$TMP/bin/aapt" <<'AAPT'
 set -e
 [[ "$1" == "dump" && "$2" == "badging" ]]
 case "$(basename "$3")" in
-  duplicate.apk) pkg="com.iceos.demo" ;;
+  duplicate.apk) pkg="com.iceos.home" ;;
   *) pkg="com.iceos.$(basename "$3" .apk)" ;;
 esac
 printf "package: name='%s' versionCode='1' versionName='1'\n" "$pkg"
