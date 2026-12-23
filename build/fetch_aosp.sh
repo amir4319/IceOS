@@ -50,11 +50,6 @@ if ! [[ "$SYNC_JOBS" =~ ^[1-9][0-9]*$ ]]; then
   exit 2
 fi
 
-if [[ "$SYNC_MODE" == "yes" ]]; then
-  SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-  bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$WORKSPACE"
-fi
-
 mkdir -p "$WORKSPACE"
 cd "$WORKSPACE"
 
@@ -78,6 +73,8 @@ if [[ "$SYNC_MODE" == "ask" ]]; then
 fi
 
 if [[ "$SYNC_MODE" == "yes" ]]; then
+  SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+  bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$WORKSPACE"
   echo "Starting AOSP sync with $SYNC_JOBS jobs. This may require substantial disk space and bandwidth."
   repo sync -c -j"$SYNC_JOBS"
   echo "AOSP source synchronization completed."
