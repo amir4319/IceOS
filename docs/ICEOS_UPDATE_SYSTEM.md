@@ -50,6 +50,7 @@ Stable, Beta and Developer Preview channels are selectable in IceSettings. Each 
 - Added Android `ACTION_VIEW` / `ACTION_SEND` entry points for local ZIP/octet-stream bundles, plus an in-app document picker.
 - Added streamed SHA-256 calculation with an 8 GiB inspection ceiling; file bytes are not loaded into memory as a whole.
 - Added `IceUpdater` to `PRODUCT_PACKAGES` in the IceOS x86_64 product.
+- Added direct IceUpdater launch entries in IceSettings, IceExplorer and IceControlCenter; the updater also declares a launcher activity.
 - The app explicitly reports that signature, product/source compatibility and installation are not yet verified. It does not write partitions, invoke update_engine, or execute bundle content.
 
 ### Not implemented / not supported yet
@@ -57,7 +58,7 @@ Stable, Beta and Developer Preview channels are selectable in IceSettings. Each 
 - Bounded signed-manifest parsing, product/architecture/source-build/downgrade policy.
 - Privileged updater service, policy/permission integration and progress IPC.
 - update_engine or recovery backend for the actual PC partition layout.
-- Global shortcuts in Settings, Explorer, Control Center, Home, notifications and desktop.
+- Global shortcuts in Home, notifications and desktop; only Settings, Explorer and Control Center currently have direct in-app shortcuts.
 - Signed full/incremental payload generation, rollback, recovery and end-to-end QEMU update test.
 
 ## Product integration gates
