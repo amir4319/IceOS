@@ -246,7 +246,7 @@ jobs:
           grep -q 'path.addRect' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'path.addOval' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'switchPage(pageIndex)' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
-          grep -q 'resetDocument()' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
+          grep -q 'resetDocument(data.getData().toString())' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           grep -q 'ACTION_CREATE_DOCUMENT' apps/IcePDF/src/com/iceos/pdf/MainActivity.java
           python3 -c 'import xml.etree.ElementTree as ET; ET.parse("apps/IceWindow/AndroidManifest.xml")'
           grep -q 'name: "IceWindow"' apps/IceWindow/Android.bp
