@@ -13,3 +13,11 @@ Configurable IceOS shortcut bar prototype.
 - Uses a horizontally scrollable, compact desktop-style layout.
 
 The current implementation is a standalone activity. It is not a persistent system overlay, taskbar service, or Android recent-tasks switcher. Those require additional platform integration and target-device testing. No app is installed or removed by pinning/unpinning; only the shortcut list changes.
+
+
+## Platform taskbar state bridge
+
+- `DockStateProvider` exposes the ordered pinned package list at `content://com.iceos.dock.provider/pins`.
+- The provider is read-only and requires the signature-level permission `com.iceos.permission.READ_DOCK_STATE`; the intended future SystemUI consumer must be signed with the same platform certificate.
+- Rows contain only `package_name` and `position`. The provider does not expose app data, launch arbitrary activities, or accept writes.
+- This is a data bridge only. It does not create a persistent taskbar or provide running-task control; those remain platform-side AOSP work.
