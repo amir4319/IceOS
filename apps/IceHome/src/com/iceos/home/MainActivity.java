@@ -224,10 +224,12 @@ public class MainActivity extends Activity {
         try {
             dockWorker.execute(() -> {
                 LinkedHashSet<String> pins = new LinkedHashSet<>();
+                boolean providerAvailable = false;
                 try (Cursor cursor = getContentResolver().query(
                         DOCK_PINS_URI, new String[]{"package_name", "position"},
                         null, null, "position ASC")) {
                     if (cursor != null) {
+                        providerAvailable = true;
                         int packageColumn = cursor.getColumnIndex("package_name");
                         if (packageColumn >= 0) {
                             while (cursor.moveToNext()) {
@@ -239,9 +241,9 @@ public class MainActivity extends Activity {
                 } catch (SecurityException | IllegalArgumentException | IllegalStateException ignored) {
                     // Provider may be absent on a standalone build.
                 }
-                List<String> result = pins.isEmpty()
-                        ? java.util.Arrays.asList(DEFAULT_DOCK_PINS)
-                        : new ArrayList<>(pins);
+                List<String> result = providerAvailable
+                        ? new ArrayList<>(pins)
+                        : java.util.Arrays.asList(DEFAULT_DOCK_PINS);
                 mainHandler.post(() -> {
                     if (!isFinishing() && dockRow != null) renderDockPins(result);
                 });
