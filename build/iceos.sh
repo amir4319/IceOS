@@ -69,7 +69,7 @@ AOSP_WORKSPACE="$WORKSPACE" BUILD_JOBS="$JOBS" \
 
 AOSP_WORKSPACE="$WORKSPACE" \
   bash "$SCRIPT_DIR/record_build_manifest.sh" \
-  "$WORKSPACE/out/target/product/generic_x86_64"
+  "$WORKSPACE/out/target/product/x86_64_tablet"
 
 echo
 echo "IceOS generic x86_64 PC build pipeline completed."
