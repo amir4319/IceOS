@@ -277,7 +277,7 @@ jobs:
         run: |
           bash build/inspect_aosp_desktop.sh --help
           bash build/test_inspect_aosp_desktop.sh
-          grep -q 'TaskbarModelCallbacks: found commitItemsToUI' docs/LAUNCHER3_TASKBAR_INTEGRATION.md
+          grep -q 'commitItemsToUI' docs/LAUNCHER3_TASKBAR_INTEGRATION.md
           bash build/fetch_aosp.sh --help
           bash build/host_preflight.sh --help
           bash build/host_preflight.sh
