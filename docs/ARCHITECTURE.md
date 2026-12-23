@@ -1,68 +1,65 @@
-IceOS Architecture
+# IceOS Architecture
 
-1. Project Overview
+## 1. Project overview
 
-IceOS is an AOSP-based desktop operating system designed for x86_64 computers.
+IceOS is an AOSP-based desktop operating-system project targeting mainstream x86_64 personal computers with Intel or AMD processors.
 
-2. Core Platform
+## 2. Core platform
 
 - Android Open Source Project (AOSP)
 - x86_64 architecture
-- Linux kernel adapted for PC hardware
+- PC-oriented Linux kernel and driver integration (not yet implemented)
 - Android application compatibility
 
-3. Hardware Targets
+## 3. Hardware scope
 
-Initial reference device:
+The target is a broad range of desktops, laptops, mini PCs, and virtual machines—not a specific ThinkPad or other single model.
 
-- Lenovo ThinkPad T530
-- Intel Core i5
-- Intel HD Graphics 4000
-- 4 GB RAM
-- 256 GB SSD
+Initial compatibility work prioritizes:
+- UEFI boot on standard x86_64 systems
+- Intel and AMD CPUs
+- Intel/AMD integrated graphics with a safe fallback display mode
+- SATA/AHCI, NVMe, USB storage and common USB input
+- Common Ethernet, Wi-Fi, Bluetooth, and HDA/USB audio devices
 
-Future targets:
+Hardware support remains unverified until each component passes the test matrix in [PC_COMPATIBILITY.md](PC_COMPATIBILITY.md). Discrete GPUs, legacy BIOS, suspend/resume, and unusual wireless chipsets require separate validation.
 
-- Intel x86_64
-- AMD x86_64
-- Desktop computers and laptops
+## 4. System components
 
-4. System Components
+- IceHome: home screen and launcher
+- IceDesktop: desktop environment
+- IceDock: application dock
+- IceExplorer: file manager
+- IceSettings: system settings
+- IceControl Center: quick settings
+- IceNotification: notification center
+- IceWindow: multi-window launch controller prototype
+- IceInstaller: graphical installer (planned)
+- IceRecovery: recovery environment (planned)
+- IceUpdate: system updates (planned)
+- IceDriver Center: driver management (planned)
 
-- IceHome: Home screen and launcher
-- IceDesktop: Desktop environment
-- IceDock: Application dock
-- IceExplorer: File manager
-- IceSettings: System settings
-- IceControl Center: Quick settings
-- IceNotification: Notification center
-- IceWindow: Multi-window launch controller prototype; full privileged WindowManager integration remains planned
-- IceInstaller: Graphical installer
-- IceRecovery: Recovery environment
-- IceUpdate: System updates
-- IceDriver Center: Driver management
+## 5. Build infrastructure
 
-5. Build Infrastructure
-
-- GitHub for source management
-- GitHub Actions for lightweight validation
-- Dedicated Linux cloud build host planned
+- GitHub source management and lightweight CI
 - AOSP source synchronization
 - Reproducible build metadata
+- Generic x86_64 emulator product for early development
+- A real PC kernel, bootable live image, and installer remain future work
 
-6. Boot and Installation
+## 6. Boot and installation
 
-- UEFI support planned
+- UEFI first
 - Legacy BIOS support to be investigated
-- Dual boot with Windows
+- Dual boot and existing-OS preservation are design requirements
 - Partition changes require explicit confirmation
+- Live USB testing must precede installation
 
-7. Graphics
+## 7. Graphics and devices
 
-Intel HD Graphics 4000 is the first graphics target.
-Graphics acceleration and driver compatibility must be verified before release.
+Intel and AMD integrated graphics are the first compatibility focus. GPU acceleration, storage, network, audio, input, power management, and external display support must be verified across multiple hardware families before release.
 
-8. Security
+## 8. Security
 
 - Android permission model
 - Optional root configuration
@@ -70,6 +67,6 @@ Graphics acceleration and driver compatibility must be verified before release.
 - Secure update verification
 - Recovery and rollback mechanisms
 
-9. Development Status
+## 9. Development status
 
-Architecture specification only. Hardware integration, kernel adaptation, and bootable image generation remain future tasks.
+The repository contains application prototypes and an AOSP generic x86_64 emulator development product. It does not yet contain a complete PC kernel/driver bundle, bare-metal boot chain, live ISO, or installer.
