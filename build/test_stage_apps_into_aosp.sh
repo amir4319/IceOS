@@ -22,6 +22,8 @@ bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp"
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp"
 
 test -f "$TMP/aosp/vendor/iceos/apps/Android.bp"
+test -f "$TMP/aosp/vendor/iceos/platform/systemui/IceDockRepository.java"
+cmp "$REPO_ROOT/platform/systemui/IceDockRepository.java" "$TMP/aosp/vendor/iceos/platform/systemui/IceDockRepository.java"
 
 for app in IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow; do
   test -f "$TMP/aosp/vendor/iceos/apps/$app/Android.bp"
