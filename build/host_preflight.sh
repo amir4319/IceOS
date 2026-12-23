@@ -65,7 +65,12 @@ fi
 echo
 echo "Required tools:"
 for tool in git curl python3 make gcc g++ repo git-lfs rustup rustc cargo; do
-  if command -v "$tool" >/dev/null 2>&1; then echo "[OK] $tool"; else echo "[MISSING] $tool"; fi
+  if command -v "$tool" >/dev/null 2>&1; then
+    echo "[OK] $tool"
+  else
+    echo "[MISSING] $tool"
+    READY=0
+  fi
 done
 
 # The current BlissOS xylobium-x86 build documentation requires Rust via rustup
