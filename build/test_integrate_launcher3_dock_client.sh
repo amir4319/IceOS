@@ -85,6 +85,7 @@ cmp "$ROOT/platform/launcher3/IceDockTaskbarPinController.java" "$CONTROLLER_DES
 TASKBAR_CALLBACKS="$LAUNCHER/quickstep/src/com/android/launcher3/taskbar/TaskbarModelCallbacks.java"
 grep -q 'mIceDockController.start();' "$TASKBAR_CALLBACKS"
 grep -q 'dockNextIndex' "$TASKBAR_CALLBACKS"
+grep -q 'hotseatItemInfos\[i\]\.cellX = i' "$TASKBAR_CALLBACKS"
 grep -q 'closeOnDestroy(mIceDockController)' "$TASKBAR_CALLBACKS"
 
 python3 - "$LAUNCHER/quickstep/AndroidManifest.xml" <<'PY'
