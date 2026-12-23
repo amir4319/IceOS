@@ -95,8 +95,12 @@ script and covered by its fixture test. The guarded integration script now patch
 instance, resolves the process user with `UserHandle.getUserHandleForUid(Process.myUid())`,
 registers controller cleanup through Launcher3's `SafeCloseable` lifecycle contract,
 and places IceDock items into free hotseat slots after persisted pins but before
-predictions. Duplicate packages already persisted in the hotseat are skipped. A fixture
-test checks these patch points and rerun safety. The patch is source-level integration;
+predictions. Duplicate entries already persisted in the hotseat are skipped only when both
+the target package and Android user/profile match the IceDock item. This preserves
+the ability to pin the same package independently in personal and managed profiles.
+The integration fixture asserts the profile-aware comparison and the Java compile
+fixture models Launcher3's user field. A fixture test checks these patch points and
+rerun safety. The patch is source-level integration;
 a full Launcher3/Soong compile and device runtime validation are still required.
 
 ## Why this replaces the first design
