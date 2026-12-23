@@ -18,6 +18,7 @@ USAGE
 }
 
 AOSP_ROOT=""
+PC_DEVICE=""
 while (($#)); do
   case "$1" in
     --aosp-root)
@@ -38,6 +39,7 @@ while (($#)); do
 done
 
 [[ -n "$AOSP_ROOT" ]] || { echo "--aosp-root is required" >&2; exit 2; }
+PC_DEVICE="$AOSP_ROOT/device/generic/x86_64_tablet"
 [[ -f "$AOSP_ROOT/build/envsetup.sh" ]] || {
   echo "Not an initialized AOSP source tree: $AOSP_ROOT" >&2
   exit 1
@@ -55,7 +57,6 @@ DEST_APPS="$DEST_ROOT/apps"
 DEST_PRODUCTS="$DEST_ROOT/products"
 DEST_LAUNCHER3="$DEST_ROOT/platform/launcher3"
 DEST_DEVICE="$AOSP_ROOT/device/iceos/x86_64"
-PC_DEVICE="$AOSP_ROOT/device/generic/x86_64_tablet"
 
 APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow)
 [[ -f "$SOURCE_ROOT/apps/Android.bp" ]] || {
