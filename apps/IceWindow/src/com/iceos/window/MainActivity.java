@@ -5,6 +5,8 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.SharedPreferences;
+import android.view.KeyEvent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -29,7 +31,7 @@ import java.util.List;
 public class MainActivity extends Activity {
     private LinearLayout appList;
     private TextView status;
-    private List<ResolveInfo> launchableApps = new ArrayList<>();
+    private List<ResolveInfo> launchableApps = new ArrayList<>();\n    private static final String PREFS = "ice_window";\n    private static final String KEY_ADJACENT = "prefer_adjacent";\n    private Button modeButton;
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
