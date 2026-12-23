@@ -46,6 +46,8 @@ jobs:
           java -cp /tmp/iceos-pin-test IceDockPinOrderTest
           javac -source 8 -target 8 -d /tmp/iceos-pin-test platform/launcher3/IceDockPinMerge.java build/tests/IceDockPinMergeTest.java
           java -cp /tmp/iceos-pin-test IceDockPinMergeTest
+          javac -source 8 -target 8 -d /tmp/iceos-pin-test platform/launcher3/IceDockHotseatMatcher.java build/test_launcher3_dock_profile_matcher.sh
+          bash build/test_launcher3_dock_profile_matcher.sh
           bash build/test_launcher3_dock_java_compile.sh
 
       - name: Check required project files
@@ -108,6 +110,8 @@ jobs:
           test -f platform/launcher3/IceDockPinOrder.java
           test -f platform/launcher3/IceDockActivityResolver.java
           test -f platform/launcher3/IceDockPinMerge.java
+          test -f platform/launcher3/IceDockHotseatMatcher.java
+          test -f build/test_launcher3_dock_profile_matcher.sh
           test -f build/tests/IceDockPinMergeTest.java
           test -f build/tests/IceDockPinOrderTest.java
           test -f platform/systemui/IceDockTaskbarView.java
@@ -295,6 +299,7 @@ jobs:
           bash -n build/integrate_launcher3_dock_client.sh
           bash -n build/test_integrate_launcher3_dock_client.sh
           bash -n build/test_launcher3_dock_java_compile.sh
+          bash -n build/test_launcher3_dock_profile_matcher.sh
           bash -n build/build_aosp_x86_64.sh
 
       - name: Validate helper command interfaces
@@ -316,6 +321,7 @@ jobs:
           bash build/test_integrate_systemui_dock_client.sh
           bash build/test_integrate_systemui_startable.sh
           bash build/test_integrate_launcher3_dock_client.sh
+          bash build/test_launcher3_dock_profile_matcher.sh
           bash build/test_validate_aosp_output.sh
 
       - name: Report success
