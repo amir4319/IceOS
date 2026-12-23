@@ -1,0 +1,73 @@
+name: Customize Android 17 PC base for IceOS
+
+on:
+  push:
+    branches: [iceos/android17-base-customization]
+    paths:
+      - ".github/workflows/iceos-android17-customize.yml"
+      - "build/customize_android17_iso.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iceos-android17-customize
+  cancel-in-progress: false
+
+jobs:
+  customize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout IceOS
+        uses: actions/checkout@v4
+
+      - name: Install ISO tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso squashfs-tools
+
+      - name: Download and verify Android 17 PC base
+        env:
+          ISO_URL: https://download.capivapp.com.br/ISO/lineageos-pc-latest.iso
+          EXPECTED_SHA256: cf382f1663ecb2fb4ab7200537f5b6672917cdf3b2b7689b0f601f4533598d4c
+        run: |
+          set -Eeuo pipefail
+          curl --fail --location --retry 4 --retry-all-errors "$ISO_URL" -o "$RUNNER_TEMP/android17-base.iso"
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/android17-base.iso" | sha256sum --check
+          test "$(stat -c %s "$RUNNER_TEMP/android17-base.iso")" -gt 1000000000
+
+      - name: Inspect, apply safe boot-media branding, and validate
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/iso-tree" "$RUNNER_TEMP/iceos-patch"
+          xorriso -indev "$RUNNER_TEMP/android17-base.iso" -report_el_torito plain 2>&1 | tee "$RUNNER_TEMP/iceos-patch/base-boot-report.txt"
+          xorriso -osirrox on -indev "$RUNNER_TEMP/android17-base.iso" -extract / "$RUNNER_TEMP/iso-tree"
+          find "$RUNNER_TEMP/iso-tree" -type f -print | sort > "$RUNNER_TEMP/iceos-patch/iso-file-list.txt"
+          find "$RUNNER_TEMP/iso-tree" -type f \( -iname 'grub.cfg' -o -iname 'menu.lst' -o -iname 'isolinux.cfg' -o -iname 'syslinux.cfg' \) -print > "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
+          test -s "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
+          while IFS= read -r cfg; do
+            grep -Iq . "$cfg" || continue
+            sed -i -E 's/LineageOS/IceOS/g; s/LINEAGE_PC/ICEOS_PC/g; s/lineage-pc/IceOS-PC/g' "$cfg"
+          done < "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
+          xorriso -indev "$RUNNER_TEMP/android17-base.iso" -outdev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -boot_image any replay -volid ICEOS_PC
+          while IFS= read -r cfg; do
+            grep -Iq . "$cfg" || continue
+            rel="${cfg#"$RUNNER_TEMP/iso-tree"}"
+            xorriso -indev "$RUNNER_TEMP/android17-base.iso" -outdev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -boot_image any replay -map "$cfg" "$rel" -commit
+          done < "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
+          xorriso -indev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -report_el_torito plain 2>&1 | tee "$RUNNER_TEMP/iceos-patch/custom-boot-report.txt"
+          xorriso -indev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -pvd_info 2>&1 | tee "$RUNNER_TEMP/iceos-patch/custom-volume-report.txt"
+          sha256sum "$RUNNER_TEMP/IceOS-Android17-PC.iso" | tee "$RUNNER_TEMP/iceos-patch/custom-iso-sha256.txt"
+          stat -c 'ISO bytes: %s' "$RUNNER_TEMP/IceOS-Android17-PC.iso" | tee "$RUNNER_TEMP/iceos-patch/custom-iso-size.txt"
+          echo "Base Android system image payload is preserved; only boot-media labels/config text and ISO volume ID are changed." | tee "$RUNNER_TEMP/iceos-patch/scope.txt"
+
+      - name: Upload small customization evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IceOS-Android17-customization-evidence
+          path: ${{ runner.temp }}/iceos-patch/
+          if-no-files-found: warn
+          retention-days: 7
