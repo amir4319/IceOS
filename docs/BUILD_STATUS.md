@@ -8,7 +8,7 @@
 - Reproducible AOSP x86_64 prototype build command.
 
 ## Current milestone: source-build preparation
-The build scripts now initialize the BlissOS `xylobium-x86` manifest and stage IceOS modules into a product layered on `device/generic/x86_64_tablet`. This upstream PC tree includes x86 kernel, firmware, Mesa/DRM, and PC device integrations. The full IceOS build and bootable image have not yet been validated.
+The build scripts now initialize the BlissOS `xylobium-x86` manifest and stage IceOS modules into a product layered on `device/generic/x86_64_tablet`. This upstream PC tree includes x86 kernel, firmware, Mesa/DRM, and PC device integrations. The full IceOS build and bootable image have not yet been validated. The upstream BlissOS project currently reports that public image publishing is paused while its new-tree builders, storage, mirrors, documentation, and testing are completed; therefore an upstream ISO target or release date must not be assumed.
 
 ## Taskbar integration progress
 
@@ -33,7 +33,7 @@ Android 17's persistent desktop taskbar is implemented in Launcher3 Quickstep, n
 
 ## Build resource requirements and guard
 
-The selected BlissOS PC source tree recommends a 64-bit x86_64 Linux workstation with at least 64 GB RAM and roughly 500 GB or more of fast free storage for checkout and build output. Its current build documentation also requires Rust installed through rustup, including the `x86_64-linux-android` and `i686-linux-android` standard-library targets used by Mesa. This is a conservative planning guard for this larger PC tree, not a requirement for running the finished OS. See the [BlissOS PC build instructions](https://github.com/BlissOS/platform_manifest/tree/xylobium-x86).
+The selected BlissOS PC source tree recommends a 64-bit x86_64 Linux workstation with at least 64 GB RAM and roughly 500 GB or more of fast free storage for checkout and build output. Its current build documentation also requires Rust installed through rustup, including `cargo-ndk`, `bindgen`, `cbindgen`, and the `x86_64-linux-android` and `i686-linux-android` standard-library targets used by Mesa. This is a conservative planning guard for this larger PC tree, not a requirement for running the finished OS. See the [BlissOS PC build instructions](https://github.com/BlissOS/platform_manifest/tree/xylobium-x86).
 
 `build/host_preflight.sh` reports host resources and required build tools. Its `--strict` mode returns a blocking error when architecture, RAM, free disk space, required tools, or Rust Android targets are missing. The unified pipeline, direct build helper, and explicit source-sync path invoke strict preflight before expensive work. This prevents accidental full sync/build attempts on low-resource machines. A report-only invocation remains available without `--strict`.
 
