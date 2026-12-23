@@ -188,7 +188,7 @@ jobs:
           grep -q 'name: "IceWindow"' apps/IceWindow/Android.bp
           grep -q 'package="com.iceos.window"' apps/IceWindow/AndroidManifest.xml
           grep -q 'FLAG_ACTIVITY_LAUNCH_ADJACENT' apps/IceWindow/src/com/iceos/window/MainActivity.java
-          grep -q 'queryIntentActivities' apps/IceWindow/src/com/iceos/window/MainActivity.java
+          grep -q 'queryIntentActivities' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'KEY_ADJACENT' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'togglePreferredMode()' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'launch(selected, isAdjacentPreferred())' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_M' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_9' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'Alt+1' apps/IceWindow/README.md
 
       - name: Validate shell scripts
         run: |
