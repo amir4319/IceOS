@@ -39,6 +39,7 @@ while (($#)); do
 done
 
 [[ -n "$AOSP_ROOT" ]] || { echo "--aosp-root is required" >&2; exit 2; }
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PC_DEVICE="$AOSP_ROOT/device/generic/x86_64_tablet"
 [[ -f "$AOSP_ROOT/build/envsetup.sh" ]] || {
   echo "Not an initialized source tree: $AOSP_ROOT" >&2
@@ -50,7 +51,7 @@ PC_DEVICE="$AOSP_ROOT/device/generic/x86_64_tablet"
   exit 1
 }
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+bash "$SCRIPT_DIR/verify_pc_source.sh" --aosp-root "$AOSP_ROOT"
 SOURCE_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DEST_ROOT="$AOSP_ROOT/vendor/iceos"
 DEST_APPS="$DEST_ROOT/apps"
