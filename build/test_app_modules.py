@@ -88,6 +88,15 @@ def main():
                           "KeyEvent.KEYCODE_9", "FLAG_ACTIVITY_LAUNCH_ADJACENT"):
                 require(token in java, f"IceWindow: missing control {token}")
 
+        if module in ("IceDock", "IceWindow"):
+            readme_path = folder / "README.md"
+            require(readme_path.is_file(), f"{module}: README missing")
+            readme = readme_path.read_text(encoding="utf-8")
+            require("\\\\n" not in readme,
+                    f"{module}: README contains literal escaped newline")
+            require(readme.count("Alt+1") <= 1,
+                    f"{module}: duplicate Alt+1 documentation")
+
         print(f"PASS {module} ({package})")
 
     print(f"Validated {len(APPS)} IceOS Android app modules.")
