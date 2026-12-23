@@ -74,15 +74,23 @@ loop_anchor = """            if (hotseatItemInfos[i] == null && predictionNextIn
             }"""
 loop_replacement = """            if (hotseatItemInfos[i] == null && dockNextIndex < mIceDockItems.size()) {
                 ItemInfo dockItem = mIceDockItems.get(dockNextIndex++);
-                String dockPackage = dockItem.getTargetPackage();
                 boolean alreadyInHotseat = false;
-                if (dockPackage != null) {
-                    for (int existingIndex = 0;
-                            existingIndex < mHotseatItems.size(); existingIndex++) {
-                        ItemInfo existingItem = mHotseatItems.valueAt(existingIndex);
-                        if (existingItem != null
-                                && com.android.launcher3.iceos.IceDockHotseatMatcher
-                                        .isDuplicateForSameUser(dockItem, existingItem)) {
+                for (int existingIndex = 0;
+                        existingIndex < mHotseatItems.size(); existingIndex++) {
+                    ItemInfo existingItem = mHotseatItems.valueAt(existingIndex);
+                    if (existingItem != null
+                            && com.android.launcher3.iceos.IceDockHotseatMatcher
+                                    .isDuplicateForSameUser(dockItem, existingItem)) {
+                        alreadyInHotseat = true;
+                        break;
+                    }
+                }
+                // Predictions are appended after IceDock pins. Skip a pin already
+                // represented by the prediction list to avoid showing it twice.
+                if (!alreadyInHotseat) {
+                    for (ItemInfo predictedItem : mPredictedItems) {
+                        if (com.android.launcher3.iceos.IceDockHotseatMatcher
+                                .isDuplicateForSameUser(dockItem, predictedItem)) {
                             alreadyInHotseat = true;
                             break;
                         }
