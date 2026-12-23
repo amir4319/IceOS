@@ -104,10 +104,12 @@ This validates repository scripts and Java compilation against Android SDK APIs 
 
 
 
-## AOSP build and PC ISO test launch
+## AOSP build and PC ISO pipeline
 
-The full build has not been started in this ChatGPT session because no connected Linux build host with the required 64 GB RAM, 500 GB free workspace, and toolchain is available. The user's previously reported 4 GB Windows PC cannot run the selected full source build. No paid cloud machine has been provisioned.
+The exact xylobium-x86 ISO chain has now been inspected: the pinned manifest includes `Ananda-Aropa/bootable_aaropa` at `bootable/aaropa`. Its `Android.mk` defines the `iso_img` target and constructs the hybrid BIOS/UEFI ISO using the upstream GRUB/EFI boot assets. IceOS now has `build/build_pc_iso.sh`, which stages the product, fetches the Ananda-Aropa installer assets, applies guarded local IceOS media labels, runs `lunch iceos_x86_64-userdebug` and `m iso_img`, then validates and hashes the resulting ISO.
 
-The repository now has a dedicated ISO structural gate at `build/validate_pc_iso.sh`, with fixture coverage in `build/test_validate_pc_iso.sh` and CI integration. It requires a real ISO9660 image, a readable El Torito boot catalog, and the UEFI fallback loader. See [PC ISO testing](PC_ISO_TESTING.md).
+The ISO validator checks the ISO9660 format and both BIOS and UEFI El Torito entries, matching the inspected upstream recipe. It does not claim that the ISO boots.
 
-**Important gap:** the current `build/iceos.sh` produces and validates the AOSP product output (including `system.img`); it does not yet create a bootable PC ISO. The exact upstream BlissOS xylobium-x86 ISO packaging process must be inspected after source sync. A generic ISO wrapper must not be used in place of the upstream PC boot chain. QEMU and physical-device boot tests remain pending; no ISO or successful boot is claimed.
+The pipeline and its argument guards pass GitHub Actions CI. Latest verified run: [IceOS CI](https://github.com/amir4319/IceOS/actions/runs/51272105798), commit `8cf55cb458618aae005ecf501c6c2e3549b54fb7` (success). The documentation-only follow-up is also being checked by CI.
+
+**Actual build blocker:** GitHub-hosted CI reported 15 GiB RAM and 86 GiB free disk, below the strict 64 GiB RAM / 500 GiB free-disk guard. The user's previously reported Windows PC has 4 GiB RAM. No connected capable Linux host or paid cloud machine is available in this session. Therefore full source sync, AOSP compilation, ISO generation, QEMU boot, and physical-PC testing have not yet run. No ISO artifact is claimed.
