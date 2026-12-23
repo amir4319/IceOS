@@ -63,6 +63,8 @@ jobs:
           test -f docs/ARCHITECTURE.md
           test -f docs/T530_HARDWARE.md
           test -f docs/PC_COMPATIBILITY.md
+          test -f docs/WINDOWS_DEVELOPMENT.md
+          test -f build/create_remote_build_handoff.ps1
           test -f docs/BUILD_STATUS.md
           test -f docs/BUILD_16GB.md
           test -f docs/TEST_PLAN.md
@@ -399,6 +401,15 @@ jobs:
         shell: pwsh
         run: |
           ./build/collect_pc_hardware_windows.ps1 -OutputPath ./iceos-ci-hardware-report.txt
+          ./build/create_remote_build_handoff.ps1 -OutputPath ./iceos-ci-handoff.json
+          $handoff = Get-Content ./iceos-ci-handoff.json -Raw | ConvertFrom-Json
+          if ($handoff.product -ne "iceos_x86_64-userdebug" -or $handoff.build_target -ne "iso_img" -or $handoff.architecture -ne "x86_64") {
+            throw "Remote build handoff manifest has incorrect target metadata."
+          }
+          if ($handoff.secrets_included -ne $null) { throw "Unexpected top-level secrets flag." }
+          if ($handoff.safety.secrets_included -ne $false -or $handoff.safety.writes_to_local_disks -ne $false) {
+            throw "Remote build handoff safety metadata is incorrect."
+          }
           if (-not (Test-Path ./iceos-ci-hardware-report.txt)) {
             throw "Hardware inventory report was not created."
           }
