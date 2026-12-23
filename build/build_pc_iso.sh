@@ -29,7 +29,7 @@ Options:
 
 Profiles:
   standard                  Conservative 64 GiB RAM host guard.
-  16gb                      Best-effort: 14 GiB visible RAM + 24 GiB swap, one build job.
+  16gb                      Best-effort: 12 GiB visible RAM + 24 GiB swap, one build job.
                             May still fail or be very slow on a 16 GB computer.
 
 This is a full source build. The command does not partition or write to any attached disk.
