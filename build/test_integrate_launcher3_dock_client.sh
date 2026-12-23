@@ -36,6 +36,7 @@ bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/aosp"
 DEST="$LAUNCHER/quickstep/src/com/android/launcher3/iceos/IceDockRepository.java"
 test -f "$DEST"
 cmp "$ROOT/platform/launcher3/IceDockRepository.java" "$DEST"
+grep -A8 'name: "Launcher3QuickStep"' "$LAUNCHER/Android.bp" | grep -q 'certificate: "platform"'
 ORDER_DEST="$LAUNCHER/quickstep/src/com/android/launcher3/iceos/IceDockPinOrder.java"
 test -f "$ORDER_DEST"
 cmp "$ROOT/platform/launcher3/IceDockPinOrder.java" "$ORDER_DEST"
@@ -56,6 +57,23 @@ before="$(sha256sum "$LAUNCHER/quickstep/AndroidManifest.xml" | cut -d' ' -f1)"
 bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/aosp"
 after="$(sha256sum "$LAUNCHER/quickstep/AndroidManifest.xml" | cut -d' ' -f1)"
 test "$before" = "$after"
+bp_before="$(sha256sum "$LAUNCHER/Android.bp" | cut -d' ' -f1)"
+bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/aosp"
+bp_after="$(sha256sum "$LAUNCHER/Android.bp" | cut -d' ' -f1)"
+test "$bp_before" = "$bp_after"
+
+# A conflicting certificate must be rejected before any manifest or source mutation.
+CONFLICT="$TMP/conflict/packages/apps/Launcher3"
+mkdir -p "$CONFLICT/quickstep"
+sed 's/name: "Launcher3QuickStep"/name: "Launcher3QuickStep", certificate: "release"/' \
+  "$LAUNCHER/Android.bp" > "$CONFLICT/Android.bp"
+cp "$LAUNCHER/quickstep/AndroidManifest.xml" "$CONFLICT/quickstep/AndroidManifest.xml"
+if bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/conflict" >/dev/null 2>&1; then
+  echo "Integration unexpectedly accepted a conflicting Launcher3 certificate" >&2
+  exit 1
+fi
+cmp "$LAUNCHER/quickstep/AndroidManifest.xml" "$CONFLICT/quickstep/AndroidManifest.xml"
+test ! -d "$CONFLICT/quickstep/src"
 
 # Unsupported Quickstep source layouts must be rejected before mutation.
 BAD="$TMP/unsupported/packages/apps/Launcher3"
