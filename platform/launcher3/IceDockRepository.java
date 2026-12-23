@@ -58,8 +58,13 @@ public final class IceDockRepository implements AutoCloseable {
     public void start() {
         if (closed) throw new IllegalStateException("repository is closed");
         if (started) return;
-        resolver.registerContentObserver(PINS_URI, false, observer);
-        started = true;
+        try {
+            resolver.registerContentObserver(PINS_URI, false, observer);
+            started = true;
+        } catch (SecurityException | IllegalArgumentException exception) {
+            notifyUnavailable();
+            return;
+        }
         reload();
     }
 
