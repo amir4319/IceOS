@@ -19,8 +19,13 @@ The build script now stages IceOS modules and the product configuration, then ta
 6. Validate suspend/resume, graphics acceleration, Wi-Fi, audio, touchpad and external display.
 7. Only then package a tested installer image.
 
-## Build resource warning
-AOSP builds require a capable Linux host, substantial RAM, disk space and a stable connection. Do not run a full source sync/build on the ThinkPad T530 unless its resources have been independently confirmed adequate. The current GitHub Actions workflow performs lightweight validation only; it does not compile AOSP.
+## Build resource requirements and guard
+
+The official Android 17 AOSP host requirements specify a 64-bit x86_64 Linux workstation, at least 64 GB RAM, and at least 400 GB free disk space for checkout plus build output. See the [official AOSP setup requirements](https://source.android.com/docs/setup/start/requirements).
+
+`build/host_preflight.sh` reports host resources. Its `--strict` mode returns a blocking error when architecture, RAM, or free disk space is below the published minimum. The unified pipeline, direct build helper, and explicit source-sync path invoke strict preflight before expensive work. This prevents accidental full sync/build attempts on the project's 4 GB reference T530 or similarly constrained machines. A report-only invocation remains available without `--strict`.
+
+The current GitHub Actions workflow performs lightweight repository validation only; it does not compile AOSP. AOSP sync/build should be run only on a suitable dedicated Linux workstation. Android 17's build process also documents read-only source-tree behavior; platform build changes must follow the branch's documented source-tree write rules.
 
 ## Safety
 No script in this repository formats disks, changes partitions, installs a bootloader or modifies Windows.
