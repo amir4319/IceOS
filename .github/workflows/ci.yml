@@ -109,6 +109,8 @@ jobs:
           grep -q 'implements CoreStartable' platform/systemui/IceDockCoreStartable.java
           grep -q '@ClassKey(IceDockCoreStartable.class)' platform/systemui/IceDockStartableModule.java
           grep -q 'content://com.iceos.dock.provider/pins' platform/systemui/IceDockRepository.java
+          grep -q 'catch (SecurityException | IllegalArgumentException exception)' platform/launcher3/IceDockRepository.java
+          grep -q 'notifyUnavailable();' platform/launcher3/IceDockRepository.java
           grep -q 'getActivityList(packageName, user)' platform/launcher3/IceDockActivityResolver.java
           grep -q 'ApplicationInfo.FLAG_SUSPENDED' platform/launcher3/IceDockActivityResolver.java
           grep -q 'Comparator.comparing' platform/launcher3/IceDockActivityResolver.java
