@@ -17,6 +17,9 @@ import android.widget.LinearLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.Toast;
 import java.io.OutputStream;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int SAVE_REQUEST = 5201;
@@ -128,18 +131,21 @@ public class MainActivity extends Activity {
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStrokeJoin(Paint.Join.ROUND);
             paint.setStyle(Paint.Style.STROKE);
+            restore();
         }
 
         void setMode(int value) { mode = value; }
         void setInkColor(int value) { ink = value; }
         void setBaseWidth(float value) { baseWidth = value; }
-        void clear() { strokes.clear(); undone.clear(); active = null; invalidate(); }
+        void clear() { strokes.clear(); undone.clear(); active = null; persist(); invalidate(); }
         void undo() {
             if (!strokes.isEmpty()) undone.add(strokes.remove(strokes.size() - 1));
+            persist();
             invalidate();
         }
         void redo() {
             if (!undone.isEmpty()) strokes.add(undone.remove(undone.size() - 1));
+            persist();
             invalidate();
         }
 
@@ -188,6 +194,7 @@ public class MainActivity extends Activity {
                         strokes.add(active);
                         undone.clear();
                         active = null;
+                        persist();
                     }
                     invalidate();
                     return true;
@@ -199,6 +206,81 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        private void persist() {
+            try {
+                JSONObject root = new JSONObject();
+                root.put("version", 1);
+                root.put("strokes", encodeStrokes(strokes));
+                root.put("undone", encodeStrokes(undone));
+                getSharedPreferences("ice_notes", MODE_PRIVATE).edit()
+                        .putString("drawing", root.toString()).apply();
+            } catch (JSONException ignored) {
+                // Keep the current drawing available in memory if persistence fails.
+            }
+        }
+
+        private JSONArray encodeStrokes(java.util.ArrayList<Stroke> source)
+                throws JSONException {
+            JSONArray array = new JSONArray();
+            for (Stroke stroke : source) {
+                JSONObject item = new JSONObject();
+                item.put("mode", stroke.mode);
+                item.put("color", stroke.color);
+                item.put("width", stroke.width);
+                item.put("x1", stroke.x1);
+                item.put("y1", stroke.y1);
+                item.put("x2", stroke.x2);
+                item.put("y2", stroke.y2);
+                JSONArray points = new JSONArray();
+                for (float value : stroke.path.approximate(0.5f)) points.put((double) value);
+                item.put("points", points);
+                array.put(item);
+            }
+            return array;
+        }
+
+        private void restore() {
+            String saved = getSharedPreferences("ice_notes", MODE_PRIVATE)
+                    .getString("drawing", null);
+            if (saved == null) return;
+            try {
+                JSONObject root = new JSONObject(saved);
+                decodeStrokes(root.optJSONArray("strokes"), strokes);
+                decodeStrokes(root.optJSONArray("undone"), undone);
+            } catch (JSONException ignored) {
+                strokes.clear();
+                undone.clear();
+            }
+            invalidate();
+        }
+
+        private void decodeStrokes(JSONArray array, java.util.ArrayList<Stroke> target)
+                throws JSONException {
+            if (array == null) return;
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject item = array.optJSONObject(i);
+                if (item == null) continue;
+                int savedMode = item.optInt("mode", PEN);
+                if (savedMode < PEN || savedMode > CIRCLE) savedMode = PEN;
+                Stroke stroke = new Stroke(savedMode,
+                        (float) item.optDouble("x1", 0),
+                        (float) item.optDouble("y1", 0),
+                        item.optInt("color", Color.BLACK),
+                        (float) item.optDouble("width", dp(3)));
+                stroke.x2 = (float) item.optDouble("x2", stroke.x1);
+                stroke.y2 = (float) item.optDouble("y2", stroke.y1);
+                JSONArray points = item.optJSONArray("points");
+                if (points != null) {
+                    for (int j = 0; j + 2 < points.length(); j += 3) {
+                        float x = (float) points.optDouble(j + 1, 0);
+                        float y = (float) points.optDouble(j + 2, 0);
+                        if (j == 0) stroke.path.moveTo(x, y);
+                        else stroke.path.lineTo(x, y);
+                    }
+                }
+                target.add(stroke);
+            }
+        }
         private float strokeWidth(MotionEvent event) {
             float base = baseWidth;
             if (event.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) return base;
