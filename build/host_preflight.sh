@@ -39,9 +39,9 @@ DISK_KB="$(df -Pk "$CHECK_PATH" | awk 'NR==2 {print $4}')"
   exit 1
 }
 
-# AOSP's published Android 17 build-host minimum: 64 GB RAM and 400 GB free disk.
+# AOSP's published Android 17 build-host minimum: 64 GB RAM and 500 GB free disk.
 MIN_MEM_KB=$((64 * 1024 * 1024))
-MIN_DISK_KB=$((400 * 1024 * 1024))
+MIN_DISK_KB=$((500 * 1024 * 1024))
 READY=1
 
 echo
