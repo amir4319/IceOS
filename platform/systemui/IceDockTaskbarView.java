@@ -51,7 +51,7 @@ public final class IceDockTaskbarView extends HorizontalScrollView {
         setMinimumHeight(dp(HEIGHT_DP));
 
         dockContents = new LinearLayout(context);
-        dockContents.setOrientation(HORIZONTAL);
+        dockContents.setOrientation(LinearLayout.HORIZONTAL);
         dockContents.setGravity(Gravity.CENTER_VERTICAL);
         dockContents.setPadding(dp(8), dp(6), dp(8), dp(6));
         addView(dockContents, new android.widget.FrameLayout.LayoutParams(
@@ -87,7 +87,7 @@ public final class IceDockTaskbarView extends HorizontalScrollView {
 
     private View createAppTile(String packageName) {
         LinearLayout tile = new LinearLayout(getContext());
-        tile.setOrientation(VERTICAL);
+        tile.setOrientation(LinearLayout.VERTICAL);
         tile.setGravity(Gravity.CENTER);
         tile.setBackground(background(TILE_COLOR, 14));
         tile.setFocusable(true);
