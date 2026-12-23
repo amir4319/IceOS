@@ -62,7 +62,8 @@ exact Android 17 component API has been verified.
 Already present in this repository:
 
 - A read-only IceDock provider client and package-order normalizer.
-- A staging helper that places the provider client in Quickstep source.
+- A user-scoped activity resolver that preserves pin order, deterministically chooses one launcher activity per package, and skips unavailable or suspended apps.
+- A staging helper that places the provider client, normalizer, and activity resolver in Quickstep source.
 - A signature-protected provider permission and platform-signing checks.
 - Fixture tests for staging, idempotence, certificate conflicts, and malformed
   manifests.
@@ -70,8 +71,7 @@ Already present in this repository:
 Not yet implemented:
 
 - A source-verified customization of the existing constructor-injected taskbar factory/callback path; no duplicate Dagger binding should be added.
-- Conversion of provider package names into Launcher3 model items using the
-  correct user/profile and launcher activity resolution.
+- Conversion of resolved `LauncherActivityInfo` entries into Launcher3 `AppInfo` / `WorkspaceItemInfo` model items using the correct user/profile.
 - Merge rules that preserve user-pinned hotseat items, predicted apps, task
   items, handoff suggestions, overflow behavior, and drag/drop semantics.
 - Per-display observer ownership and teardown in the actual Launcher3 taskbar.
@@ -83,8 +83,10 @@ Not yet implemented:
    modifying the AOSP checkout.
 2. Extend the existing constructor-injected taskbar factory/callback path only after verifying its component API; do not create a duplicate Dagger binding. Do this without replacing the
    existing taskbar window, task manager, or recent/running-task controller.
-3. Resolve each IceDock package for the active Android user and create normal
-   Launcher3 model items; ignore unavailable, suspended, or invalid entries.
+3. Use `IceDockActivityResolver` with the taskbar's explicit `UserHandle` to resolve
+   one deterministic launcher activity per pinned package. Then convert those
+   activities into normal Launcher3 model items; ignore unavailable, suspended,
+   or invalid entries.
 4. Merge IceDock pins with existing hotseat and prediction data using explicit
    stable ordering and duplicate suppression.
 5. Keep all model/UI mutations on the taskbar UI thread and bind provider
