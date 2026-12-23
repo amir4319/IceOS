@@ -41,6 +41,7 @@ def validate(path):
             if total_size < chunk_header_size:
                 raise ValueError("chunk %d has an undersized total_size" % index)
             payload_size = total_size - chunk_header_size
+            stream.seek(chunk_header_size - CHUNK_HEADER.size, os.SEEK_CUR)
             expected = None
             if chunk_type == RAW:
                 expected = chunk_blocks * block_size
