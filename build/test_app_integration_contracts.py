@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Validate manifest and cross-app contracts for the IceOS preview modules."""
+"""Validate manifest, signing, and cross-app contracts for IceOS modules."""
 
 from __future__ import annotations
 
+import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -35,11 +36,34 @@ def fail(message: str) -> None:
     raise SystemExit(f"ERROR: {message}")
 
 
+def verify_soong_signing(module: str) -> None:
+    path = ROOT / "apps" / module / "Android.bp"
+    if not path.is_file():
+        fail(f"missing Soong module definition: {path.relative_to(ROOT)}")
+    source = path.read_text(encoding="utf-8")
+    blocks = re.findall(r"android_app\s*\{(.*?)\n\}", source, re.DOTALL)
+    matching = []
+    for block in blocks:
+        name = re.search(r'\bname\s*:\s*"([^"]+)"', block)
+        if name and name.group(1) == module:
+            matching.append(block)
+    if len(matching) != 1:
+        fail(f"{module}: expected exactly one android_app Soong module")
+    block = matching[0]
+    if not re.search(r'\bcertificate\s*:\s*"platform"\s*,?', block):
+        fail(f"{module}: Soong certificate must be platform")
+    if not re.search(r'\bprivileged\s*:\s*false\s*,?', block):
+        fail(f"{module}: app must remain non-privileged")
+    if not re.search(r'\bplatform_apis\s*:\s*true\s*,?', block):
+        fail(f"{module}: expected platform_apis true for the AOSP build")
+
+
 def main() -> None:
     parsed: dict[str, ET.Element] = {}
     packages: set[str] = set()
 
     for module, expected_package in MODULES.items():
+        verify_soong_signing(module)
         path = ROOT / "apps" / module / "AndroidManifest.xml"
         if not path.is_file():
             fail(f"missing manifest: {path.relative_to(ROOT)}")
@@ -138,7 +162,10 @@ def main() -> None:
     ):
         fail("IceHome: package visibility query for dock provider is missing")
 
-    print(f"Validated {len(MODULES)} unique app manifests and the IceHome/IceDock permission-provider contract.")
+    print(
+        f"Validated {len(MODULES)} unique app manifests, platform signing declarations, "
+        "non-privileged status, and the IceHome/IceDock signature-permission contract."
+    )
 
 
 if __name__ == "__main__":
