@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 PRODUCT_DIR="${1:-${AOSP_OUTPUT_DIR:-$HOME/iceos-aosp/out/target/product/x86_64_tablet}}"
 
 usage() {
