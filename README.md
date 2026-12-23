@@ -23,6 +23,7 @@ The project is no longer tied to the Lenovo ThinkPad T530. No individual PC mode
 ## Build infrastructure
 
 - GitHub Actions for lightweight application CI
+- Privacy-conscious hardware inventory: `bash build/collect_pc_hardware.sh`
 - Registered `iceos_x86_64-userdebug` product currently inherits AOSP's generic x86_64 emulator configuration. It is a development target, **not yet a general bare-metal PC image**.
 - AOSP manifest baseline: `android17-release` (overridable with `AOSP_BRANCH`)
 - One-command pipeline: `bash build/iceos.sh` (add `--sync` only on a capable Linux build host)
