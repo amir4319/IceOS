@@ -462,6 +462,7 @@ jobs:
       - name: Run read-only PowerShell inventory
         shell: pwsh
         run: |
+          ./build/test_windows_base_image_layer.ps1
           ./build/collect_pc_hardware_windows.ps1 -OutputPath ./iceos-ci-hardware-report.txt
           ./build/create_remote_build_handoff.ps1 -OutputPath ./iceos-ci-handoff.json
           ./build/test_remote_build_handoff.ps1

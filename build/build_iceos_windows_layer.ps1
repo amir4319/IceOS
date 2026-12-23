@@ -2,7 +2,7 @@
 param([string]$AndroidSdk=$env:ANDROID_SDK_ROOT,[string]$Platform="android-35",[string]$BuildTools="",[string]$Output=".\out\iceos-windows-layer")
 $ErrorActionPreference="Stop"; Set-StrictMode -Version Latest
 function Need($p){if(-not(Test-Path -LiteralPath $p -PathType Leaf)){throw "Missing required file: $p"}}
-function Run($exe,[string[]]$args){& $exe @args;if($LASTEXITCODE -ne 0){throw "Command failed ($LASTEXITCODE): $exe"}}
+function Run($exe,[string[]]$Arguments){& $exe @Arguments;if($LASTEXITCODE -ne 0){throw "Command failed ($LASTEXITCODE): $exe"}}
 if([string]::IsNullOrWhiteSpace($AndroidSdk)){throw "Set ANDROID_SDK_ROOT or pass -AndroidSdk."}
 $AndroidSdk=(Resolve-Path -LiteralPath $AndroidSdk).Path
 $androidJar=Join-Path $AndroidSdk "platforms\$Platform\android.jar"; Need $androidJar
