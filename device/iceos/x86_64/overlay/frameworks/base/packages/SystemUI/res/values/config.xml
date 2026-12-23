@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opt SystemUI into AOSP's built-in desktop-specific feature set. -->
+    <bool name="config_enableDesktopFeatureSet">true</bool>
+</resources>
