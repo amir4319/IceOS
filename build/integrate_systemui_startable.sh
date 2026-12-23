@@ -50,10 +50,10 @@ p = pathlib.Path(sys.argv[1])
 s = p.read_text(encoding="utf-8")
 imp = "import com.android.systemui.iceos.IceDockStartableModule;\n"
 if imp.strip() not in s:
-    marker = "import com.android.systemui.CoreStartable;"
+    marker = "package com.android.systemui.dagger;"
     if marker not in s:
-        raise SystemExit("Cannot find stable import anchor in ReferenceSystemUIModule")
-    s = s.replace(marker, marker + "\n" + imp.rstrip(), 1)
+        raise SystemExit("Cannot find package declaration in ReferenceSystemUIModule")
+    s = s.replace(marker, marker + "\n\n" + imp.rstrip(), 1)
 if "IceDockStartableModule.class" not in s:
     marker = "SystemUICoreStartableModule.class,"
     if marker not in s:
