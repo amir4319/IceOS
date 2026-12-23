@@ -108,18 +108,30 @@ bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$WORKSPACE"
 bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$WORKSPACE"
 
 echo "Building IceOS PC ISO (iceos_x86_64-userdebug, iso_img)."
+mkdir -p "$PRODUCT_OUT"
+# A previous build may have left an ISO in PRODUCT_OUT. Use a marker created
+# immediately before the target so only files produced/updated by this run
+# can be selected for validation and publication.
+BUILD_MARKER="$(mktemp "$PRODUCT_OUT/.iceos-iso-build-start.XXXXXX")"
+cleanup_build_marker() {
+  [[ -z "${BUILD_MARKER:-}" ]] || rm -f -- "$BUILD_MARKER"
+}
+trap cleanup_build_marker EXIT
+
 cd "$WORKSPACE"
 source build/envsetup.sh
 lunch iceos_x86_64-userdebug
 m -j"$JOBS" iso_img
 
-mkdir -p "$PRODUCT_OUT"
-mapfile -t BUILT_ISOS < <(find "$PRODUCT_OUT" -maxdepth 1 -type f -name '*.iso' -size +0c -print | sort)
+mapfile -t BUILT_ISOS < <(find "$PRODUCT_OUT" -maxdepth 1 -type f -name '*.iso' -size +0c -newer "$BUILD_MARKER" -print | sort)
 if [[ "${#BUILT_ISOS[@]}" -ne 1 ]]; then
-  printf 'ERROR: expected exactly one non-empty ISO in %s, found %s.\n' "$PRODUCT_OUT" "${#BUILT_ISOS[@]}" >&2
+  printf 'ERROR: expected exactly one non-empty ISO newly produced by this run in %s, found %s.\n' "$PRODUCT_OUT" "${#BUILT_ISOS[@]}" >&2
   printf '%s\n' "${BUILT_ISOS[@]}" >&2
   exit 1
 fi
+rm -f -- "$BUILD_MARKER"
+BUILD_MARKER=""
+trap - EXIT
 
 BUILT_ISO="${BUILT_ISOS[0]}"
 if [[ "$BUILT_ISO" == "$FINAL_ISO" ]]; then
