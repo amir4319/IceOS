@@ -200,30 +200,39 @@ public class MainActivity extends Activity {
             for (int i = 0; i < renderer.getPageCount(); i++) {
                 PdfRenderer.Page sourcePage = renderer.openPage(i);
                 Bitmap bitmap = null;
+                PdfDocument.Page outputPage = null;
                 try {
                     int width = sourcePage.getWidth();
                     int height = sourcePage.getHeight();
-                    bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                    bitmap = Bitmap.createBitmap(width * 2, height * 2,
+                            Bitmap.Config.ARGB_8888);
                     bitmap.eraseColor(Color.WHITE);
                     sourcePage.render(bitmap, null, null,
                             PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
 
                     PdfDocument.PageInfo info = new PdfDocument.PageInfo.Builder(
                             width, height, i + 1).create();
-                    PdfDocument.Page outputPage = document.startPage(info);
+                    outputPage = document.startPage(info);
                     Canvas canvas = outputPage.getCanvas();
-                    canvas.drawBitmap(bitmap, 0, 0, null);
+                    canvas.drawBitmap(bitmap, null,
+                            new RectF(0, 0, width, height), null);
                     markup.drawPageOn(canvas, width, height, i);
-                    document.finishPage(outputPage);
                 } finally {
-                    if (bitmap != null) bitmap.recycle();
-                    sourcePage.close();
+                    try {
+                        if (outputPage != null) document.finishPage(outputPage);
+                    } finally {
+                        if (bitmap != null) bitmap.recycle();
+                        sourcePage.close();
+                    }
                 }
             }
             document.writeTo(output);
         } finally {
-            document.close();
-            showPage(pageToRestore);
+            try {
+                document.close();
+            } finally {
+                showPage(pageToRestore);
+            }
         }
     }
 
