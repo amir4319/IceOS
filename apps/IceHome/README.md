@@ -22,6 +22,8 @@ IceHome is the first native Android application module in the IceOS repository. 
 - Provides Ctrl+Alt+W as a keyboard shortcut to IceWindow.
 - Opens Android display settings and the installed-app settings page from the corresponding tiles.
 - Stops its periodic clock refresh while the launcher is paused.
+- Reads the ordered pinned-app list from IceDock's signature-protected provider, updates the home dock when pins change, and opens the IceDock manager from the dock's add control.
+- Offers normal or adjacent launch for dock shortcuts; falls back to the built-in shortcut set when the provider is unavailable.
 
 ## AOSP integration
 
