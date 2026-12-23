@@ -33,7 +33,7 @@ public final class IceDockCoreStartable implements CoreStartable {
 
             @Override
             public void onUnavailable() {
-                Log.w(TAG, "IceDock provider unavailable; taskbar pins will be retried on change");
+                Log.w(TAG, "IceDock provider unavailable; no pinned state was published");
             }
         });
     }
