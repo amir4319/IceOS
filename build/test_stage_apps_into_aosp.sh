@@ -21,6 +21,7 @@ test -f "$TMP/aosp/device/iceos/x86_64/AndroidProducts.mk"
 test -f "$TMP/aosp/device/iceos/x86_64/iceos_x86_64.mk"
 test -f "$TMP/aosp/device/iceos/x86_64/android.software.freeform_window_management.xml"
 test -f "$TMP/aosp/device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml"
+test -f "$TMP/aosp/device/iceos/x86_64/overlay/frameworks/base/packages/SystemUI/res/values/config.xml"
 python3 -c 'import xml.etree.ElementTree as ET; ET.parse("'"$TMP"'/aosp/device/iceos/x86_64/android.software.freeform_window_management.xml"); ET.parse("'"$TMP"'/aosp/device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml")'
 grep -q "PRODUCT_PACKAGE_OVERLAYS" "$TMP/aosp/device/iceos/x86_64/device.mk"
 grep -q "android.software.freeform_window_management.xml" "$TMP/aosp/device/iceos/x86_64/device.mk"
