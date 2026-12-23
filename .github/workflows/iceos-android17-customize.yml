@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/iceos-android17-customize.yml"
       - "build/customize_android17_iso.sh"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
