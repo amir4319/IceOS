@@ -10,8 +10,17 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
+    <permission android:name="com.iceos.permission.READ_DOCK_STATE"
+        android:protectionLevel="signature" />
     <application android:allowBackup="false" android:label="IceDock"
         android:theme="@android:style/Theme.Material.NoActionBar">
+        <provider
+            android:name=".DockStateProvider"
+            android:authorities="com.iceos.dock.provider"
+            android:exported="true"
+            android:readPermission="com.iceos.permission.READ_DOCK_STATE"
+            android:writePermission="com.iceos.permission.READ_DOCK_STATE"
+            android:grantUriPermissions="false" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
