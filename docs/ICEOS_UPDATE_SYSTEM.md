@@ -1,6 +1,6 @@
 # IceOS System Update Architecture
 
-Status: design contract; not yet a working OTA installer.
+Status: first IceUpdater UI scaffold added; not yet a working OTA installer.
 
 ## User-facing requirement
 
@@ -43,15 +43,31 @@ Stable, Beta and Developer Preview channels are selectable in IceSettings. Each 
 - Never install an OS update from a generic APK installer.
 - Never weaken SELinux, signature permissions, Verified Boot, or package signer checks to make updates work.
 
+## Current implementation status
+
+### Implemented in source
+- Added the `IceUpdater` Soong app module and launcher activity.
+- Added Android `ACTION_VIEW` / `ACTION_SEND` entry points for local ZIP/octet-stream bundles, plus an in-app document picker.
+- Added streamed SHA-256 calculation with an 8 GiB inspection ceiling; file bytes are not loaded into memory as a whole.
+- Added `IceUpdater` to `PRODUCT_PACKAGES` in the IceOS x86_64 product.
+- The app explicitly reports that signature, product/source compatibility and installation are not yet verified. It does not write partitions, invoke update_engine, or execute bundle content.
+
+### Not implemented / not supported yet
+- Release trust-root provisioning and cryptographic signature verification.
+- Bounded signed-manifest parsing, product/architecture/source-build/downgrade policy.
+- Privileged updater service, policy/permission integration and progress IPC.
+- update_engine or recovery backend for the actual PC partition layout.
+- Global shortcuts in Settings, Explorer, Control Center, Home, notifications and desktop.
+- Signed full/incremental payload generation, rollback, recovery and end-to-end QEMU update test.
+
 ## Product integration gates
 
 Before declaring this feature implemented:
-1. Add IceUpdater app/service modules and privileged permission policy with platform signing.
-2. Add a verified update-engine/recovery backend appropriate to the actual PC partition layout.
-3. Add global entry points in Settings, Explorer, Control Center, Home and notification/desktop surfaces.
-4. Build and verify signed full and incremental test payloads.
-5. Test wrong-signature, corrupted, wrong-device, wrong-source-build, downgrade, interrupted apply, low disk space, power loss, failed first boot and rollback cases.
-6. Demonstrate a complete update on a disposable QEMU disk and preserve a recovery route.
-7. Only then list manual OS update as supported.
-
-Current implementation status: this document records the required architecture. The current IceOS branch does not yet contain a working IceUpdater app, privileged updater service, signed OTA payload generator, or end-to-end update/rollback test.
+1. Provision and audit offline release trust roots; implement signed metadata and payload verification.
+2. Add the privileged updater service and permission policy with platform signing.
+3. Add a verified update-engine/recovery backend appropriate to the actual PC partition layout.
+4. Add global entry points in Settings, Explorer, Control Center, Home and notification/desktop surfaces.
+5. Build and verify signed full and incremental test payloads.
+6. Test wrong-signature, corrupted, wrong-device, wrong-source-build, downgrade, interrupted apply, low disk space, power loss, failed first boot and rollback cases.
+7. Demonstrate a complete update on a disposable QEMU disk and preserve a recovery route.
+8. Only then list manual OS update as supported.
