@@ -39,6 +39,24 @@ owned and closed with the matching per-display taskbar lifecycle; a process-wide
 singleton observer would risk mixing pins between displays or surviving a
 destroyed taskbar.
 
+## Android 17 Dagger source layout (verified)
+
+The Quickstep Dagger sources are not part of the ordinary Java/Kotlin source
+folder. Android 17 declares a dedicated `launcher-quickstep-dagger` filegroup
+in `packages/apps/Launcher3/Android.bp`, covering
+`quickstep/dagger/**/*.java` and `quickstep/dagger/**/*.kt`. The
+`Launcher3QuickStepLib` source list includes this filegroup, and the same
+library runs the Dagger annotation processor. The Quickstep root component is
+located under `quickstep/dagger`, so a source inspector that searches only
+`quickstep/src` will miss the actual component and its bindings.
+
+The taskbar factory itself is constructor-injected and obtained through the
+Quickstep application component. This means the next patch must first inspect
+the component's inherited provision methods and generated binding path; it
+must not add a speculative duplicate Dagger module or a second factory binding.
+The safe customization point is the existing factory/callback path after its
+exact Android 17 component API has been verified.
+
 ## Integration status
 
 Already present in this repository:
@@ -51,7 +69,7 @@ Already present in this repository:
 
 Not yet implemented:
 
-- The Android 17 Dagger binding for an IceDock-aware taskbar model callback.
+- A source-verified customization of the existing constructor-injected taskbar factory/callback path; no duplicate Dagger binding should be added.
 - Conversion of provider package names into Launcher3 model items using the
   correct user/profile and launcher activity resolution.
 - Merge rules that preserve user-pinned hotseat items, predicted apps, task
@@ -63,7 +81,7 @@ Not yet implemented:
 
 1. Pin the exact upstream Launcher3 tag and validate all target files before
    modifying the AOSP checkout.
-2. Add a Dagger-provided factory/callback implementation without replacing the
+2. Extend the existing constructor-injected taskbar factory/callback path only after verifying its component API; do not create a duplicate Dagger binding. Do this without replacing the
    existing taskbar window, task manager, or recent/running-task controller.
 3. Resolve each IceDock package for the active Android user and create normal
    Launcher3 model items; ignore unavailable, suspended, or invalid entries.
