@@ -21,11 +21,12 @@ if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-no-pc" >/de
   exit 1
 fi
 
-mkdir -p "$TMP/aosp/build" "$TMP/aosp/device/generic/x86_64_tablet"
+mkdir -p "$TMP/aosp/build" "$TMP/aosp/device/generic/x86_64_tablet" "$TMP/aosp/kernel/x86/zenith"
 : > "$TMP/aosp/build/envsetup.sh"
 cat > "$TMP/aosp/device/generic/x86_64_tablet/bliss_x86_64_tablet.mk" <<'PRODUCT'
 PRODUCT_NAME := bliss_x86_64_tablet
 PRODUCT_DEVICE := x86_64_tablet
+BOARD_IS_ZENITH_BUILD := true
 PRODUCT
 cat > "$TMP/aosp/device/generic/x86_64_tablet/BoardConfig.mk" <<'BOARD'
 TARGET_ARCH := x86_64
@@ -36,6 +37,7 @@ BOARD_MESA3D_GALLIUM_DRIVERS := crocus iris i915 nouveau r600 radeonsi
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 BOARD
 : > "$TMP/aosp/device/generic/x86_64_tablet/device.mk"
+: > "$TMP/aosp/kernel/x86/zenith/Makefile"
 printf '%s\n' 'upstream sentinel: must remain unchanged' > "$TMP/aosp/device/UPSTREAM_SENTINEL"
 
 # Run twice to verify repeatable staging.
