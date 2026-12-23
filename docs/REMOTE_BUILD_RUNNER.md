@@ -1,4 +1,4 @@
-# Dedicated remote Linux builder
+# Dedicated remote Linux builder and QEMU boot testing
 
 IceOS has a manual GitHub Actions workflow at `.github/workflows/remote-pc-iso.yml`. It is intentionally **not** attached to push or pull-request events. It only targets a dedicated self-hosted Linux x86_64 runner labelled:
 
@@ -25,9 +25,11 @@ Before registering the runner, provision the complete toolchain required by `bui
 - Google's `repo` launcher.
 - Rust installed with rustup, plus `cargo-ndk`, `bindgen`, and `cbindgen`.
 - Rust targets `x86_64-linux-android` and `i686-linux-android`.
-- `xorriso` and `file`.
+- `xorriso`, `file`, GNU `timeout`, and `qemu-system-x86_64`.
+- OVMF/EDK2 UEFI firmware (for example `/usr/share/OVMF/OVMF_CODE.fd`).
+- Additional host packages required by the pinned BlissOS xylobium-x86 build instructions.
 
-Install the additional host packages required by the pinned BlissOS xylobium-x86 build instructions. The workflow deliberately does not run privileged package installation or change host configuration.
+The workflow deliberately does not run privileged package installation or change host configuration.
 
 ## Start a build
 
@@ -37,10 +39,12 @@ Install the additional host packages required by the pinned BlissOS xylobium-x86
 4. Choose `standard` or `16gb` to match the actual host resources.
 5. Start the workflow manually and monitor its logs.
 
-The workflow checks out the exact IceOS commit, runs strict host preflight, synchronizes the pinned BlissOS PC manifest, runs the existing IceOS ISO build pipeline, records the resolved repo manifest and artifact hashes, and uploads the ISO plus evidence logs.
+The workflow checks out the exact IceOS commit, runs strict host preflight, synchronizes the pinned BlissOS PC manifest, builds the IceOS ISO, validates its ISO9660/El Torito BIOS and UEFI entries, and runs bounded QEMU smoke tests for both firmware modes. It records the resolved repo manifest and artifact hashes, then uploads the ISO plus evidence logs.
 
-## What success means
+## Interpreting boot-test results
 
-A successful workflow means the source build completed and the ISO passed the repository's structural validation. It does **not** prove that the ISO boots in QEMU or on physical hardware. Boot testing and the hardware matrix remain separate release gates. The workflow does not partition or write to attached disks.
+The QEMU test runs with software emulation, starts the ISO in BIOS and UEFI modes, and checks that each QEMU virtual machine remains running for the observation window. It retains serial and guest-error logs.
 
-If no correctly labelled self-hosted runner is online, the job remains queued; GitHub-hosted runners are intentionally not used because their RAM and free disk are below the project's strict build requirements.
+**Important limitation:** a QEMU process remaining alive does not prove that the Android kernel, init, SystemUI, or IceHome launcher completed startup. Review the logs and perform a visual, interactive boot test before declaring the ISO boot-verified. A separate physical-hardware matrix is also required for compatibility claims.
+
+The workflow does not partition or write to attached disks.
