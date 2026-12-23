@@ -130,7 +130,12 @@ public final class IceDockRepository implements AutoCloseable {
     @Override public void close() {
         if (closed) return;
         closed = true;
-        if (started) resolver.unregisterContentObserver(observer);
-        worker.shutdownNow();
+        try {
+            if (started) resolver.unregisterContentObserver(observer);
+        } catch (RuntimeException ignored) {
+            // Provider teardown may race with package or user removal.
+        } finally {
+            worker.shutdownNow();
+        }
     }
 }
