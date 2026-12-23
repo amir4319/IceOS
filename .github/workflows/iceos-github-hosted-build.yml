@@ -45,19 +45,18 @@ jobs:
           echo '### Filesystem' >> "$GITHUB_STEP_SUMMARY"
           df -hT "$RUNNER_TEMP" | tee "$RUNNER_TEMP/iceos-runner-disk.txt"
           df -hT "$RUNNER_TEMP" >> "$GITHUB_STEP_SUMMARY"
-          available_kb=$(df -Pk "$RUNNER_TEMP" | awk 'END {print $4}')
-          mem_kb=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
-          disk_required_kb=$((500 * 1024 * 1024))
-          mem_required_kb=$((12 * 1024 * 1024))
-          if [ "$available_kb" -ge "$disk_required_kb" ] && [ "$mem_kb" -ge "$mem_required_kb" ]; then
-            echo "can_build=true" >> "$GITHUB_OUTPUT"
+          set +e
+          python3 build/check_build_capacity.py --profile "$ICEOS_BUILD_PROFILE" --path "$RUNNER_TEMP" --github-output "$GITHUB_OUTPUT" | tee "$RUNNER_TEMP/iceos-capacity-gate.txt"
+          gate_status=${PIPESTATUS[0]}
+          set -e
+          cat "$RUNNER_TEMP/iceos-capacity-gate.txt" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$gate_status" -eq 0 ]; then
             echo '**Capacity gate:** passed; proceeding to strict host preflight.' >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "can_build=false" >> "$GITHUB_OUTPUT"
+          elif [ "$gate_status" -eq 3 ]; then
             echo '**Capacity gate:** not met. Full AOSP/BlissOS build was not started.' >> "$GITHUB_STEP_SUMMARY"
-            echo "Required by IceOS build profile: at least 500 GiB free disk and 12 GiB RAM plus 24 GiB swap." >> "$GITHUB_STEP_SUMMARY"
-            echo "Detected free disk: $((available_kb / 1024 / 1024)) GiB; RAM: $((mem_kb / 1024 / 1024)) GiB." >> "$GITHUB_STEP_SUMMARY"
-            echo "This is a resource limitation, not a source-code build failure." >> "$GITHUB_STEP_SUMMARY"
+            echo 'This is a resource limitation, not a source-code build failure.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            exit "$gate_status"
           fi
 
       - name: Strict IceOS build-host preflight
