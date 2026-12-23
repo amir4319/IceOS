@@ -116,6 +116,12 @@ def main():
             require("if (!available.equals(current))" in java
                     and "savePins(available)" in java,
                     "IceDock: prune must save and notify only when pins changed")
+            require('certificate: "platform"' in bp
+                    and "platform_apis: true" in bp,
+                    "IceDock: provider owner must use platform certificate/APIs")
+            require('android:writePermission="com.iceos.permission.READ_DOCK_STATE"' in
+                    manifest_path.read_text(encoding="utf-8"),
+                    "IceDock: provider writes must also be signature protected")
             require("getLaunchIntentForPackage" not in provider,
                     "IceDock: provider must not launch applications")
 
