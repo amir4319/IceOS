@@ -64,7 +64,7 @@ fi
 
 echo
 echo "Required tools:"
-for tool in git curl python3 make gcc g++ repo git-lfs rustup rustc cargo; do
+for tool in git curl python3 make gcc g++ repo git-lfs rustup rustc cargo cargo-ndk bindgen cbindgen; do
   if command -v "$tool" >/dev/null 2>&1; then
     echo "[OK] $tool"
   else
@@ -73,8 +73,8 @@ for tool in git curl python3 make gcc g++ repo git-lfs rustup rustc cargo; do
   fi
 done
 
-# The current BlissOS xylobium-x86 build documentation requires Rust via rustup
-# and Android std targets for both 64-bit and 32-bit Mesa builds.
+# The current BlissOS xylobium-x86 build documentation requires Rust via rustup,
+# cargo-ndk, bindgen, cbindgen, and Android std targets for Mesa/kernel builds.
 if command -v rustup >/dev/null 2>&1; then
   echo
   echo "Rust toolchain:"
