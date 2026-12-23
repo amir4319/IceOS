@@ -12,7 +12,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -88,7 +89,7 @@ public final class IceDockRepository implements AutoCloseable {
     }
 
     private List<String> readPins() {
-        Set<String> ordered = new LinkedHashSet<>();
+        Map<Integer, String> ordered = new TreeMap<>();
         Cursor cursor = resolver.query(PINS_URI,
                 new String[] { COLUMN_PACKAGE, COLUMN_POSITION },
                 null, null, null);
@@ -102,13 +103,14 @@ public final class IceDockRepository implements AutoCloseable {
             while (cursor.moveToNext()) {
                 String packageName = cursor.getString(packageColumn);
                 if (packageName != null && !packageName.trim().isEmpty()) {
-                    ordered.add(packageName.trim());
+                    int position = cursor.getInt(positionColumn);
+                    ordered.put(position, packageName.trim());
                 }
             }
         } finally {
             cursor.close();
         }
-        return new ArrayList<>(ordered);
+        return new ArrayList<>(ordered.values());
     }
 
     private void notifyUnavailable() {
