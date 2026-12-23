@@ -56,3 +56,13 @@ The repository now contains `device/iceos/x86_64/AndroidProducts.mk` and `iceos_
 ## Unified build pipeline
 
 `build/iceos.sh` now orchestrates host preflight, optional AOSP synchronization, application/product staging, the `iceos_x86_64-userdebug` build, output validation, and build-manifest recording. A source sync is opt-in via `--sync` because it is a large download. The pipeline has not been run against a real AOSP source tree in this environment.
+
+## Desktop platform source inspection
+
+A read-only inspector is available at `build/inspect_aosp_desktop.sh`. After an AOSP checkout is initialized, run:
+
+```bash
+bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output desktop-integration-report.md
+```
+
+It inventories candidate source locations for SystemUI, Shell initialization, task organizer, desktop-mode controllers, and framework freeform configuration. Its fixture test verifies report generation against a small temporary source tree. No real AOSP checkout has been inspected yet, so the exact branch-specific integration APIs and platform patch plan remain unverified. A matching symbol in the report is only a navigation hint, not proof of API stability or runtime support.
