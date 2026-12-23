@@ -62,11 +62,47 @@ if [[ -f "$DEST" ]] && ! cmp -s "$SOURCE" "$DEST"; then
   exit 1
 fi
 
-python3 - "$MANIFEST" "$PERMISSION" <<'PY'
-import pathlib, sys, xml.etree.ElementTree as ET
-path = pathlib.Path(sys.argv[1])
-permission = sys.argv[2]
-source = path.read_text(encoding="utf-8")
+python3 - "$MANIFEST" "$BP" "$PERMISSION" <<'PY'
+import pathlib, re, sys, xml.etree.ElementTree as ET
+manifest = pathlib.Path(sys.argv[1])
+bp = pathlib.Path(sys.argv[2])
+permission = sys.argv[3]
+
+# Ensure Quickstep and IceDock share the platform signing certificate. A
+# privileged install alone does not grant a signature-level provider permission.
+bp_source = bp.read_text(encoding="utf-8")
+target = re.search(
+    r'android_app\s*\{(?:(?!\n\}).)*?name:\s*"Launcher3QuickStep"\s*,',
+    bp_source, re.S)
+if not target:
+    raise SystemExit("Could not isolate Launcher3QuickStep android_app module")
+module_start = target.start()
+depth = 0
+module_end = None
+for index in range(bp_source.find("{", module_start), len(bp_source)):
+    if bp_source[index] == "{":
+        depth += 1
+    elif bp_source[index] == "}":
+        depth -= 1
+        if depth == 0:
+            module_end = index + 1
+            break
+if module_end is None:
+    raise SystemExit("Unbalanced Launcher3QuickStep module")
+module = bp_source[module_start:module_end]
+certificates = re.findall(r'\bcertificate\s*:\s*"([^"]+)"', module)
+if certificates and certificates != ["platform"]:
+    raise SystemExit(
+        "Launcher3QuickStep has a conflicting certificate; refusing unsafe permission integration")
+if not certificates:
+    module = re.sub(
+        r'(name:\s*"Launcher3QuickStep"\s*,)',
+        r'\1\n    certificate: "platform",',
+        module, count=1)
+    bp_source = bp_source[:module_start] + module + bp_source[module_end:]
+    bp.write_text(bp_source, encoding="utf-8")
+
+source = manifest.read_text(encoding="utf-8")
 root = ET.fromstring(source)
 android_name = "{http://schemas.android.com/apk/res/android}name"
 if any(node.tag == "uses-permission" and node.attrib.get(android_name) == permission
@@ -78,7 +114,7 @@ if marker not in source:
 line = f'    <uses-permission android:name="{permission}" />\n    <application'
 updated = source.replace(marker, line, 1)
 ET.fromstring(updated)
-path.write_text(updated, encoding="utf-8")
+manifest.write_text(updated, encoding="utf-8")
 PY
 mkdir -p "$DEST_DIR"
 if [[ ! -f "$DEST" ]]; then
