@@ -47,7 +47,7 @@ bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp"
 # Refuse to merge into an existing vendor/iceos tree that this helper does not own.
 cp -a "$TMP/aosp" "$TMP/aosp-unmanaged"
 rm "$TMP/aosp-unmanaged/vendor/iceos/.iceos-managed-staging"
-printf '%s\\n' 'user-owned content' > "$TMP/aosp-unmanaged/vendor/iceos/KEEP_ME"
+printf '%s\n' 'user-owned content' > "$TMP/aosp-unmanaged/vendor/iceos/KEEP_ME"
 if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-unmanaged" >/dev/null 2>&1; then
   echo "Staging unexpectedly accepted an unmanaged vendor/iceos destination." >&2
   exit 1
