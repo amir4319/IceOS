@@ -16,7 +16,7 @@ public final class DockPinList {
         if (stored != null) {
             for (String item : stored.split(",")) {
                 String value = item.trim();
-                if (!value.isEmpty()) unique.add(value);
+                if (!value.isEmpty() && unique.size() < MAX_PINS) unique.add(value);
             }
         }
         return new ArrayList<>(unique);
