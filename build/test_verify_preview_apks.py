@@ -112,7 +112,7 @@ class PreviewApkVerifierTests(unittest.TestCase):
         (self.apk_dir / "IceNotes-preview.apk").write_bytes(b"not-a-zip")
         result = self.invoke()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("BadZipFile", result.stderr)
+        self.assertIn("File is not a zip file", result.stderr)
 
 
 if __name__ == "__main__":
