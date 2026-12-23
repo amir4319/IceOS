@@ -6,7 +6,7 @@ usage() {
 Usage:
   bash build/integrate_systemui_startable.sh --aosp-root PATH
 
-Stages the IceDock repository and CoreStartable, adds the read permission,
+Stages the IceDock repository, taskbar view and CoreStartable, adds the read permission,
 and includes the feature-specific Dagger module in ReferenceSystemUIModule.
 The helper refuses unrecognized Android 17 SystemUI layouts.
 USAGE
@@ -75,7 +75,7 @@ if not any(n.tag == "uses-permission" and n.attrib.get(name) == permission for n
 PY
 
 mkdir -p "$DEST_DIR"
-for file in IceDockRepository.java IceDockCoreStartable.java IceDockStartableModule.java; do
+for file in IceDockRepository.java IceDockTaskbarView.java IceDockCoreStartable.java IceDockStartableModule.java; do
   src="$SOURCE_ROOT/platform/systemui/$file"
   dst="$DEST_DIR/$file"
   [[ -f "$src" ]] || { echo "Missing IceOS source: $src" >&2; exit 1; }
@@ -85,5 +85,5 @@ for file in IceDockRepository.java IceDockCoreStartable.java IceDockStartableMod
   cp "$src" "$dst"
 done
 
-echo "Integrated IceDock observer as a SystemUI CoreStartable."
-echo "This starts pin-state observation only; no taskbar UI or task actions are installed."
+echo "Integrated IceDock taskbar view model as a SystemUI CoreStartable."
+echo "The view is not attached to a system window; task organizer actions are not installed."
