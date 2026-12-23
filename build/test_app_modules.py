@@ -125,6 +125,16 @@ def main():
             require("getLaunchIntentForPackage" not in provider,
                     "IceDock: provider must not launch applications")
 
+        if module == "IcePDF":
+            for token in ("PdfDocument", "SAVE_PDF", "exportAnnotatedPdf(OutputStream output)",
+                          "drawPageOn(Canvas canvas", "document.writeTo(output)",
+                          'i.setType("application/pdf")'):
+                require(token in java, f"IcePDF: missing annotated PDF export feature {token}")
+            require("savedMarks.get(targetPage)" in java,
+                    "IcePDF: PDF export must include annotations from previously visited pages")
+            require("document.close()" in java and "sourcePage.close()" in java,
+                    "IcePDF: PDF export must close document and source pages")
+
         if module == "IceWindow":
             require("\\n" not in java,
                     "IceWindow: literal escaped newline found in Java source")
