@@ -35,6 +35,7 @@ JAVA
 cat > "$STUBS/com/android/launcher3/model/data/ItemInfo.java" <<'JAVA'
 package com.android.launcher3.model.data;
 public class ItemInfo {
+    public android.os.UserHandle user;
     public int container;
     public long screenId;
     public int rank;
