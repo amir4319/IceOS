@@ -280,12 +280,12 @@ public class MainActivity extends Activity {
                     new AlertDialog.Builder(this).setTitle(label)
                             .setItems(new String[]{"بازکردن عادی", "بازکردن کنار پنجرهٔ فعلی"},
                                     (dialog, which) -> {
-                                        Intent target = new Intent(launch);
+                                        Intent launchIntent = new Intent(launch);
                                         if (which == 1) {
-                                            target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                                                     | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
                                         }
-                                        startSafely(target);
+                                        startSafely(launchIntent);
                                     })
                             .setNegativeButton("لغو", null).show();
                     return true;
