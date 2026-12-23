@@ -42,6 +42,15 @@ This is data-contract hardening only. It does not insert IceDock packages into
 `TaskbarModelCallbacks`, construct Launcher3 `ItemInfo` instances, or alter
 the visible taskbar.
 
+## BlissOS xylobium branch source verification (2026-12-23)
+
+The current upstream Launcher3 source used by the selected BlissOS branch was inspected directly (repository `BlissRoms/platform_packages_apps_Launcher3`, branch `xylobium`):
+
+- `Android.bp` at `7afba8aa7c027eaf953d5a4024dffa1aba4adf4d` includes `quickstep/src/**/*.java` and defines `Launcher3QuickStep` with `certificate: "platform"`.
+- `TaskbarModelCallbacks.java` at `7b6d6b2923a5a597fdeb5cc09f4faf3693948820` builds the bounded hotseat array, applies `TaskbarRecentAppsController.updateHotseatItemInfos`, and commits through `TaskbarView.updateItems` on the taskbar UI thread.
+- The staging helper's provider client is therefore compiled by the selected Quickstep source glob and its signature permission certificate matches the upstream app target. This confirms build inclusion and signing compatibility at source level only; it does not prove that IceDock pins are rendered by the taskbar.
+- The existing model callback still needs a branch-specific integration patch that converts pins into Launcher3 `ItemInfo` objects and merges them without disturbing predictions, recents, drag/drop, profiles, or display lifecycle. No such patch is claimed yet.
+
 ## Why this replaces the first design
 
 A separate SystemUI CoreStartable-owned dock view would create a parallel surface beside the existing Launcher3 taskbar. It would also duplicate display lifecycle, window attachment, insets, transient/stashed behavior, and taskbar navigation. The old SystemUI classes remain experimental source scaffolding only; do not wire them into the product as a second visible taskbar.
