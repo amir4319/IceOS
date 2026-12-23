@@ -228,6 +228,7 @@ jobs:
         run: |
           python3 build/validate_pc_hardware_matrix.py --self-test
           python3 build/test_remote_iso_workflow.py
+          python3 build/test_hosted_build_gate.py
           grep -q "AOSP" README.md
           grep -q "x86_64" README.md
           grep -q "mainstream x86_64 PCs" README.md
