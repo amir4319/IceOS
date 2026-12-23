@@ -99,6 +99,8 @@ grep -q 'hotseatItemInfos\[i\]\.cellX = i' "$TASKBAR_CALLBACKS"
 grep -q 'alreadyInHotseat' "$TASKBAR_CALLBACKS"
 grep -q 'mHotseatItems.valueAt(existingIndex)' "$TASKBAR_CALLBACKS"
 grep -q 'closeOnDestroy(mIceDockController)' "$TASKBAR_CALLBACKS"
+grep -q 'android.os.UserHandle.myUserHandle()' "$TASKBAR_CALLBACKS"
+grep -q 'SafeCloseable' "$CONTROLLER_DEST"
 
 # The source patcher must be idempotent on an already-integrated Launcher3 file.
 patched_before="$(sha256sum "$TASKBAR_CALLBACKS" | cut -d' ' -f1)"
