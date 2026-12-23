@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.HorizontalScrollView;
@@ -62,7 +63,7 @@ public class MainActivity extends Activity {
         scrollParams.topMargin = dp(8);
         root.addView(scroll, scrollParams);
 
-        status = label("برای حذف میان‌بر، آن را چند لحظه نگه دار.", 11, 0xFFD1DFEC, false);
+        status = label("Alt+1 تا Alt+9: اجرای میان‌برها  •  Alt+A: افزودن برنامه  •  نگه‌داشتن: حذف", 11, 0xFFD1DFEC, false);
         LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
         statusParams.topMargin = dp(6);
         root.addView(status, statusParams);
