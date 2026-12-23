@@ -138,3 +138,40 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Emulator install and launch smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -Eeuo pipefail
+            declare -A packages=(
+              [IceHome]=com.iceos.home
+              [IceExplorer]=com.iceos.explorer
+              [IceSettings]=com.iceos.settings
+              [IceDock]=com.iceos.dock
+              [IceControlCenter]=com.iceos.controlcenter
+              [IceNotes]=com.iceos.notes
+              [IcePDF]=com.iceos.pdf
+              [IceWindow]=com.iceos.window
+            )
+            for app in "${!packages[@]}"; do
+              adb install -r "dist/${app}-debug.apk"
+            done
+            for app in IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow; do
+              package="${packages[$app]}"
+              adb logcat -c
+              adb shell am force-stop "$package" || true
+              adb shell am start -W -n "$package/.MainActivity"
+              sleep 3
+              if ! adb shell pidof "$package" >/dev/null; then
+                echo "App process did not remain alive: $app ($package)" >&2
+                adb logcat -d -t 250
+                exit 1
+              fi
+              echo "PASS: $app installed and process remained alive"
+            done
