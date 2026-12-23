@@ -43,7 +43,7 @@ bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output launcher3-d
 Review the exact branch's Launcher3 Android.bp source glob, taskbar manager, taskbar view/hotseat, pin storage, recents controller, and display lifecycle.
 
 ### Stage 2 — stage the client
-The client source is now at `platform/launcher3/IceDockRepository.java`. Run `build/integrate_launcher3_dock_client.sh` to verify the Android 17 Quickstep Soong source glob and manifest, stage the client under `packages/apps/Launcher3/quickstep/src/com/android/launcher3/iceos/`, and add the read permission. The helper refuses unknown layouts and conflicting existing files; its fixture test checks idempotence and safe rejection. The target product's signing compatibility still must be verified.
+The client source is now at `platform/launcher3/IceDockRepository.java`. Run `build/integrate_launcher3_dock_client.sh` to verify the Android 17 Quickstep Soong source glob and manifest, stage the client under `packages/apps/Launcher3/quickstep/src/com/android/launcher3/iceos/`, and add the read permission. The helper refuses unknown layouts and conflicting existing files; its fixture test checks idempotence and safe rejection. The unified `build/build_aosp_x86_64.sh` pipeline now runs this guarded helper automatically after staging. The target product's signing compatibility still must be verified in the full AOSP product.
 
 ### Stage 3 — adapt the existing taskbar
 Patch the exact Android 17 Launcher3 taskbar model/view to render the IceDock package order. Keep the patch minimal and branch-specific. Do not invent a generic hook or modify a source file until its actual contents have been inspected.
@@ -54,6 +54,6 @@ Build the Launcher3 Quickstep target in the full AOSP tree, then boot the generi
 ## Current limitations
 
 - No full AOSP checkout is available in this environment.
-- No Launcher3 source patch has yet been applied to a real Android 17 tree.
+- No Launcher3 source patch has yet been applied to a real Android 17 tree in this environment; the helper will stage the client when the full build is run on a compatible checkout.
 - The current standalone IceDock activity remains a pin editor, not the persistent system taskbar.
 - No AOSP image, bootable ISO, or T530 test image exists.
