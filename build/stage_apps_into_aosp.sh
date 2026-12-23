@@ -39,6 +39,8 @@ while (($#)); do
 done
 
 [[ -n "$AOSP_ROOT" ]] || { echo "--aosp-root is required" >&2; exit 2; }
+command -v realpath >/dev/null 2>&1 || { echo "ERROR: realpath is required." >&2; exit 1; }
+AOSP_ROOT="$(realpath -e -- "$AOSP_ROOT")"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PC_DEVICE="$AOSP_ROOT/device/generic/x86_64_tablet"
 [[ -f "$AOSP_ROOT/build/envsetup.sh" ]] || {
@@ -102,6 +104,24 @@ fi
 for path in "$AOSP_ROOT/vendor" "$AOSP_ROOT/device" "$AOSP_ROOT/device/iceos" "$DEST_ROOT" "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_LAUNCHER3" "$DEST_DEVICE"; do
   if [[ -L "$path" ]]; then
     echo "Refusing symlinked IceOS staging destination: $path" >&2
+    exit 1
+  fi
+done
+
+# Reject nested links too: later cleanup/copy operations must never operate
+# through a link hidden below an otherwise trusted, marker-owned directory.
+for tree in "$DEST_ROOT" "$DEST_DEVICE"; do
+  if [[ -d "$tree" ]] && find "$tree" -type l -print -quit | grep -q .; then
+    echo "Refusing nested symlink in managed IceOS destination: $tree" >&2
+    exit 1
+  fi
+done
+
+# Source trees are inputs as well. Keep cp -R from carrying external links
+# into the Android build tree.
+for tree in "$SOURCE_ROOT/apps" "$SOURCE_ROOT/device/iceos/x86_64" "$SOURCE_ROOT/platform/launcher3"; do
+  if [[ -d "$tree" ]] && find "$tree" -type l -print -quit | grep -q .; then
+    echo "Refusing symlink in IceOS source tree: $tree" >&2
     exit 1
   fi
 done
