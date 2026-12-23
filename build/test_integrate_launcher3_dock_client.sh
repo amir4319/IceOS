@@ -36,6 +36,9 @@ bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/aosp"
 DEST="$LAUNCHER/quickstep/src/com/android/launcher3/iceos/IceDockRepository.java"
 test -f "$DEST"
 cmp "$ROOT/platform/launcher3/IceDockRepository.java" "$DEST"
+ORDER_DEST="$LAUNCHER/quickstep/src/com/android/launcher3/iceos/IceDockPinOrder.java"
+test -f "$ORDER_DEST"
+cmp "$ROOT/platform/launcher3/IceDockPinOrder.java" "$ORDER_DEST"
 python3 - "$LAUNCHER/quickstep/AndroidManifest.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
