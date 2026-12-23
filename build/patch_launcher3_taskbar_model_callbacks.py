@@ -94,9 +94,22 @@ loop_replacement = """            if (hotseatItemInfos[i] == null && dockNextInd
                 }
             }
             if (hotseatItemInfos[i] == null && predictionNextIndex < predictionSize) {
-                hotseatItemInfos[i] = mPredictedItems.get(predictionNextIndex);
-                hotseatItemInfos[i].screenId = i;
-                predictionNextIndex++;
+                while (predictionNextIndex < predictionSize) {
+                    ItemInfo predictedItem = mPredictedItems.get(predictionNextIndex++);
+                    boolean pinnedInIceDock = false;
+                    for (ItemInfo dockItem : mIceDockItems) {
+                        if (com.android.launcher3.iceos.IceDockHotseatMatcher
+                                .isDuplicateForSameUser(dockItem, predictedItem)) {
+                            pinnedInIceDock = true;
+                            break;
+                        }
+                    }
+                    if (!pinnedInIceDock) {
+                        hotseatItemInfos[i] = predictedItem;
+                        hotseatItemInfos[i].screenId = i;
+                        break;
+                    }
+                }
             }"""
 if "dockNextIndex" not in source:
     if loop_anchor not in source:
