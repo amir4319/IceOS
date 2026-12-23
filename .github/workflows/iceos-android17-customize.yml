@@ -30,6 +30,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xorriso squashfs-tools qemu-system-x86 ovmf
 
+      - name: Set up Android SDK for Launcher3 bridge validation
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35"
+
+      - name: Validate real Launcher3 host integration
+        run: |
+          set -Eeuo pipefail
+          bash build/test_upstream_launcher3_compatibility.sh
+          bash build/test_integrate_launcher3_dock_client.sh
+          bash build/test_launcher3_dock_profile_matcher.sh
+          bash build/test_launcher3_dock_java_compile.sh
+
       - name: Download and verify Android 17 PC base
         env:
           ISO_URL: https://download.capivapp.com.br/ISO/lineageos-pc-latest.iso
