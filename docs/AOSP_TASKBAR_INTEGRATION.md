@@ -41,7 +41,7 @@ reloadPinnedPackages(); // initial state; do not wait for the first notification
 
 ## SystemUI pin-state client scaffold
 
-`platform/systemui/IceDockRepository.java` is a public-API-only SystemUI-side reader for the signature-protected provider. It registers a `ContentObserver`, reads the ordered package list off the main thread, closes its cursor, delivers immutable results on the main thread, and unregisters/shuts down on close. It sorts returned rows by the provider's explicit `position` column, intentionally does not implement task actions or depend on unverified Shell internals. The staging helper copies this source to `vendor/iceos/platform/systemui/` for the next platform-integration patch; this is not yet wired into the AOSP SystemUI build.
+`platform/systemui/IceDockRepository.java` is a public-API-only SystemUI-side reader for the signature-protected provider. It registers a `ContentObserver`, reads the ordered package list off the main thread, closes its cursor, treats a null provider cursor as unavailable rather than an empty pin list, delivers immutable results on the main thread, and unregisters/shuts down on close. It sorts returned rows by the provider's explicit `position` column, intentionally does not implement task actions or depend on unverified Shell internals. The staging helper copies this source to `vendor/iceos/platform/systemui/` for the next platform-integration patch; this is not yet wired into the AOSP SystemUI build.
 
 ## Applying the client to a real AOSP checkout
 
