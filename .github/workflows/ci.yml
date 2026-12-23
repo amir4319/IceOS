@@ -29,9 +29,12 @@ jobs:
       - name: Compile application Java sources against Android SDK
         run: |
           mkdir -p /tmp/iceos-javac
-          find apps platform -name '*.java' -print0 | xargs -0 javac -source 8 -target 8 \
+          find apps -name '*.java' -print0 | xargs -0 javac -source 8 -target 8 \
             -classpath "$ANDROID_HOME/platforms/android-35/android.jar" \
             -d /tmp/iceos-javac
+          javac -source 8 -target 8 \
+            -classpath "$ANDROID_HOME/platforms/android-35/android.jar" \
+            -d /tmp/iceos-javac platform/systemui/IceDockRepository.java
 
       - name: Check required project files
         run: |
@@ -83,6 +86,10 @@ jobs:
           test -f apps/IceDock/src/com/iceos/dock/MainActivity.java
           test -f apps/IceDock/README.md
           test -f platform/systemui/IceDockRepository.java
+          test -f platform/systemui/IceDockCoreStartable.java
+          test -f platform/systemui/IceDockStartableModule.java
+          test -f build/integrate_systemui_startable.sh
+          test -f build/test_integrate_systemui_startable.sh
           test -f apps/IceControlCenter/Android.bp
           test -f apps/IceControlCenter/AndroidManifest.xml
           test -f apps/IceControlCenter/src/com/iceos/controlcenter/MainActivity.java
@@ -236,6 +243,8 @@ jobs:
           bash -n build/test_stage_apps_into_aosp.sh
           bash -n build/integrate_systemui_dock_client.sh
           bash -n build/test_integrate_systemui_dock_client.sh
+          bash -n build/integrate_systemui_startable.sh
+          bash -n build/test_integrate_systemui_startable.sh
           bash -n build/build_aosp_x86_64.sh
 
       - name: Validate helper command interfaces
@@ -251,6 +260,7 @@ jobs:
           python3 build/test_app_modules.py
           bash build/test_stage_apps_into_aosp.sh
           bash build/test_integrate_systemui_dock_client.sh
+          bash build/test_integrate_systemui_startable.sh
           bash build/test_validate_aosp_output.sh
 
       - name: Report success
