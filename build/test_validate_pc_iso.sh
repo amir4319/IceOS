@@ -13,15 +13,33 @@ cat > "$TMP/bin/xorriso" <<'SH'
 #!/usr/bin/env bash
 args="$*"
 if [[ "$args" == *"-report_el_torito"* ]]; then
-  echo 'El Torito boot img : 1'
-elif [[ "$args" == *"-find"* ]]; then
-  echo '/EFI/BOOT/BOOTX64.EFI'
+  echo 'El Torito boot img : 1 BIOS y none'
+  echo 'El Torito boot img : 2 UEFI y none'
 else
   exit 1
 fi
 SH
 chmod +x "$TMP/bin/file" "$TMP/bin/xorriso"
 PATH="$TMP/bin:$PATH" bash "$ROOT/build/validate_pc_iso.sh" "$TMP/iceos.iso" >/dev/null
+
+cat > "$TMP/bin/xorriso" <<'SH'
+#!/usr/bin/env bash
+echo 'El Torito boot img : 1 BIOS y none'
+SH
+if PATH="$TMP/bin:$PATH" bash "$ROOT/build/validate_pc_iso.sh" "$TMP/iceos.iso" >/dev/null 2>&1; then
+  echo "FAIL: ISO without UEFI boot entry was accepted." >&2
+  exit 1
+fi
+
+cat > "$TMP/bin/xorriso" <<'SH'
+#!/usr/bin/env bash
+echo 'El Torito boot img : 2 UEFI y none'
+SH
+if PATH="$TMP/bin:$PATH" bash "$ROOT/build/validate_pc_iso.sh" "$TMP/iceos.iso" >/dev/null 2>&1; then
+  echo "FAIL: ISO without BIOS boot entry was accepted." >&2
+  exit 1
+fi
+
 if PATH="$TMP/bin:$PATH" bash "$ROOT/build/validate_pc_iso.sh" "$TMP/missing.iso" >/dev/null 2>&1; then
   echo "FAIL: missing ISO was accepted." >&2
   exit 1
