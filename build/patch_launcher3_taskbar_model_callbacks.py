@@ -13,6 +13,7 @@ integration_markers = (
     "mIceDockController.start();",
     "dockNextIndex",
     "hotseatItemInfos[i].cellX = i;",
+    "pinnedInIceDock",
 )
 present = [marker in source for marker in integration_markers]
 if any(present) and not all(present):
