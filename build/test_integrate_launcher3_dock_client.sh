@@ -42,12 +42,17 @@ import com.android.launcher3.model.data.WorkspaceData;
 import com.android.launcher3.LauncherSettings.Favorites;
 class TaskbarModelCallbacks {
     private List<ItemInfo> mPredictedItems = Collections.emptyList();
+    private final TestItems mHotseatItems = new TestItems();
     private final TaskbarActivityContext mContext = null;
     protected TaskbarControllers mControllers;
     public void init(TaskbarControllers controllers) {
         mControllers = controllers;
     }
     void commitItemsToUI() {}
+    private static final class TestItems {
+        int size() { return 0; }
+        ItemInfo valueAt(int index) { return null; }
+    }
     void slots() {
         int predictionSize = mPredictedItems.size();
         int predictionNextIndex = 0;
@@ -91,6 +96,8 @@ TASKBAR_CALLBACKS="$LAUNCHER/quickstep/src/com/android/launcher3/taskbar/Taskbar
 grep -q 'mIceDockController.start();' "$TASKBAR_CALLBACKS"
 grep -q 'dockNextIndex' "$TASKBAR_CALLBACKS"
 grep -q 'hotseatItemInfos\[i\]\.cellX = i' "$TASKBAR_CALLBACKS"
+grep -q 'alreadyInHotseat' "$TASKBAR_CALLBACKS"
+grep -q 'mHotseatItems.valueAt(existingIndex)' "$TASKBAR_CALLBACKS"
 grep -q 'closeOnDestroy(mIceDockController)' "$TASKBAR_CALLBACKS"
 
 # The source patcher must be idempotent on an already-integrated Launcher3 file.
