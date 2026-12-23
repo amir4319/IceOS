@@ -40,9 +40,14 @@ BOARD
 printf '%s\n' 'VERSION = 6.18.21' > "$TMP/aosp/kernel/x86/zenith/Makefile"
 printf '%s\n' 'upstream sentinel: must remain unchanged' > "$TMP/aosp/device/UPSTREAM_SENTINEL"
 
-# Run twice to verify repeatable staging.
+# Run twice and ensure removed source files do not linger in owned destinations.
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp"
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp"
+printf "%s\\n" "stale" > "$TMP/aosp/device/iceos/x86_64/STALE_DEVICE_FILE"
+printf "%s\\n" "stale" > "$TMP/aosp/vendor/iceos/platform/launcher3/STALE_LAUNCHER_FILE"
+bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp"
+test ! -e "$TMP/aosp/device/iceos/x86_64/STALE_DEVICE_FILE"
+test ! -e "$TMP/aosp/vendor/iceos/platform/launcher3/STALE_LAUNCHER_FILE"
 
 # Refuse to merge into an existing vendor/iceos tree that this helper does not own.
 cp -a "$TMP/aosp" "$TMP/aosp-unmanaged"
