@@ -270,9 +270,10 @@ public class MainActivity extends Activity {
     }
 
     private void showDocumentActions(String documentId, String name, String mime) {
-        String[] actions = {"تغییر نام", "حذف"};
+        String[] actions = {"تغییر نام", "کپی به این پوشه", "حذف"};
         new AlertDialog.Builder(this).setTitle(name).setItems(actions, (dialog, which) -> {
             if (which == 0) renameDocument(documentId, name);
+            else if (which == 1) copyDocumentToCurrentFolder(documentId, name);
             else confirmDelete(documentId, name);
         }).show();
     }
@@ -295,6 +296,24 @@ public class MainActivity extends Activity {
                         status.setText("تغییر نام انجام نشد؛ ارائه‌دهنده ممکن است این عملیات را پشتیبانی نکند.");
                     }
                 }).show();
+    }
+
+    private void copyDocumentToCurrentFolder(String documentId, String name) {
+        if (treeUri == null || currentDocumentId == null) return;
+        try {
+            Uri source = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId);
+            Uri destination = DocumentsContract.buildDocumentUriUsingTree(
+                    treeUri, currentDocumentId);
+            Uri copied = DocumentsContract.copyDocument(getContentResolver(), source, destination);
+            if (copied == null) {
+                status.setText("ارائه‌دهنده فایل کپی را تأیید نکرد.");
+            } else {
+                status.setText("یک نسخه از «" + name + "» در پوشهٔ فعلی ایجاد شد.");
+            }
+            listFolderContents();
+        } catch (Exception ex) {
+            status.setText("کپی انجام نشد؛ ارائه‌دهنده ممکن است این عملیات را پشتیبانی نکند.");
+        }
     }
 
     private void confirmDelete(String documentId, String name) {
