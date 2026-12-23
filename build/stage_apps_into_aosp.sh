@@ -91,7 +91,7 @@ if [[ -e "$DEST_DEVICE" && ! -f "$DEVICE_STAGING_MARKER" ]]; then
   echo "Refusing to modify an existing, unmanaged device destination: $DEST_DEVICE" >&2
   exit 1
 fi
-for path in "$DEST_ROOT" "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_LAUNCHER3" "$DEST_DEVICE"; do
+for path in "$AOSP_ROOT/vendor" "$AOSP_ROOT/device" "$AOSP_ROOT/device/iceos" "$DEST_ROOT" "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_LAUNCHER3" "$DEST_DEVICE"; do
   if [[ -L "$path" ]]; then
     echo "Refusing symlinked IceOS staging destination: $path" >&2
     exit 1
