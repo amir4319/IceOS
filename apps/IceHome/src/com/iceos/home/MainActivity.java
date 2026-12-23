@@ -176,8 +176,8 @@ public class MainActivity extends Activity {
         int columns = getSharedPreferences("ice_home", MODE_PRIVATE)
                 .getInt("desktop_columns", 3);
         grid.setColumnCount(columns);
-        String[] names = {"Files", "Settings", "Display", "Notes", "PDF", "Windows", "All apps"};
-        String[] symbols = {"▤", "⚙", "▣", "✎", "▧", "▣", "＋"};
+        String[] names = {"Files", "Settings", "Display", "Notes", "PDF", "Windows", "Updates", "All apps"};
+        String[] symbols = {"▤", "⚙", "▣", "✎", "▧", "▣", "↻", "＋"};
         for (int i = 0; i < names.length; i++) {
             final String name = names[i];
             Button tile = new Button(this);
@@ -377,6 +377,8 @@ public class MainActivity extends Activity {
             target = new Intent(Settings.ACTION_DISPLAY_SETTINGS);
         } else if ("Windows".equals(name)) {
             target = getPackageManager().getLaunchIntentForPackage("com.iceos.window");
+        } else if ("Updates".equals(name)) {
+            target = getPackageManager().getLaunchIntentForPackage("com.iceos.updater");
         } else if ("All apps".equals(name)) {
             showAppDrawer();
             return;
@@ -405,6 +407,8 @@ public class MainActivity extends Activity {
             launchOrMessage("com.iceos.pdf", "IcePDF");
         } else if ("Windows".equals(name)) {
             launchOrMessage("com.iceos.window", "IceWindow");
+        } else if ("Updates".equals(name)) {
+            launchOrMessage("com.iceos.updater", "IceUpdater");
         } else if ("Display".equals(name)) {
             startSafely(new Intent(Settings.ACTION_DISPLAY_SETTINGS));
         } else if ("All apps".equals(name)) {
@@ -492,6 +496,9 @@ public class MainActivity extends Activity {
                     return true;
                 case KeyEvent.KEYCODE_W:
                     openSection("Windows");
+                    return true;
+                case KeyEvent.KEYCODE_U:
+                    openSection("Updates");
                     return true;
             }
         }
