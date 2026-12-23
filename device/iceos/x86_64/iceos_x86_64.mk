@@ -1,5 +1,6 @@
 # IceOS x86_64 development/emulator product.
-# Based on the AOSP generic x86_64 emulator product; not bare-metal PC support.
+# The long-term hardware target is mainstream Intel/AMD PCs, but this product
+# currently inherits the AOSP emulator configuration and is not bare-metal support.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_x86_64.mk)
 $(call inherit-product, device/iceos/x86_64/device.mk)
 $(call inherit-product, vendor/iceos/products/iceos_apps.mk)
