@@ -63,4 +63,19 @@ if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$TMP/unsupp
 fi
 cmp "$SYS/AndroidManifest.xml" "$UNSUPPORTED/AndroidManifest.xml"
 
+# Reject symlinked SystemUI source parents before any write.
+SYMLINK_AOSP="$TMP/symlink-aosp"
+SYMLINK_SYS="$SYMLINK_AOSP/frameworks/base/packages/SystemUI"
+OUTSIDE="$TMP/outside-systemui"
+mkdir -p "$SYMLINK_AOSP/frameworks/base/packages" "$OUTSIDE"
+cp "$SYS/Android.bp" "$SYMLINK_SYS_BP" 2>/dev/null || true
+ln -s "$OUTSIDE" "$SYMLINK_AOSP/frameworks/base/packages/SystemUI"
+printf '%s\\n' 'outside SystemUI sentinel' > "$OUTSIDE/KEEP_ME"
+if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$SYMLINK_AOSP" >/dev/null 2>&1; then
+  echo "Integration unexpectedly accepted a symlinked SystemUI directory." >&2
+  exit 1
+fi
+grep -q 'outside SystemUI sentinel' "$OUTSIDE/KEEP_ME"
+test "$(find "$OUTSIDE" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1
+
 echo "IceOS SystemUI client integration test passed."
