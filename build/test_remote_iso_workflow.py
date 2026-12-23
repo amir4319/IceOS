@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static safety checks for the manual self-hosted ISO workflow."""
+"""Static safety checks for the manual self-hosted ISO workflow and boot test."""
 
 from pathlib import Path
 
@@ -14,6 +14,8 @@ required = [
     "bash build/fetch_aosp.sh --sync",
     "bash build/build_pc_iso.sh",
     "bash build/record_build_manifest.sh",
+    "bash build/validate_pc_iso.sh",
+    "bash build/test_pc_iso_qemu.sh",
     "actions/upload-artifact@v4",
 ]
 missing = [item for item in required if item not in text]
