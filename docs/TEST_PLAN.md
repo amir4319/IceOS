@@ -1,31 +1,33 @@
 # IceOS validation plan
 
 ## Stage A — repository checks
-- CI verifies required files.
-- CI runs `bash -n` on build scripts.
+- CI verifies required files and metadata.
+- CI runs shell syntax checks and application source validation.
 
 ## Stage B — AOSP source
-- Initialize the selected AOSP manifest on Linux.
+- Initialize the selected AOSP manifest on a capable Linux host.
 - Sync sources only after confirming free disk and network capacity.
 - Record manifest branch and revision for reproducibility.
 
 ## Stage C — prototype build
 - Run `build/build_aosp_x86_64.sh`.
 - Preserve build logs and build fingerprint.
-- Treat output as emulator/development output, not a PC installer.
+- Treat output as emulator/development output, not a physical-PC installer.
 
-## Stage D — ThinkPad T530 hardware
-- Run `build/collect_t530_hardware.sh` from Linux.
-- Review identifiers before sharing the report.
-- Confirm CPU, firmware mode, GPU PCI ID, storage, Wi-Fi and audio hardware.
+## Stage D — generic PC hardware survey
+- Collect anonymized inventory reports from multiple Intel- and AMD-based PCs.
+- Include different desktop, laptop, and mini-PC families.
+- Record firmware mode, CPU family, GPU, storage, Ethernet/Wi-Fi, audio, and input devices.
+- Remove serial numbers, MAC addresses, disk UUIDs, and other unique identifiers before sharing.
 
 ## Stage E — PC enablement
-- Develop a dedicated x86_64 kernel and device configuration.
-- Validate boot from USB in UEFI and legacy modes.
-- Verify graphics, input, storage, network, audio, suspend and thermal behavior.
+- Develop a generic x86_64 PC kernel and UEFI boot configuration.
+- Validate live USB boot without writing to internal storage.
+- Verify graphics, input, storage, network, audio, suspend/resume, thermal behavior, and external displays.
+- Track results per device and per component; do not infer support for untested hardware.
 
 ## Stage F — installer/recovery
-- Build a removable-media installer only after Stage E passes.
+- Build a removable-media installer only after Stage E passes on multiple PC families.
 - Default to non-destructive live/test mode.
 - Require explicit user confirmation before any disk write.
 - Provide recovery/rollback documentation.
