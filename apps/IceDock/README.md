@@ -18,7 +18,7 @@ The current implementation is a standalone activity. It is not a persistent syst
 ## Platform taskbar state bridge
 
 - `DockStateProvider` exposes the ordered pinned package list at `content://com.iceos.dock.provider/pins`.
-- The provider is read-only and requires the signature-level permission `com.iceos.permission.READ_DOCK_STATE`; the intended future SystemUI consumer must be signed with the same platform certificate.
+- The provider is read-only and requires the signature-level permission `com.iceos.permission.READ_DOCK_STATE`; the Launcher3 Quickstep consumer must be signed with the same platform certificate.
 - Rows contain only `package_name` and `position`. The provider does not expose app data, launch arbitrary activities, or accept writes.
 - Query cursors register the pins URI for change notifications; the IceDock activity notifies observers whenever the pinned list changes, so a SystemUI host can refresh without polling.
 - When IceDock returns to the foreground, it removes shortcuts whose launcher app is no longer installed/available, preserves the remaining order, and emits a change notification only if the list changed.
