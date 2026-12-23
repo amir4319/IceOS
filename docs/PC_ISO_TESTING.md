@@ -16,7 +16,7 @@ The script:
 - Fetches the Ananda-Aropa installer assets using its pinned manifest integration.
 - Changes only the two exact local ISO branding assignments in `bootable/aaropa/Android.mk` from BlissOS to IceOS, and refuses unexpected upstream content.
 - Stages IceOS apps and Launcher3 integration, selects `iceos_x86_64-userdebug`, and runs `m iso_img`.
-- Renames the single resulting ISO to `out/target/product/x86_64_tablet/IceOS-x86_64.iso`, then validates and hashes it.
+- Validates the single resulting ISO before publication, then publishes it as `out/target/product/x86_64_tablet/IceOS-x86_64.iso` without overwriting an existing image, and records its SHA-256 hash.
 
 The installer flavor defaults to `bliss`; `--installer-source bass` selects the alternate Ananda-Aropa flavor. This changes installer assets, not the IceOS Android product. The script does not repartition or write to attached disks.
 
