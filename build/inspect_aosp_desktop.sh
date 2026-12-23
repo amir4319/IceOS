@@ -90,9 +90,9 @@ trap 'rm -f "$TMP"' EXIT
   if [[ -f "$CALLBACKS" ]]; then
     for symbol in "commitItemsToUI" "updateHotseatItemInfos" "commitHotseatItemUpdates" "getTaskbarSpecsEvaluator" "getTaskbarUiThread"; do
       if grep -Fq "$symbol" "$CALLBACKS"; then
-        echo "- TaskbarModelCallbacks: found `$symbol`"
+        echo "- TaskbarModelCallbacks: found $symbol"
       else
-        echo "- TaskbarModelCallbacks: MISSING `$symbol` (review this branch before patching)"
+        echo "- TaskbarModelCallbacks: MISSING $symbol (review this branch before patching)"
       fi
     done
   else
@@ -101,9 +101,9 @@ trap 'rm -f "$TMP"' EXIT
   if [[ -f "$TASKBAR_VIEW" ]]; then
     for symbol in "updateItems(" "mHotseatIconsContainer" "mRecentsAppIconContainer"; do
       if grep -Fq "$symbol" "$TASKBAR_VIEW"; then
-        echo "- TaskbarView: found `$symbol`"
+        echo "- TaskbarView: found $symbol"
       else
-        echo "- TaskbarView: MISSING `$symbol` (review this branch before patching)"
+        echo "- TaskbarView: MISSING $symbol (review this branch before patching)"
       fi
     done
   else
