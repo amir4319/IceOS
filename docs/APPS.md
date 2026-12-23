@@ -5,7 +5,7 @@ This registry tracks source prototypes in the repository. Presence in this list 
 | Module | Current implementation | Not implemented / next work |
 |---|---|---|
 | IceHome | Launcher-style home screen, clock, tiles, dock-like row, installed-app drawer, persistent two/three-column layout, four saved wallpaper palettes, Ctrl+Alt keyboard shortcuts including Ctrl+Alt+W for IceWindow, long-press launch menu with adjacent-window request | Desktop window management, app icon grid with drag/drop, settings-backed customization |
-| IceExplorer | User-selected folder and file access through Storage Access Framework, current-folder name search | Recursive search, copy/move, tabs, thumbnails |
+| IceExplorer | User-selected folder and file access through Storage Access Framework, current-folder name search, copy-to-current-folder | Recursive search, move, tabs, thumbnails |
 | IceSettings | Settings dashboard linking to Android settings pages | IceOS-specific settings and hardware integration |
 | IceDock | Configurable app shortcut bar, installed-app picker, persistent pinned shortcuts, launch/unpin actions, read-only signature-protected DockStateProvider for ordered pin state | Persistent SystemUI taskbar, running-app indicators, task actions, drag/drop, autohide |
 | IceControlCenter | Quick links to Android connectivity, display, sound, and battery settings | Direct system toggles and privileged system-service integration |
