@@ -3,7 +3,7 @@
     <!-- IceOS is a desktop-first x86_64 product. Keep multi-window enabled. -->
     <bool name="config_supportsMultiWindow">true</bool>
 
-    <!-- Enable AOSP desktop windowing and enter desktop mode on the primary display. -->
+    <!-- Allow the built-in display to host AOSP desktop sessions. -->\n    <bool name="config_canInternalDisplayHostDesktops">true</bool>\n\n    <!-- Keep the IceOS workspace visible behind desktop app windows. -->\n    <bool name="config_showHomeBehindDesktop">true</bool>\n\n    <!-- Enable AOSP desktop windowing and enter desktop mode on the primary display. -->
     <bool name="config_isDesktopModeSupported">true</bool>
     <bool name="config_enterDesktopByDefaultOnFreeformDisplay">true</bool>
 
