@@ -86,4 +86,18 @@ if bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/unsup
 fi
 cmp "$LAUNCHER/quickstep/AndroidManifest.xml" "$BAD/quickstep/AndroidManifest.xml"
 
+# A malformed manifest must not leave a partially modified Soong certificate.
+BROKEN="$TMP/malformed/packages/apps/Launcher3"
+mkdir -p "$BROKEN/quickstep"
+sed '/certificate: "platform"/d' "$LAUNCHER/Android.bp" > "$BROKEN/Android.bp"
+printf '%s\\n' '<manifest' > "$BROKEN/quickstep/AndroidManifest.xml"
+bp_before="$(sha256sum "$BROKEN/Android.bp" | cut -d' ' -f1)"
+if bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/malformed" >/dev/null 2>&1; then
+  echo "Integration unexpectedly accepted a malformed Quickstep manifest" >&2
+  exit 1
+fi
+bp_after="$(sha256sum "$BROKEN/Android.bp" | cut -d' ' -f1)"
+test "$bp_before" = "$bp_after"
+test ! -d "$BROKEN/quickstep/src"
+
 echo "IceOS Launcher3 dock client integration test passed."
