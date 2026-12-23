@@ -7,7 +7,7 @@ TMP_ROOT="$(mktemp -d)"
 trap 'rm -rf -- "$TMP_ROOT"' EXIT
 mkdir -p "$TMP_ROOT/bin"
 
-# Deterministic file(1) fixture: classify only the explicit sparse-image marker.
+# Deterministic file(1) fixture: classify by the Android sparse magic.
 cat > "$TMP_ROOT/bin/file" <<'EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
