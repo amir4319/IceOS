@@ -1,0 +1,59 @@
+# IceOS Launcher3 Taskbar Integration
+
+## Architecture decision
+
+For the Android 17 baseline, IceOS should extend the existing Launcher3 Quickstep taskbar instead of creating a second taskbar window in SystemUI. Android 17's taskbar lifecycle and desktop-aware app row live in Launcher3 Quickstep. The relevant source locations to inspect in the exact synced checkout are:
+
+- `packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java`
+- `packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java`
+- `packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar/PerDisplayTaskbarResource.kt`
+- `packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar/TaskbarRecentAppsController.kt`
+- `packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar/TaskbarDesktopModeController.kt`
+- `packages/apps/Launcher3/quickstep/src/com/android/quickstep/DisplayModel.kt`
+
+The branch source and its tests are authoritative. These paths are candidate integration points, not proof that a particular private method or constructor is stable.
+
+## Why this replaces the first design
+
+A separate SystemUI CoreStartable-owned dock view would create a parallel surface beside the existing Launcher3 taskbar. It would also duplicate display lifecycle, window attachment, insets, transient/stashed behavior, and taskbar navigation. The old SystemUI classes remain experimental source scaffolding only; do not wire them into the product as a second visible taskbar.
+
+## Intended design
+
+1. Keep IceDock as the user-facing pin editor and retain its ordered, read-only provider at `content://com.iceos.dock.provider/pins`.
+2. Read the pin model from Launcher3 Quickstep using a small repository/client based on public Android ContentResolver APIs.
+3. Adapt the existing Launcher3 taskbar's pinned-app/hotseat model and icon binding to IceDock's ordered packages. Do not add a second WindowManager window or a second taskbar root.
+4. Preserve Launcher3's own per-display lifecycle. Pins may be shared by user initially, but the taskbar surface and display state must remain owned by each display's existing `TaskbarManager` / `PerDisplayTaskbarResource`.
+5. Preserve Launcher3's desktop-aware recent/running task behavior. IceDock pins must augment the pinned section, not replace or fake running-task state.
+6. Use Launcher3's existing task launch and task-switching controllers. Do not call hidden task APIs from the IceDock provider or ordinary app process.
+7. Keep a safe fallback: if the provider is unavailable, Launcher3 retains its normal pin model and taskbar behavior.
+
+## Provider and signing
+
+IceDock's provider is read-only and requires `com.iceos.permission.READ_DOCK_STATE`, a signature-level permission. The consumer must be signed with a certificate compatible with the provider's signature permission. Verify the actual signing configuration in the full AOSP product; being installed as a privileged app alone does not grant a signature permission.
+
+## Next implementation stages
+
+### Stage 1 — source discovery
+Run:
+
+```bash
+bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output launcher3-desktop-report.md
+```
+
+Review the exact branch's Launcher3 Android.bp source glob, taskbar manager, taskbar view/hotseat, pin storage, recents controller, and display lifecycle.
+
+### Stage 2 — stage the client
+Add an IceOS Launcher3-side repository under `packages/apps/Launcher3/quickstep/src/com/android/launcher3/iceos/`. A guarded helper must verify the expected source tree and refuse to overwrite unrelated files. It may add the read permission only after confirming the correct Quickstep manifest and signing path.
+
+### Stage 3 — adapt the existing taskbar
+Patch the exact Android 17 Launcher3 taskbar model/view to render the IceDock package order. Keep the patch minimal and branch-specific. Do not invent a generic hook or modify a source file until its actual contents have been inspected.
+
+### Stage 4 — build and validate
+Build the Launcher3 Quickstep target in the full AOSP tree, then boot the generic x86_64 development image. Test pin changes, missing apps, app launch, recent/running task display, desktop entry/exit, display add/remove, and narrow-screen overflow. Only after these tests may the integration be called complete.
+
+## Current limitations
+
+- No full AOSP checkout is available in this environment.
+- No Launcher3 source patch has yet been applied to a real Android 17 tree.
+- The current standalone IceDock activity remains a pin editor, not the persistent system taskbar.
+- No AOSP image, bootable ISO, or T530 test image exists.
