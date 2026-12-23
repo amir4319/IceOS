@@ -57,7 +57,7 @@ The helper checks that the checkout contains the SystemUI module and its existin
 
 Android 17's SystemUI architecture documents `CoreStartable` as the process-startup extension point and Dagger map binding as the mechanism that registers it. IceOS now provides:
 
-- `IceDockTaskbarView.java`: reusable horizontal dock surface with ordered pinned app icons, accessible labels, keyboard focusability, and app-launch clicks. It deliberately does not create a standalone overlay window.
+- `IceDockTaskbarView.java`: reusable horizontally scrollable dock surface with ordered pinned app icons, accessible labels, keyboard focusability, and app-launch clicks. The horizontal scroll container keeps long pin lists reachable on narrow displays. It deliberately does not create a standalone overlay window.
 - `IceDockCoreStartable.java`: starts the pin-state observer and updates the taskbar view model whenever the provider changes.
 - `IceDockStartableModule.java`: feature-specific Dagger binding.
 - `build/integrate_systemui_startable.sh`: guarded helper that stages the Java classes, declares the signature permission, and includes the feature module in the reference SystemUI Dagger module.
