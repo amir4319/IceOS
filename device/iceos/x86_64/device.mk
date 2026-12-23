@@ -7,6 +7,18 @@ PRODUCT_PACKAGE_OVERLAYS += device/iceos/x86_64/overlay
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.freeform_window_management.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.software.freeform_window_management.xml
 
+# IceOS first-party applications are built as Soong android_app modules in
+# the apps/ namespace and installed as part of the system product.
+PRODUCT_PACKAGES += \
+    IceHome \
+    IceExplorer \
+    IceSettings \
+    IceDock \
+    IceControlCenter \
+    IceNotes \
+    IcePDF \
+    IceWindow
+
 # Vendor init service and read-only hardware inventory policy.
 PRODUCT_PACKAGES += \
     iceos-hw-init \
