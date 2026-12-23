@@ -26,6 +26,7 @@ bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$ROOT"
 PRODUCT_OUT="$ROOT/out/target/product/generic_x86_64"
 
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$ROOT"
+bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$ROOT"
 
 cd "$ROOT"
 source build/envsetup.sh
