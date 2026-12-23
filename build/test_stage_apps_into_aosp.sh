@@ -54,7 +54,18 @@ if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-unmanaged" 
 fi
 grep -q 'user-owned content' "$TMP/aosp-unmanaged/vendor/iceos/KEEP_ME"
 
+# The device tree is outside vendor/iceos and must have its own ownership guard.
+cp -a "$TMP/aosp" "$TMP/aosp-device-unmanaged"
+mkdir -p "$TMP/aosp-device-unmanaged/device/iceos/x86_64"
+printf '%s\n' 'device-owned content' > "$TMP/aosp-device-unmanaged/device/iceos/x86_64/KEEP_ME"
+if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-device-unmanaged" >/dev/null 2>&1; then
+  echo "Staging unexpectedly accepted an unmanaged IceOS device destination." >&2
+  exit 1
+fi
+grep -q 'device-owned content' "$TMP/aosp-device-unmanaged/device/iceos/x86_64/KEEP_ME"
+
 test -f "$TMP/aosp/vendor/iceos/.iceos-managed-staging"
+test -f "$TMP/aosp/device/iceos/x86_64/.iceos-managed-staging"
 test -f "$TMP/aosp/vendor/iceos/apps/Android.bp"
 test -f "$TMP/aosp/vendor/iceos/platform/launcher3/IceDockRepository.java"
 cmp "$REPO_ROOT/platform/launcher3/IceDockRepository.java" "$TMP/aosp/vendor/iceos/platform/launcher3/IceDockRepository.java"
