@@ -14,38 +14,66 @@ MAKEFILE="$1"
 python3 - "$MAKEFILE" <<'PY'
 from pathlib import Path
 import os
+import re
 import sys
 import tempfile
 
 path = Path(sys.argv[1])
-original = path.read_text()
-pairs = (
+with path.open("r", encoding="utf-8", newline="") as stream:
+    original = stream.read()
+
+# Match complete make assignment lines, not arbitrary substrings. This avoids
+# rewriting similarly named variables or accepting duplicate definitions.
+specs = (
     ("RELEASE_OS_TITLE", "BlissOS", "IceOS"),
     ("SHORTEN_RELEASE_OS_TITLE", "BLISS", "ICEOS"),
 )
-updated = original
-for key, upstream, iceos in pairs:
-    upstream_line = f"{key} := {upstream}"
-    iceos_line = f"{key} := {iceos}"
-    if updated.count(upstream_line) == 1 and updated.count(iceos_line) == 0:
-        updated = updated.replace(upstream_line, iceos_line, 1)
-    elif updated.count(iceos_line) == 1 and updated.count(upstream_line) == 0:
-        pass
-    else:
+lines = original.splitlines(keepends=True)
+updated_lines = list(lines)
+
+for key, upstream, iceos in specs:
+    assignment = re.compile(r"^[ \t]*" + re.escape(key) + r"[ \t]*:=")
+    candidates = []
+    for index, line in enumerate(updated_lines):
+        body = line.rstrip("\r\n")
+        if assignment.match(body):
+            candidates.append((index, body, line[len(body):]))
+    if len(candidates) != 1:
         raise SystemExit(
-            f"ERROR: refusing unexpected or partially branded {key}; "
-            f"expected exactly one upstream or IceOS assignment."
+            f"ERROR: refusing unexpected or duplicate {key}; "
+            "expected exactly one assignment."
         )
 
+    index, body, ending = candidates[0]
+    accepted = re.fullmatch(
+        r"([ \t]*" + re.escape(key) + r"[ \t]*:=[ \t]*)"
+        + r"(BlissOS|IceOS)" + r"([ \t]*)",
+        body,
+    )
+    if accepted is None:
+        raise SystemExit(
+            f"ERROR: refusing unexpected or partially branded {key}; "
+            "expected exactly one upstream or IceOS assignment."
+        )
+    prefix, value, suffix = accepted.groups()
+    if value == upstream:
+        updated_lines[index] = prefix + iceos + suffix + ending
+
+updated = "".join(updated_lines)
 if updated != original:
     fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.iceos-", dir=str(path.parent))
     try:
-        with os.fdopen(fd, "w") as stream:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
             stream.write(updated)
             stream.flush()
             os.fsync(stream.fileno())
         os.chmod(temporary, path.stat().st_mode)
         os.replace(temporary, path)
+        directory_fd = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
     except BaseException:
         try:
             os.unlink(temporary)
