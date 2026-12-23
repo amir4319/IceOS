@@ -10,7 +10,7 @@ The current `IceWindow` module is an application-level controller. It enumerates
 
 These requests are advisory. Android's system WindowManager decides whether split-screen or adjacent placement is allowed. Neither application can guarantee that another app appears in a particular region, force unsupported apps into multi-window, or create a persistent desktop taskbar.
 
-## AOSP desktop-windowing configuration
+## IceWindow controls\n\nThe controller stores the preferred launch mode in app-private preferences. The visible mode button changes between normal launch and an adjacent-launch request; each app row also exposes explicit normal and adjacent actions. The numeric shortcuts use the same sorted, filtered app list shown on screen, so the index corresponds to the visible entry. These controls improve desktop usability but do not alter Android window policy or guarantee a particular window placement.\n\n## AOSP desktop-windowing configuration
 
 The x86_64 product now stages a framework resource overlay that enables `config_supportsMultiWindow`, `config_isDesktopModeSupported`, and `config_enterDesktopByDefaultOnFreeformDisplay`, with an initial limit of eight active desktop tasks. Its product makefile also installs the standard `android.software.freeform_window_management` system feature declaration. This connects IceOS to AOSP's built-in freeform/desktop-windowing path rather than pretending an ordinary app can control system windows.
 
