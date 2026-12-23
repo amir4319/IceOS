@@ -31,13 +31,13 @@ done
 
 [[ -n "$APK_DIR" && -n "$OUTPUT_DIR" ]] || { echo "ERROR: --apk-dir and --output-dir are required." >&2; usage >&2; exit 2; }
 [[ -d "$APK_DIR" ]] || { echo "ERROR: APK directory does not exist: $APK_DIR" >&2; exit 1; }
+mapfile -d '' APKS < <(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print0 | sort -z)
+(("${#APKS[@]}" > 0)) || { echo "ERROR: no APK files found in $APK_DIR" >&2; exit 1; }
+
 command -v aapt >/dev/null 2>&1 || { echo "ERROR: Android aapt is required on PATH." >&2; exit 1; }
 if (( ALLOW_UNSIGNED == 0 )); then
   command -v apksigner >/dev/null 2>&1 || { echo "ERROR: apksigner is required; use --allow-unsigned only for local development." >&2; exit 1; }
 fi
-
-mapfile -d '' APKS < <(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print0 | sort -z)
-(("${#APKS[@]}" > 0)) || { echo "ERROR: no APK files found in $APK_DIR" >&2; exit 1; }
 
 mkdir -p "$OUTPUT_DIR/APKS"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
