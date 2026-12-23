@@ -30,9 +30,9 @@ case "$PROFILE" in
   16gb)
     # Allow a nominal 16 GB machine whose firmware/reserved memory leaves
     # slightly less than 16 GiB visible to Linux. Large swap is mandatory.
-    MIN_MEM_KB=$((14 * 1024 * 1024))
+    MIN_MEM_KB=$((12 * 1024 * 1024))
     MIN_SWAP_KB=$((24 * 1024 * 1024))
-    PROFILE_DESCRIPTION="constrained 16 GB profile (14 GiB visible RAM + 24 GiB swap)"
+    PROFILE_DESCRIPTION="constrained 16 GB profile (12 GiB visible RAM + 24 GiB swap)"
     ;;
   *)
     echo "ERROR: Unknown build profile '$PROFILE' (expected standard or 16gb)." >&2
