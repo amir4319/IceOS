@@ -64,6 +64,11 @@ class SparseImageValidatorTests(unittest.TestCase):
         data = make_image([(RAW, 2, b"ABCD")])
         self.assertNotEqual(self.run_image(data).returncode, 0)
 
+    def test_rejects_nonzero_chunk_reserved_field(self):
+        data = bytearray(make_image([(RAW, 2, b"ABCDEFGH")]))
+        data[FILE.size + 2] = 1
+        self.assertNotEqual(self.run_image(data).returncode, 0)
+
     def test_rejects_unknown_chunk_type(self):
         data = make_image([(0x1234, 2, b"")])
         self.assertNotEqual(self.run_image(data).returncode, 0)
