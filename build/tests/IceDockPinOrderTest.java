@@ -3,6 +3,8 @@ import com.android.launcher3.iceos.IceDockPinOrder;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class IceDockPinOrderTest {
     public static void main(String[] args) {
@@ -13,6 +15,13 @@ public final class IceDockPinOrderTest {
                 IceDockPinOrder.normalize(Arrays.asList(
                         " com.example.one ", "com.example.two",
                         "com.example.one", null, "")));
+        Map<Integer, List<String>> duplicatePositions = new LinkedHashMap<>();
+        duplicatePositions.put(4, Arrays.asList("com.example.first", "com.example.second"));
+        duplicatePositions.put(1, Arrays.asList("com.example.zero"));
+        duplicatePositions.put(8, Arrays.asList("com.example.first"));
+        assertEquals(Arrays.asList("com.example.zero", "com.example.first", "com.example.second"),
+                IceDockPinOrder.normalizeByPosition(duplicatePositions));
+        assertEquals(Collections.emptyList(), IceDockPinOrder.normalizeByPosition(null));
         List<String> result = IceDockPinOrder.normalize(
                 Arrays.asList("com.example.one"));
         try {
