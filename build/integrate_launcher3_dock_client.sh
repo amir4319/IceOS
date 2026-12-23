@@ -41,9 +41,11 @@ ORDER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockPinOrder.java"
 RESOLVER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockActivityResolver.java"
 MERGE_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockPinMerge.java"
 FACTORY_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockWorkspaceItemFactory.java"
+TASKBAR_CALLBACKS="$LAUNCHER/quickstep/src/com/android/launcher3/taskbar/TaskbarModelCallbacks.java"
+TASKBAR_PATCHER="$SOURCE_ROOT/build/patch_launcher3_taskbar_model_callbacks.py"
 CONTROLLER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockTaskbarPinController.java"
 
-for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE" "$RESOLVER_SOURCE" "$MERGE_SOURCE" "$FACTORY_SOURCE" "$CONTROLLER_SOURCE"; do
+for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE" "$RESOLVER_SOURCE" "$MERGE_SOURCE" "$FACTORY_SOURCE" "$CONTROLLER_SOURCE" "$TASKBAR_CALLBACKS" "$TASKBAR_PATCHER"; do
   [[ -f "$file" ]] || { echo "Missing expected Android 17 Launcher3 file: $file" >&2; exit 1; }
 done
 
@@ -167,5 +169,6 @@ if [[ ! -f "$FACTORY_DEST" ]]; then
   cp "$FACTORY_SOURCE" "$FACTORY_DEST"
 fi
 
-echo "Staged IceDockRepository, IceDockPinOrder, IceDockActivityResolver, IceDockPinMerge, IceDockWorkspaceItemFactory, and IceDockTaskbarPinController into Launcher3 Quickstep."
-echo "This is a provider client only; the existing taskbar UI has not been modified."
+python3 "$TASKBAR_PATCHER" "$TASKBAR_CALLBACKS"
+
+echo "Staged IceDock provider client and patched TaskbarModelCallbacks to bind pins into free taskbar slots."
