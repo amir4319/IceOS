@@ -25,7 +25,7 @@ jobs:
   build-pc-iso:
     name: Build IceOS x86_64 PC ISO
     runs-on: [self-hosted, linux, x64, iceos-aosp-builder]
-    timeout-minutes: 1440
+    timeout-minutes: 360
     env:
       ICEOS_BUILD_PROFILE: ${{ inputs.profile }}
       AOSP_WORKSPACE: ${{ runner.temp }}/iceos-aosp
