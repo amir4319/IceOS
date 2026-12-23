@@ -47,13 +47,28 @@ OUTPUT="$(cd "$(dirname "$OUTPUT")" && pwd)/$(basename "$OUTPUT")"
 
 bash "$SCRIPT_DIR/validate_pc_iso.sh" "$BASE_ISO"
 
+OUTPUT_PARENT="$(dirname "$OUTPUT")"
+OUTPUT_NAME="$(basename "$OUTPUT")"
+STAGING_DIR="$(mktemp -d "$OUTPUT_PARENT/.${OUTPUT_NAME}.iceos.XXXXXX")"
+cleanup() { [[ -z "${STAGING_DIR:-}" ]] || rm -rf -- "$STAGING_DIR"; }
+trap cleanup EXIT
+STAGED_ISO="$STAGING_DIR/$OUTPUT_NAME"
+
 echo "Adding payload as /ICEOS while preserving recognized boot metadata."
-xorriso -indev "$BASE_ISO" -outdev "$OUTPUT" \
+xorriso -indev "$BASE_ISO" -outdev "$STAGED_ISO" \
   -map "$PAYLOAD_DIR" /ICEOS \
   -boot_image any replay \
   -commit -end
 
-bash "$SCRIPT_DIR/validate_pc_iso.sh" "$OUTPUT"
+bash "$SCRIPT_DIR/validate_pc_iso.sh" "$STAGED_ISO"
+# Publish only the validated image; ln is atomic and refuses to replace
+# a destination that appeared while the image was being built.
+ln -- "$STAGED_ISO" "$OUTPUT" || {
+  echo "ERROR: could not publish ISO; destination may already exist: $OUTPUT" >&2
+  exit 1
+}
 sha256sum "$OUTPUT"
+rm -rf -- "$STAGING_DIR"
+STAGING_DIR=""
 echo "Experimental derivative ISO created: $OUTPUT"
 echo "NOTE: payload files are stored under /ICEOS; they are not automatically installed into Android."
