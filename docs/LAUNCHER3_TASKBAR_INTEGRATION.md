@@ -57,6 +57,16 @@ Added `IceDockWorkspaceItemFactory` against the current BlissOS xylobium Launche
 
 The staging helper and fixture test now include this factory. This is the next concrete adapter layer, but it is not yet invoked by `TaskbarModelCallbacks`; the visible taskbar is therefore still unchanged. The next required patch is to own and close the provider observer within the per-display taskbar lifecycle, resolve the correct current user/profile, create the native items on the correct model/UI lifecycle, and merge them with existing hotseat items before `updateHotseatItemInfos` without corrupting predictions or persisted launcher state.
 
+## Native icon and label binding (2026-12-23)
+
+The workspace-item factory now runs the same Launcher3 icon-cache lookup used by
+the upstream all-apps model: it resolves the activity into `AppInfo`, loads its
+title and icon through `IconCache.getTitleAndIcon` with
+`CacheLookupFlag.DEFAULT_LOOKUP_FLAG`, and only then creates the
+`WorkspaceItemInfo`. This avoids staging blank-label or default-icon taskbar
+entries. The factory remains a source-level adapter until the complete Quickstep
+module is compiled and exercised on a booted image.
+
 ## Per-taskbar pin controller bridge (2026-12-23)
 
 Added `IceDockTaskbarPinController` as the lifecycle-owned bridge for one
