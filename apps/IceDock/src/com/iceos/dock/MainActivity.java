@@ -134,6 +134,7 @@ public class MainActivity extends Activity {
         }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                 .putString(KEY_PINS, value.toString()).apply();
+        getContentResolver().notifyChange(DockStateProvider.PINS_URI, null);
         renderPins();
     }
 
