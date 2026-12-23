@@ -91,13 +91,13 @@ if not has_permission:
         raise SystemExit("Quickstep manifest has no application element")
     updated_manifest = manifest_source.replace(
         marker,
-        f'    <uses-permission android:name="{permission}" />\\n    <application',
+        f'    <uses-permission android:name="{permission}" />\n    <application',
         1)
     ET.fromstring(updated_manifest)
 
 bp_source = bp.read_text(encoding="utf-8")
 target = re.search(
-    r'android_app\\s*\\{(?:(?!\\n\\}).)*?name:\\s*"Launcher3QuickStep"\\s*,',
+    r'android_app\s*\{(?:(?!\n\}).)*?name:\s*"Launcher3QuickStep"\s*,',
     bp_source, re.S)
 if not target:
     raise SystemExit("Could not isolate Launcher3QuickStep android_app module")
@@ -115,13 +115,13 @@ for index in range(bp_source.find("{", module_start), len(bp_source)):
 if module_end is None:
     raise SystemExit("Unbalanced Launcher3QuickStep module")
 module = bp_source[module_start:module_end]
-certificates = re.findall(r'\\bcertificate\\s*:\\s*"([^"]+)"', module)
+certificates = re.findall(r'\bcertificate\s*:\s*"([^"]+)"', module)
 if certificates and certificates != ["platform"]:
     raise SystemExit("Launcher3QuickStep has a conflicting certificate; refusing unsafe permission integration")
 if not certificates:
     module = re.sub(
-        r'(name:\\s*"Launcher3QuickStep"\\s*,)',
-        r'\\1\\n    certificate: "platform",',
+        r'(name:\s*"Launcher3QuickStep"\s*,)',
+        r'\1\n    certificate: "platform",',
         module, count=1)
     bp_source = bp_source[:module_start] + module + bp_source[module_end:]
 
