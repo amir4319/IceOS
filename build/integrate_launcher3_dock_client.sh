@@ -69,7 +69,7 @@ if any(node.tag == "uses-permission" and node.attrib.get(android_name) == permis
 marker = "<application"
 if marker not in source:
     raise SystemExit("Quickstep manifest has no application element")
-line = f'    <uses-permission android:name="{permission}" />\\n    <application'
+line = f'    <uses-permission android:name="{permission}" />\n    <application'
 updated = source.replace(marker, line, 1)
 ET.fromstring(updated)
 path.write_text(updated, encoding="utf-8")
