@@ -6,6 +6,14 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 bash "$SCRIPT" --help >/dev/null
+grep -Fq 'mktemp "$WORKSPACE/.iceos-iso-build-start.XXXXXX"' "$SCRIPT" || {
+  echo "FAIL: ISO build marker must live outside the cleanable product output directory." >&2
+  exit 1
+}
+grep -Fq 'find_new_iso.sh' "$SCRIPT" || {
+  echo "FAIL: PC ISO pipeline does not use the fresh-artifact selector." >&2
+  exit 1
+}
 if bash "$SCRIPT" --jobs 0 >/dev/null 2>&1; then
   echo "FAIL: zero build jobs were accepted." >&2
   exit 1
