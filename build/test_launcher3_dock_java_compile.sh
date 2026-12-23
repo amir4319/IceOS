@@ -137,7 +137,8 @@ javac -source 8 -target 8 -Xlint:all \
   "$ROOT/platform/launcher3/IceDockRepository.java" \
   "$ROOT/platform/launcher3/IceDockActivityResolver.java" \
   "$ROOT/platform/launcher3/IceDockWorkspaceItemFactory.java" \
-  "$ROOT/platform/launcher3/IceDockTaskbarPinController.java"
+  "$ROOT/platform/launcher3/IceDockTaskbarPinController.java" \
+  "$ROOT/platform/launcher3/IceDockHotseatMatcher.java"
 
 mkdir -p "$STUBS/com/android/launcher3/taskbar"
 cat > "$STUBS/com/android/launcher3/taskbar/TaskbarModelCallbacks.java" <<'JAVA'
