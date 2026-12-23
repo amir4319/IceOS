@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import subprocess
 import sys
@@ -20,16 +21,47 @@ EXPECTED = {
     "IcePDF": "com.iceos.pdf",
     "IceWindow": "com.iceos.window",
 }
+SHA256_LINE = re.compile(r"^([0-9a-fA-F]{64})  ([A-Za-z0-9_-]+-preview\.apk)$")
 
 
 def run(command: list[str]) -> str:
     result = subprocess.run(command, check=False, capture_output=True, text=True)
     if result.returncode:
         raise RuntimeError(
-            f"Command failed ({result.returncode}): {' '.join(command)}\n"
-            f"{result.stdout}\n{result.stderr}"
+            f"Command failed ({result.returncode}): {' '.join(command)}\\n"
+            f"{result.stdout}\\n{result.stderr}"
         )
     return result.stdout + result.stderr
+
+
+def verify_checksums(apk_dir: Path, expected_files: set[str]) -> None:
+    sums = apk_dir / "SHA256SUMS"
+    if not sums.is_file():
+        raise SystemExit("ERROR: SHA256SUMS is missing")
+    try:
+        lines = sums.read_text(encoding="ascii").splitlines()
+    except (OSError, UnicodeError) as exc:
+        raise SystemExit(f"ERROR: cannot read SHA256SUMS: {exc}") from exc
+    entries: dict[str, str] = {}
+    for number, line in enumerate(lines, start=1):
+        match = SHA256_LINE.fullmatch(line)
+        if not match:
+            raise SystemExit(f"ERROR: invalid SHA256SUMS entry on line {number}")
+        digest, filename = match.groups()
+        if filename in entries:
+            raise SystemExit(f"ERROR: duplicate SHA256SUMS entry: {filename}")
+        entries[filename] = digest.lower()
+    if set(entries) != expected_files:
+        raise SystemExit(
+            "ERROR: SHA256SUMS file set mismatch; "
+            f"missing={sorted(expected_files - set(entries))}, "
+            f"unexpected={sorted(set(entries) - expected_files)}"
+        )
+    for filename in sorted(expected_files):
+        digest = hashlib.sha256((apk_dir / filename).read_bytes()).hexdigest()
+        if digest != entries[filename]:
+            raise SystemExit(f"ERROR: SHA-256 mismatch for {filename}")
+    print("All eight preview APK SHA-256 checksums verified.")
 
 
 def main() -> int:
@@ -43,7 +75,7 @@ def main() -> int:
     if not aapt.is_file() or not apksigner.is_file():
         raise SystemExit("ERROR: Android build-tools aapt/apksigner not found")
 
-    actual = {p.name for p in args.apk_dir.glob("*-preview.apk")}
+    actual = {p.name for p in args.apk_dir.glob("*-preview.apk") if p.is_file()}
     expected_files = {f"{name}-preview.apk" for name in EXPECTED}
     if actual != expected_files:
         raise SystemExit(
@@ -86,9 +118,7 @@ def main() -> int:
 
     if len(signer_digests) != 1:
         raise SystemExit("ERROR: preview APKs do not share one signing certificate")
-    sums = args.apk_dir / "SHA256SUMS"
-    if not sums.is_file():
-        raise SystemExit("ERROR: SHA256SUMS is missing")
+    verify_checksums(args.apk_dir, expected_files)
     print("All eight preview APKs passed package-level verification.")
     print("Shared preview signing certificate verified.")
     return 0
