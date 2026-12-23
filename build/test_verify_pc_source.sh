@@ -8,7 +8,7 @@ VERIFY="$SCRIPT_DIR/verify_pc_source.sh"
 
 make_fixture() {
   local root="$1"
-  mkdir -p "$root/build" "$root/device/generic/x86_64_tablet"
+  mkdir -p "$root/build" "$root/device/generic/x86_64_tablet" "$root/kernel/x86/zenith"
   : > "$root/build/envsetup.sh"
   cat > "$root/device/generic/x86_64_tablet/BoardConfig.mk" <<'BOARD'
 TARGET_ARCH := x86_64
@@ -21,8 +21,10 @@ BOARD
   cat > "$root/device/generic/x86_64_tablet/bliss_x86_64_tablet.mk" <<'PRODUCT'
 PRODUCT_NAME := bliss_x86_64_tablet
 PRODUCT_DEVICE := x86_64_tablet
+BOARD_IS_ZENITH_BUILD := true
 PRODUCT
   : > "$root/device/generic/x86_64_tablet/device.mk"
+  : > "$root/kernel/x86/zenith/Makefile"
 }
 
 # Reject non-source directories and emulator-only trees.
