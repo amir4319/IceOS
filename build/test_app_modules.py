@@ -92,7 +92,7 @@ def main():
             readme_path = folder / "README.md"
             require(readme_path.is_file(), f"{module}: README missing")
             readme = readme_path.read_text(encoding="utf-8")
-            require("\\\\n" not in readme,
+            require("\\n" not in readme,
                     f"{module}: README contains literal escaped newline")
             require(readme.count("Alt+1") <= 1,
                     f"{module}: duplicate Alt+1 documentation")
