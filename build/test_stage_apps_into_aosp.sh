@@ -59,6 +59,22 @@ if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-unmanaged" 
 fi
 grep -q 'user-owned content' "$TMP/aosp-unmanaged/vendor/iceos/KEEP_ME"
 
+# A symlinked spelling of the AOSP root is canonicalized before writes.
+ln -s "$TMP/aosp" "$TMP/aosp-root-alias"
+bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-root-alias" >/dev/null
+
+# Nested links in an otherwise marker-owned destination are rejected before
+# cleanup or copying can touch their external targets.
+cp -a "$TMP/aosp" "$TMP/aosp-nested-symlink"
+mkdir -p "$TMP/aosp-nested-symlink/external"
+printf '%s\\n' 'nested destination sentinel' > "$TMP/aosp-nested-symlink/external/KEEP_ME"
+ln -s "$TMP/aosp-nested-symlink/external/KEEP_ME" "$TMP/aosp-nested-symlink/vendor/iceos/apps/IceHome/EXTERNAL_LINK"
+if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-nested-symlink" >/dev/null 2>&1; then
+  echo "Staging unexpectedly accepted a nested symlink in a managed destination." >&2
+  exit 1
+fi
+grep -q 'nested destination sentinel' "$TMP/aosp-nested-symlink/external/KEEP_ME"
+
 # Ownership markers must be regular files, never symlinks to external paths.
 cp -a "$TMP/aosp" "$TMP/aosp-marker-symlink"
 mkdir -p "$TMP/aosp-marker-symlink/external"
