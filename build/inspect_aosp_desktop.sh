@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  bash build/inspect_aosp_desktop.sh --aosp-root PATH [--output FILE]
+
+Read-only inspection of the selected AOSP checkout. Reports likely integration
+points for SystemUI, Shell, task organizer, desktop mode, and freeform support.
+It does not modify AOSP files or claim that a patch is implemented.
+USAGE
+}
+
+AOSP_ROOT=""
+OUTPUT=""
+while (($#)); do
+  case "$1" in
+    --aosp-root)
+      [[ $# -ge 2 ]] || { echo "Missing path after --aosp-root" >&2; exit 2; }
+      AOSP_ROOT="$2"; shift 2 ;;
+    --output)
+      [[ $# -ge 2 ]] || { echo "Missing file after --output" >&2; exit 2; }
+      OUTPUT="$2"; shift 2 ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+[[ -n "$AOSP_ROOT" ]] || { echo "ERROR: --aosp-root is required." >&2; exit 2; }
+[[ -f "$AOSP_ROOT/build/envsetup.sh" ]] || {
+  echo "ERROR: Not an initialized AOSP source tree: $AOSP_ROOT" >&2
+  exit 1
+}
+command -v grep >/dev/null 2>&1 || { echo "ERROR: grep is required." >&2; exit 1; }
+
+AOSP_ROOT="$(cd "$AOSP_ROOT" && pwd)"
+TMP="$(mktemp)"
+trap 'rm -f "$TMP"' EXIT
+
+{
+  echo "# IceOS AOSP desktop integration inspection"
+  echo
+  echo "- AOSP root: $AOSP_ROOT"
+  if [[ -f "$AOSP_ROOT/.repo/manifest.xml" ]]; then
+    echo "- Manifest: $AOSP_ROOT/.repo/manifest.xml"
+    grep -m1 -E '<manifest[^>]*revision=' "$AOSP_ROOT/.repo/manifest.xml" || true
+  else
+    echo "- Manifest: not found at .repo/manifest.xml"
+  fi
+  echo
+  echo "## Candidate integration points"
+  echo
+  declare -A SEARCHES=(
+    ["SystemUI service"]="packages/SystemUI"
+    ["Shell initialization"]="libs/WindowManager/Shell"
+    ["Task organizer"]="services/core/java/com/android/server/wm"
+    ["Desktop mode"]="packages/SystemUI libs/WindowManager/Shell services/core/java"
+    ["Freeform and desktop configuration"]="frameworks/base/core/res/res/values"
+  )
+  for label in "${!SEARCHES[@]}"; do
+    echo "### $label"
+    found=0
+    for rel in ${SEARCHES[$label]}; do
+      dir="$AOSP_ROOT/$rel"
+      [[ -d "$dir" ]] || continue
+      case "$label" in
+        "SystemUI service") pattern='class SystemUIService|SystemUIService' ;;
+        "Shell initialization") pattern='class ShellInit|interface ShellInit|WMShell' ;;
+        "Task organizer") pattern='TaskOrganizerController|TaskOrganizer|registerTaskOrganizer' ;;
+        "Desktop mode") pattern='DesktopModeController|DesktopMode|FreeformTaskListener|DesktopTasksController' ;;
+        *) pattern='config_isDesktopModeSupported|config_supportsMultiWindow|config_enterDesktopByDefaultOnFreeformDisplay' ;;
+      esac
+      while IFS=: read -r file line text; do
+        printf '%s:%s:%s\n' "${file#"$AOSP_ROOT/"}" "$line" "$text"
+        found=1
+      done < <(grep -R -n -E -m 12 "$pattern" "$dir" --include='*.java' --include='*.kt' --include='*.xml' 2>/dev/null | head -n 40 || true)
+    done
+    if (( ! found )); then echo "No matching source files found in expected directories."; fi
+    echo
+  done
+  echo "## Interpretation"
+  echo
+  echo "This is a source-location inventory, not proof that any API is stable or suitable."
+  echo "Review the exact branch implementation and its tests before writing platform patches."
+  echo "No source files were changed by this inspection."
+} > "$TMP"
+
+if [[ -n "$OUTPUT" ]]; then
+  mkdir -p "$(dirname "$OUTPUT")"
+  cp "$TMP" "$OUTPUT"
+  echo "Wrote inspection report: $OUTPUT"
+else
+  cat "$TMP"
+fi
