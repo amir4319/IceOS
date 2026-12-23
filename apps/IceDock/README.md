@@ -9,7 +9,9 @@ Configurable IceOS shortcut bar prototype.
 - Launches a pinned app with one tap.
 - Supports Alt+1 through Alt+9 to launch the corresponding pinned shortcut in saved order.
 - Supports Alt+A to open the installed-app picker.
-- Long-press a shortcut to remove it after confirmation.
+- Long-press a shortcut to move it left/right or remove it from the dock.
+- Limits the dock to nine shortcuts, matching the Alt+1 through Alt+9 keyboard shortcuts.
+- Shows each installed package only once in the app picker, even if it exposes multiple launcher activities.
 - Uses a horizontally scrollable, compact desktop-style layout.
 
 The current implementation is a standalone activity. It is not a persistent system overlay, taskbar service, or Android recent-tasks switcher. Those require additional platform integration and target-device testing. No app is installed or removed by pinning/unpinning; only the shortcut list changes.
