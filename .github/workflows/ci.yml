@@ -253,6 +253,7 @@ jobs:
           bash -n build/host_preflight.sh
           bash -n build/collect_t530_hardware.sh
           bash -n build/build_aosp_x86_64.sh
+          grep -Fq 'integrate_launcher3_dock_client.sh' build/build_aosp_x86_64.sh
           bash -n build/iceos.sh
           bash -n build/validate_aosp_output.sh
           bash -n build/test_validate_aosp_output.sh
