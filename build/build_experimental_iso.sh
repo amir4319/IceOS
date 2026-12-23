@@ -36,20 +36,31 @@ done
 [[ -n "$(find "$PAYLOAD_DIR" -mindepth 1 -print -quit)" ]] || { echo "ERROR: payload directory is empty." >&2; exit 1; }
 command -v xorriso >/dev/null 2>&1 || { echo "ERROR: xorriso is required." >&2; exit 1; }
 command -v file >/dev/null 2>&1 || { echo "ERROR: file is required." >&2; exit 1; }
+command -v realpath >/dev/null 2>&1 || { echo "ERROR: realpath is required." >&2; exit 1; }
 
-BASE_ISO="$(cd "$(dirname "$BASE_ISO")" && pwd)/$(basename "$BASE_ISO")"
-PAYLOAD_DIR="$(cd "$PAYLOAD_DIR" && pwd)"
+# Resolve existing inputs and the output parent physically so symlinked
+# directories cannot bypass the containment checks below.
+BASE_ISO="$(realpath -e -- "$BASE_ISO")"
+PAYLOAD_DIR="$(realpath -e -- "$PAYLOAD_DIR")"
 if [[ -z "$OUTPUT" ]]; then OUTPUT="$(pwd)/IceOS-Experimental-x86_64.iso"; fi
-mkdir -p "$(dirname "$OUTPUT")"
-OUTPUT="$(cd "$(dirname "$OUTPUT")" && pwd)/$(basename "$OUTPUT")"
+mkdir -p -- "$(dirname -- "$OUTPUT")"
+OUTPUT_PARENT="$(realpath -e -- "$(dirname -- "$OUTPUT")")"
+OUTPUT="$OUTPUT_PARENT/$(basename -- "$OUTPUT")"
+
+# ISO authoring tools may follow payload symlinks in tool-specific ways.
+# Reject them rather than risk importing files outside the selected payload.
+if find "$PAYLOAD_DIR" -type l -print -quit | grep -q .; then
+  echo "ERROR: payload directory must not contain symbolic links." >&2
+  exit 2
+fi
 [[ "$BASE_ISO" != "$OUTPUT" ]] || { echo "ERROR: output must not overwrite the base ISO." >&2; exit 2; }
 # The mapped payload must not contain either input ISO or the output/staging
 # directory; otherwise xorriso could recursively include large or changing files.
-case "$BASE_ISO/" in
-  "$PAYLOAD_DIR/"*) echo "ERROR: base ISO must be outside the payload directory." >&2; exit 2 ;;
+case "$BASE_ISO" in
+  "$PAYLOAD_DIR"/*) echo "ERROR: base ISO must be outside the payload directory." >&2; exit 2 ;;
 esac
-case "$OUTPUT/" in
-  "$PAYLOAD_DIR/"*) echo "ERROR: output must be outside the payload directory." >&2; exit 2 ;;
+case "$OUTPUT" in
+  "$PAYLOAD_DIR"/*) echo "ERROR: output must be outside the payload directory." >&2; exit 2 ;;
 esac
 [[ ! -e "$OUTPUT" ]] || { echo "ERROR: refusing to overwrite existing output: $OUTPUT" >&2; exit 2; }
 
