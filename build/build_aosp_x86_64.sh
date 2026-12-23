@@ -11,12 +11,12 @@ if ! [[ "$JOBS" =~ ^[1-9][0-9]*$ ]]; then
 fi
 
 if [[ "$(uname -s)" != "Linux" ]]; then
-  echo "ERROR: Linux is required to build AOSP." >&2
+  echo "ERROR: Linux is required to build IceOS PC images." >&2
   exit 1
 fi
 
 if [[ ! -d "$ROOT/build/make" || ! -f "$ROOT/build/envsetup.sh" ]]; then
-  echo "ERROR: AOSP source tree not found at $ROOT" >&2
+  echo "ERROR: generic PC source tree not found at $ROOT" >&2
   echo "Run build/fetch_aosp.sh --sync on a capable Linux build host first." >&2
   exit 1
 fi
