@@ -48,6 +48,7 @@ jobs:
           xorriso -osirrox on -indev "$RUNNER_TEMP/android17-base.iso" -extract / "$RUNNER_TEMP/iso-tree"
           find "$RUNNER_TEMP/iso-tree" -type f -print | sort > "$RUNNER_TEMP/iceos-patch/iso-file-list.txt"
           find "$RUNNER_TEMP/iso-tree" -type f \( -iname 'grub.cfg' -o -iname 'menu.lst' -o -iname 'isolinux.cfg' -o -iname 'syslinux.cfg' \) -print > "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
+          find "$RUNNER_TEMP/iso-tree" -type d -exec chmod u+w {} +
           test -s "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
           while IFS= read -r cfg; do
             grep -Iq . "$cfg" || continue
