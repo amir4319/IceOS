@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+LAUNCHER="$TMP/aosp/packages/apps/Launcher3"
+mkdir -p "$LAUNCHER/quickstep"
+cat > "$LAUNCHER/Android.bp" <<'BP'
+filegroup {
+    name: "launcher-quickstep-src",
+    srcs: [
+        "quickstep/src/**/*.kt",
+        "quickstep/src/**/*.java",
+    ],
+}
+android_library {
+    name: "Launcher3QuickStepLib",
+    srcs: [":launcher-quickstep-src"],
+}
+android_app {
+    name: "Launcher3QuickStep",
+    manifest: "quickstep/AndroidManifest.xml",
+}
+BP
+cat > "$LAUNCHER/quickstep/AndroidManifest.xml" <<'XML'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.android.launcher3">
+    <application android:label="Launcher3" />
+</manifest>
+XML
+
+bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/aosp"
+DEST="$LAUNCHER/quickstep/src/com/android/launcher3/iceos/IceDockRepository.java"
+test -f "$DEST"
+cmp "$ROOT/platform/launcher3/IceDockRepository.java" "$DEST"
+python3 - "$LAUNCHER/quickstep/AndroidManifest.xml" <<'PY'
+import sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+name = "{http://schemas.android.com/apk/res/android}name"
+matches = [node for node in root if node.tag == "uses-permission"
+           and node.attrib.get(name) == "com.iceos.permission.READ_DOCK_STATE"]
+assert len(matches) == 1, f"expected one permission declaration, got {len(matches)}"
+PY
+
+# Re-running is idempotent.
+before="$(sha256sum "$LAUNCHER/quickstep/AndroidManifest.xml" | cut -d' ' -f1)"
+bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/aosp"
+after="$(sha256sum "$LAUNCHER/quickstep/AndroidManifest.xml" | cut -d' ' -f1)"
+test "$before" = "$after"
+
+# Unsupported Quickstep source layouts must be rejected before mutation.
+BAD="$TMP/unsupported/packages/apps/Launcher3"
+mkdir -p "$BAD/quickstep"
+printf '%s\n' 'android_app { name: "Launcher3QuickStep" }' > "$BAD/Android.bp"
+cp "$LAUNCHER/quickstep/AndroidManifest.xml" "$BAD/quickstep/AndroidManifest.xml"
+if bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$TMP/unsupported" >/dev/null 2>&1; then
+  echo "Integration unexpectedly accepted unsupported Launcher3 source layout" >&2
+  exit 1
+fi
+cmp "$LAUNCHER/quickstep/AndroidManifest.xml" "$BAD/quickstep/AndroidManifest.xml"
+
+echo "IceOS Launcher3 dock client integration test passed."
