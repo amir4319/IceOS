@@ -16,7 +16,7 @@ A successful boot is only the first test. Hardware support is tracked by layer:
 6. **Networking:** wired Ethernet first, then Wi-Fi and Bluetooth by chipset/driver.
 7. **Audio and power:** common HDA/USB audio, suspend/resume, battery reporting, thermal controls, and external displays.
 
-## Candidate baseline (not a certified minimum)
+## Compatibility tiers (planning targets, not certified minimums)\n\n| Tier | RAM target | Intended configuration |\n|---|---:|---|\n| Lite | 4 GB | Reduced background services, conservative animations, fallback graphics path where supported |\n| Standard | 8 GB | Normal desktop experience and common multitasking |\n| Performance | 16 GB+ | Higher multitasking limits and richer desktop effects |\n\nThe tier is selected from available resources at runtime; it must not change the supported CPU architecture or silently disable essential security, networking, storage, or accessibility features. Four gigabytes is a compatibility goal to investigate, not a promise that current Android 17/BlissOS builds will run acceptably.\n\n## Candidate baseline (not a certified minimum)
 
 - 64-bit Intel or AMD CPU with x86_64-v2 instruction support; the upstream generic PC board currently targets Sandy Bridge-class CPU features. Older 64-bit processors may not boot.
 - UEFI firmware and a GPT-formatted USB drive for initial live testing.
@@ -75,3 +75,24 @@ bash build/collect_pc_hardware.sh --output iceos-pc-hardware-report.txt
 ```
 
 The report captures CPU architecture/features, RAM, firmware mode, system model, PCI/graphics/storage/network/audio controllers, USB IDs, and display nodes. It deliberately omits serial numbers, MAC addresses, disk UUIDs, and mount paths. Review the report before sharing; machine model and device inventory can still be identifying in combination.
+
+
+## Windows 11 hardware inventory
+
+For users who develop or test from Windows 11, run the read-only PowerShell
+inventory script from the repository root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\\build\\collect_pc_hardware_windows.ps1
+```
+
+It records CPU model/core counts, RAM, graphics adapter/driver, disk model/
+capacity, firmware mode, and Secure Boot status. It deliberately omits serial
+numbers, MAC addresses, disk identifiers, and volume identifiers. Review the
+generated report before sharing it. This script inventories hardware only;
+it does not build AOSP, install drivers, modify disks, or certify compatibility.
+
+The Windows host can be used for source editing, Java/app work, documentation,
+and lightweight validation. The current Android/BlissOS full-tree build path
+still requires a supported Linux build environment or remote build host; a
+Windows inventory script does not remove that requirement.
