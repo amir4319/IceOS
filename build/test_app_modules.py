@@ -91,7 +91,7 @@ def main():
             queries = root.find("queries")
             require(queries is not None and any(
                 node.tag == "provider"
-                and node.attrib.get("authorities") == "com.iceos.dock.provider"
+                and node.attrib.get(ANDROID + "authorities") == "com.iceos.dock.provider"
                 for node in queries),
                 "IceHome: provider authority must be visible under package visibility")
             for token in ("DOCK_PINS_URI", "registerContentObserver",
