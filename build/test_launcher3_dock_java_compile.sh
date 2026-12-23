@@ -31,20 +31,25 @@ public final class CacheLookupFlag {
 }
 JAVA
 
-cat > "$STUBS/com/android/launcher3/model/data/ItemInfoWithIcon.java" <<'JAVA'
+cat > "$STUBS/com/android/launcher3/model/data/ItemInfo.java" <<'JAVA'
 package com.android.launcher3.model.data;
-public class ItemInfoWithIcon {}
-JAVA
-
-cat > "$STUBS/com/android/launcher3/model/data/WorkspaceItemInfo.java" <<'JAVA'
-package com.android.launcher3.model.data;
-public class WorkspaceItemInfo extends ItemInfoWithIcon {
+public class ItemInfo {
     public int container;
     public long screenId;
     public int rank;
     public int cellX;
     public int cellY;
 }
+JAVA
+
+cat > "$STUBS/com/android/launcher3/model/data/ItemInfoWithIcon.java" <<'JAVA'
+package com.android.launcher3.model.data;
+public class ItemInfoWithIcon extends ItemInfo {}
+JAVA
+
+cat > "$STUBS/com/android/launcher3/model/data/WorkspaceItemInfo.java" <<'JAVA'
+package com.android.launcher3.model.data;
+public class WorkspaceItemInfo extends ItemInfoWithIcon {}
 JAVA
 
 cat > "$STUBS/com/android/launcher3/model/data/AppInfo.java" <<'JAVA'
@@ -90,6 +95,29 @@ public final class Executors {
 }
 JAVA
 
+cat > "$STUBS/com/android/launcher3/taskbar/TaskbarSpecsEvaluator.java" <<'JAVA'
+package com.android.launcher3.taskbar;
+public class TaskbarSpecsEvaluator {
+    public int getMaxPinnableCount() { return 9; }
+}
+JAVA
+
+cat > "$STUBS/com/android/launcher3/taskbar/TaskbarControllers.java" <<'JAVA'
+package com.android.launcher3.taskbar;
+public class TaskbarControllers {}
+JAVA
+
+cat > "$STUBS/com/android/launcher3/taskbar/TaskbarActivityContext.java" <<'JAVA'
+package com.android.launcher3.taskbar;
+import android.content.Context;
+public abstract class TaskbarActivityContext extends Context {
+    public TaskbarSpecsEvaluator getTaskbarSpecsEvaluator() {
+        return new TaskbarSpecsEvaluator();
+    }
+    public void closeOnDestroy(AutoCloseable closeable) {}
+}
+JAVA
+
 find "$STUBS" -name '*.java' -print0 | xargs -0 javac -source 8 -target 8 \
   -classpath "$ANDROID_JAR" -d "$OUT"
 
@@ -101,4 +129,39 @@ javac -source 8 -target 8 -Xlint:all \
   "$ROOT/platform/launcher3/IceDockWorkspaceItemFactory.java" \
   "$ROOT/platform/launcher3/IceDockTaskbarPinController.java"
 
-echo "PASS Launcher3 IceDock Java sources compile against Android SDK and Launcher3 API stubs."
+mkdir -p "$STUBS/com/android/launcher3/taskbar"
+cat > "$STUBS/com/android/launcher3/taskbar/TaskbarModelCallbacks.java" <<'JAVA'
+package com.android.launcher3.taskbar;
+import java.util.Collections;
+import java.util.List;
+import com.android.launcher3.LauncherSettings.Favorites;
+import com.android.launcher3.model.data.ItemInfo;
+class TaskbarModelCallbacks {
+    private List<ItemInfo> mPredictedItems = Collections.emptyList();
+    private final TaskbarActivityContext mContext = null;
+    protected TaskbarControllers mControllers;
+    public void init(TaskbarControllers controllers) {
+        mControllers = controllers;
+    }
+    void commitItemsToUI() {}
+    void slots() {
+        int predictionSize = mPredictedItems.size();
+        int predictionNextIndex = 0;
+        ItemInfo[] hotseatItemInfos = new ItemInfo[9];
+        for (int i = 0; i < hotseatItemInfos.length; i++) {
+            if (hotseatItemInfos[i] == null && predictionNextIndex < predictionSize) {
+                hotseatItemInfos[i] = mPredictedItems.get(predictionNextIndex);
+                hotseatItemInfos[i].screenId = i;
+                predictionNextIndex++;
+            }
+        }
+    }
+}
+JAVA
+python3 "$ROOT/build/patch_launcher3_taskbar_model_callbacks.py" \
+  "$STUBS/com/android/launcher3/taskbar/TaskbarModelCallbacks.java"
+javac -source 8 -target 8 -Xlint:all \
+  -classpath "$ANDROID_JAR:$OUT" -d "$OUT" \
+  "$STUBS/com/android/launcher3/taskbar/TaskbarModelCallbacks.java"
+
+echo "PASS Launcher3 IceDock Java sources and patched TaskbarModelCallbacks compile against Android SDK and Launcher3 API stubs."
