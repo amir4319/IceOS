@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
     private static final int REQUEST_FILE = 4102;
     private TextView status;
     private EditText searchBox;
+    private Button sortButton;
     private LinearLayout recentList;
     private LinearLayout folderContents;
     private Uri treeUri;
@@ -86,7 +87,8 @@ public class MainActivity extends Activity {
         searchBox.setHint("جستجو در پوشهٔ فعلی");
         root.addView(searchBox);
         root.addView(button("جستجو", v -> listFolderContents()));
-        root.addView(button("مرتب‌سازی: نام", v -> cycleSortMode()));
+        sortButton = button("مرتب‌سازی: نام", v -> cycleSortMode());
+        root.addView(sortButton);
         root.addView(button("پاک‌کردن جستجو", v -> {
             searchBox.setText("");
             listFolderContents();
@@ -237,7 +239,7 @@ public class MainActivity extends Activity {
     private void cycleSortMode() {
         sortMode = (sortMode + 1) % 3;
         String[] labels = {"نام", "حجم", "آخرین تغییر"};
-        // The button is rebuilt with the active mode on the next folder refresh.
+        sortButton.setText("مرتب‌سازی: " + labels[sortMode]);
         status.setText("مرتب‌سازی بر اساس " + labels[sortMode]);
         listFolderContents();
     }
