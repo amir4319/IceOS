@@ -94,6 +94,8 @@ jobs:
           test -f apps/IceDock/README.md
           test -f platform/systemui/IceDockRepository.java
           test -f platform/launcher3/IceDockRepository.java
+          test -f platform/launcher3/IceDockPinOrder.java
+          test -f build/tests/IceDockPinOrderTest.java
           test -f platform/systemui/IceDockTaskbarView.java
           test -f platform/systemui/IceDockCoreStartable.java
           test -f platform/systemui/IceDockStartableModule.java
