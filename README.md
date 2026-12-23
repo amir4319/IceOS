@@ -41,7 +41,7 @@ Safety
 
 Taskbar Platform Design
 
-See [AOSP Taskbar Integration](docs/AOSP_TASKBAR_INTEGRATION.md) for the branch-specific SystemUI, task-organizer, recovery, and acceptance-test plan. This is a design specification only; no persistent taskbar has been implemented yet.
+See [Launcher3 Taskbar Integration](docs/LAUNCHER3_TASKBAR_INTEGRATION.md) for the Android 17 taskbar architecture and implementation plan. The earlier [SystemUI taskbar experiment](docs/AOSP_TASKBAR_INTEGRATION.md) is superseded and is not the product integration path. No persistent IceOS taskbar customization has been implemented yet.
 
 Next Milestones
 
