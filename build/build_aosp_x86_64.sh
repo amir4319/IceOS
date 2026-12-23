@@ -32,7 +32,10 @@ ROOT="$(cd "$ROOT" && pwd)"
 bash "$SCRIPT_DIR/host_preflight.sh" --strict --profile "$PROFILE" --path "$ROOT"
 PRODUCT_OUT="$ROOT/out/target/product/x86_64_tablet"
 
+# Stage product apps, then wire both SystemUI's CoreStartable and Launcher3
+# Quickstep's taskbar client into the actual checked-out Android source tree.
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$ROOT"
+bash "$SCRIPT_DIR/integrate_systemui_startable.sh" --aosp-root "$ROOT"
 bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$ROOT"
 
 cd "$ROOT"
