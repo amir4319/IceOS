@@ -81,7 +81,7 @@ def main():
         require("class MainActivity" in java,
                 f"{module}: MainActivity class missing")
         if module == "IceWindow":
-            require("\\\\n" not in java,
+            require("\\n" not in java,
                     "IceWindow: literal escaped newline found in Java source")
             for token in ("KEY_ADJACENT", "togglePreferredMode()",
                           "KeyEvent.KEYCODE_M", "KeyEvent.KEYCODE_1",
