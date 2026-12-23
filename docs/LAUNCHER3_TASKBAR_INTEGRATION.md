@@ -55,7 +55,7 @@ The current upstream Launcher3 source used by the selected BlissOS branch was in
 
 Added `IceDockWorkspaceItemFactory` against the current BlissOS xylobium Launcher3 API. The upstream `AppInfo.java` source exposes `AppInfo(Context, LauncherActivityInfo, UserHandle)` and `makeWorkspaceItem(Context)`; `ItemInfo.java` exposes the hotseat container, screen ID, rank, and cell coordinates used by the taskbar model. The factory converts already-resolved activities into immutable, ordered `WorkspaceItemInfo` entries, sets hotseat metadata, enforces a maximum count, and skips activities that disappear or belong to a different user.
 
-The staging helper and fixture test now include this factory. This is the next concrete adapter layer, but it is not yet invoked by `TaskbarModelCallbacks`; the visible taskbar is therefore still unchanged. The next required patch is to own and close the provider observer within the per-display taskbar lifecycle, resolve the correct current user/profile, create the native items on the correct model/UI lifecycle, and merge them with existing hotseat items before `updateHotseatItemInfos` without corrupting predictions or persisted launcher state.
+The staging helper and fixture test include this factory. It is now invoked by the lifecycle-owned `IceDockTaskbarPinController`, which resolves the current taskbar user and creates native items on Launcher3's model executor. The guarded `TaskbarModelCallbacks` patch owns and closes the observer with the taskbar context, then merges items into free hotseat slots before predictions. Existing persisted hotseat entries are checked by package name so an app already pinned in Launcher3 is not added a second time. Full upstream compilation and runtime validation remain outstanding.
 
 ## Native icon and label binding (2026-12-23)
 
@@ -130,7 +130,7 @@ Review the exact branch's Launcher3 Android.bp source glob, taskbar manager, tas
 The client source is now at `platform/launcher3/IceDockRepository.java`. Run `build/integrate_launcher3_dock_client.sh` to verify the Android 17 Quickstep Soong source glob and manifest, stage the client under `packages/apps/Launcher3/quickstep/src/com/android/launcher3/iceos/`, and add the read permission. The helper refuses unknown layouts and conflicting existing files; its fixture test checks idempotence and safe rejection. The unified `build/build_aosp_x86_64.sh` pipeline now runs this guarded helper automatically after staging. The helper now explicitly sets `certificate: "platform"` on the `Launcher3QuickStep` app target, matching IceDock's platform certificate, and rejects a conflicting pre-existing certificate before modifying the manifest or staging files. Its fixture test covers the insertion, idempotence, and conflict-rejection paths. The final product build must still verify the generated APK signing certificates.
 
 ### Stage 3 — adapt the existing taskbar
-Patch the exact Android 17 Launcher3 taskbar model/view to render the IceDock package order. Keep the patch minimal and branch-specific. Do not invent a generic hook or modify a source file until its actual contents have been inspected.
+The guarded patcher now targets the inspected BlissOS xylobium `TaskbarModelCallbacks` anchors. It starts and closes the per-taskbar controller, binds native workspace items into free hotseat slots, skips duplicates already in the persisted hotseat, and leaves Launcher3 predictions and recent-task processing in place. The fixture verifies safe rejection, idempotence, and compilation of the patched callback against narrow API stubs.
 
 ### Stage 4 — build and validate
 Build the Launcher3 Quickstep target in the full AOSP tree, then boot the generic x86_64 development image. Test pin changes, missing apps, app launch, recent/running task display, desktop entry/exit, display add/remove, and narrow-screen overflow. Only after these tests may the integration be called complete.
@@ -156,7 +156,7 @@ regression test is invoked exactly once through the workflow source.
 
 ## Current limitations
 
-- The guarded source patch now targets the verified BlissOS xylobium `TaskbarModelCallbacks` anchors and is covered by a synthetic fixture. It has not yet been applied to a complete synced BlissOS checkout in this environment.
-- CI validates source staging, patch anchors, coordinate assignment, idempotence, and rejection of unsupported layouts. It does not compile the patched Launcher3 Quickstep module against the complete Android source tree.
+- The guarded source patch targets the verified BlissOS xylobium `TaskbarModelCallbacks` anchors and is covered by a synthetic fixture. It has not yet been applied to a complete synced BlissOS checkout in this environment.
+- CI compiles the IceDock Launcher3 bridge and the patched callback fixture against Android SDK APIs plus narrow Launcher3 stubs. It does not compile the complete Launcher3 Quickstep module against the full Android source tree.
 - IceDock entries are merged into free hotseat slots for rendering. They are not yet integrated with Launcher3's persisted pin database, drag-and-drop persistence, or full popup/long-press model bookkeeping.
 - No full AOSP checkout, full system image, bootable ISO, or physical PC boot validation has been completed.
