@@ -47,7 +47,7 @@ if [[ "$(uname -s)" != "Linux" ]]; then
   exit 1
 fi
 
-bash "$SCRIPT_DIR/host_preflight.sh"
+bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$WORKSPACE"
 
 if (( DO_SYNC )); then
   command -v repo >/dev/null 2>&1 || {
