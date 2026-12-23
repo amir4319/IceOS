@@ -13,6 +13,20 @@ For the Android 17 baseline, IceOS should extend the existing Launcher3 Quickste
 
 The branch source and its tests are authoritative. The exact Android 17 release Soong file confirms `quickstep/src/**/*.java` is included in `Launcher3QuickStepLib`; the guarded helper checks that source glob and target module before staging. These paths are candidate integration points, not proof that a particular private method or constructor is stable.
 
+## Android 17.0.0_r1 source inspection (verified)
+
+The exact release tag is `android-17.0.0_r1` (Launcher3 commit `c612e6ece389f21c40f8cb9cd9a4b44239f00009`). The following source-level behavior was inspected in that tag:
+
+- `TaskbarModelCallbacks` owns the current hotseat item map and predicted items. Its `commitItemsToUI` builds the `ItemInfo[]` array, then passes it through `TaskbarRecentAppsController.updateHotseatItemInfos` before committing it to the view.
+- `TaskbarView.updateItems` renders the pinned/hotseat array and recent tasks as separate sections, and already owns overflow behavior for pinned apps and recent tasks.
+- `TaskbarView` uses Launcher3's `WorkspaceItemInfo` model and icon-view factory; a package string alone is not a renderable taskbar item.
+- `TaskbarModelCallbacks.bindWorkspaceRepository` registers model updates and uses the taskbar UI executor. Any IceDock observer must respect that UI-thread boundary and the owning taskbar context's destruction lifecycle.
+- The taskbar view is display-aware and uses existing display/taskbar state; IceOS must not create another window or replace the recent-task pipeline.
+
+This confirms the intended integration seam, but not a ready-made API for inserting arbitrary package names. The next code patch must resolve installed launcher activities to Launcher3 `WorkspaceItemInfo` objects, populate icon/title data through the branch's icon cache, deduplicate against existing hotseat items, preserve user/profile semantics, and respect the existing maximum pinned count and overflow behavior. Missing or unavailable provider data must leave AOSP's normal model untouched.
+
+The read-only inspector and fixture test now explicitly check for `TaskbarModelCallbacks`, `TaskbarView`, `TaskbarViewController`, and `TaskbarPinningController` in addition to the taskbar manager and per-display lifecycle files.
+
 ## Why this replaces the first design
 
 A separate SystemUI CoreStartable-owned dock view would create a parallel surface beside the existing Launcher3 taskbar. It would also duplicate display lifecycle, window attachment, insets, transient/stashed behavior, and taskbar navigation. The old SystemUI classes remain experimental source scaffolding only; do not wire them into the product as a second visible taskbar.
