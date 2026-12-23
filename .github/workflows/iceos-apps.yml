@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: iceos-apps-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-apks:
     name: Build IceOS apps (debug APKs)
