@@ -20,21 +20,24 @@ grep -Fq 'prepare_aaropa_branding.sh' "$SCRIPT" || {
   exit 1
 }
 for pipeline in "$SCRIPT" "$AOSP_SCRIPT"; do
-  grep -Fq 'integrate_systemui_startable.sh' "$pipeline" || {
-    echo "FAIL: $pipeline does not integrate IceDock into SystemUI CoreStartable." >&2
+  grep -Fq 'stage_apps_into_aosp.sh' "$pipeline" || {
+    echo "FAIL: $pipeline does not stage IceOS Soong app modules." >&2
     exit 1
   }
   grep -Fq 'integrate_launcher3_dock_client.sh' "$pipeline" || {
-    echo "FAIL: $pipeline does not integrate the Launcher3 Quickstep client." >&2
+    echo "FAIL: $pipeline does not integrate the actual Launcher3 Quickstep taskbar." >&2
     exit 1
   }
+  if grep -Fq 'integrate_systemui_startable.sh' "$pipeline"; then
+    echo "FAIL: legacy SystemUI taskbar scaffolding must not be wired as a second taskbar." >&2
+    exit 1
+  fi
 done
 if grep -Fq "grep -q '^RELEASE_OS_TITLE := BlissOS$'" "$SCRIPT"; then
   echo "FAIL: PC ISO pipeline still rejects an already IceOS-branded checkout." >&2
   exit 1
 fi
 
-# The selected fresh artifact must be validated before publication and hashing.
 python3 - "$SCRIPT" <<'PY'
 from pathlib import Path
 import sys
