@@ -33,6 +33,7 @@ ORDER_DEST="$DEST_DIR/IceDockPinOrder.java"
 RESOLVER_DEST="$DEST_DIR/IceDockActivityResolver.java"
 MERGE_DEST="$DEST_DIR/IceDockPinMerge.java"
 FACTORY_DEST="$DEST_DIR/IceDockWorkspaceItemFactory.java"
+CONTROLLER_DEST="$DEST_DIR/IceDockTaskbarPinController.java"
 PERMISSION="com.iceos.permission.READ_DOCK_STATE"
 SOURCE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockRepository.java"
@@ -40,8 +41,9 @@ ORDER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockPinOrder.java"
 RESOLVER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockActivityResolver.java"
 MERGE_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockPinMerge.java"
 FACTORY_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockWorkspaceItemFactory.java"
+CONTROLLER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockTaskbarPinController.java"
 
-for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE" "$RESOLVER_SOURCE" "$MERGE_SOURCE" "$FACTORY_SOURCE"; do
+for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE" "$RESOLVER_SOURCE" "$MERGE_SOURCE" "$FACTORY_SOURCE" "$CONTROLLER_SOURCE"; do
   [[ -f "$file" ]] || { echo "Missing expected Android 17 Launcher3 file: $file" >&2; exit 1; }
 done
 
@@ -73,6 +75,10 @@ if [[ -f "$MERGE_DEST" ]] && ! cmp -s "$MERGE_SOURCE" "$MERGE_DEST"; then
 fi
 if [[ -f "$FACTORY_DEST" ]] && ! cmp -s "$FACTORY_SOURCE" "$FACTORY_DEST"; then
   echo "Refusing to overwrite a different Launcher3 IceDock workspace-item factory: $FACTORY_DEST" >&2
+  exit 1
+fi
+if [[ -f "$CONTROLLER_DEST" ]] && ! cmp -s "$CONTROLLER_SOURCE" "$CONTROLLER_DEST"; then
+  echo "Refusing to overwrite a different Launcher3 IceDock taskbar controller: $CONTROLLER_DEST" >&2
   exit 1
 fi
 if [[ -f "$DEST" ]] && ! cmp -s "$SOURCE" "$DEST"; then
@@ -142,6 +148,9 @@ if not certificates:
     bp.write_text(bp_source, encoding="utf-8")
 PY
 mkdir -p "$DEST_DIR"
+if [[ ! -f "$CONTROLLER_DEST" ]]; then
+  cp "$CONTROLLER_SOURCE" "$CONTROLLER_DEST"
+fi
 if [[ ! -f "$DEST" ]]; then
   cp "$SOURCE" "$DEST"
 fi
@@ -158,5 +167,5 @@ if [[ ! -f "$FACTORY_DEST" ]]; then
   cp "$FACTORY_SOURCE" "$FACTORY_DEST"
 fi
 
-echo "Staged IceDockRepository, IceDockPinOrder, IceDockActivityResolver, IceDockPinMerge, and IceDockWorkspaceItemFactory into Launcher3 Quickstep."
+echo "Staged IceDockRepository, IceDockPinOrder, IceDockActivityResolver, IceDockPinMerge, IceDockWorkspaceItemFactory, and IceDockTaskbarPinController into Launcher3 Quickstep."
 echo "This is a provider client only; the existing taskbar UI has not been modified."
