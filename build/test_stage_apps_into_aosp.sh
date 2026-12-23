@@ -59,6 +59,18 @@ if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-unmanaged" 
 fi
 grep -q 'user-owned content' "$TMP/aosp-unmanaged/vendor/iceos/KEEP_ME"
 
+# Ownership markers must be regular files, never symlinks to external paths.
+cp -a "$TMP/aosp" "$TMP/aosp-marker-symlink"
+mkdir -p "$TMP/aosp-marker-symlink/external"
+printf '%s\\n' 'external marker sentinel' > "$TMP/aosp-marker-symlink/external/KEEP_ME"
+rm "$TMP/aosp-marker-symlink/vendor/iceos/.iceos-managed-staging"
+ln -s "$TMP/aosp-marker-symlink/external/KEEP_ME" "$TMP/aosp-marker-symlink/vendor/iceos/.iceos-managed-staging"
+if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-marker-symlink" >/dev/null 2>&1; then
+  echo "Staging unexpectedly accepted a symlinked ownership marker." >&2
+  exit 1
+fi
+grep -q 'external marker sentinel' "$TMP/aosp-marker-symlink/external/KEEP_ME"
+
 # Refuse symlinked parent directories as well as symlinked final destinations.
 cp -a "$TMP/aosp" "$TMP/aosp-device-parent-symlink"
 mkdir -p "$TMP/aosp-device-parent-symlink/external-device"
