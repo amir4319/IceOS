@@ -285,6 +285,7 @@ jobs:
           bash build/validate_aosp_output.sh --help
           bash build/stage_apps_into_aosp.sh --help
           python3 build/test_app_modules.py
+          python3 build/test_icedock_provider_contract.py
           bash build/test_stage_apps_into_aosp.sh
           bash build/test_integrate_systemui_dock_client.sh
           bash build/test_integrate_systemui_startable.sh
