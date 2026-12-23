@@ -102,13 +102,18 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != SAVE_REQUEST || resultCode != RESULT_OK || data == null) return;
+        android.graphics.Bitmap bitmap = null;
         try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
-            if (out != null && drawing.exportBitmap().compress(
-                    android.graphics.Bitmap.CompressFormat.PNG, 100, out)) {
-                Toast.makeText(this, "تصویر یادداشت ذخیره شد.", Toast.LENGTH_SHORT).show();
+            if (out == null) throw new IllegalStateException("Output stream unavailable");
+            bitmap = drawing.exportBitmap();
+            if (!bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)) {
+                throw new IllegalStateException("PNG encoding failed");
             }
+            Toast.makeText(this, "تصویر یادداشت ذخیره شد.", Toast.LENGTH_SHORT).show();
         } catch (Exception ex) {
             Toast.makeText(this, "ذخیره‌سازی ناموفق بود.", Toast.LENGTH_SHORT).show();
+        } finally {
+            if (bitmap != null) bitmap.recycle();
         }
     }
 
