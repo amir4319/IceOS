@@ -20,6 +20,18 @@ mkdir -p "$(dirname "$REPORT")"
   echo "[Manifest]"
   (cd "$ROOT" && repo manifest -r) 2>&1 || echo "Manifest revision export unavailable."
   echo
+  echo "[Build host and toolchains]"
+  uname -a
+  if command -v rustup >/dev/null 2>&1; then
+    rustup show active-toolchain 2>&1 || true
+    rustc --version 2>&1 || true
+    cargo --version 2>&1 || true
+    rustup target list --installed 2>&1 || true
+  else
+    echo "rustup unavailable"
+  fi
+  if command -v repo >/dev/null 2>&1; then repo version 2>&1 || true; fi
+  echo
   echo "[Build artifacts]"
   if [[ -d "$OUT" ]]; then
     find "$OUT" -maxdepth 1 -type f -printf '%f\t%s bytes\n' | sort
