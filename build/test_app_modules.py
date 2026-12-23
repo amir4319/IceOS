@@ -80,6 +80,14 @@ def main():
                 f"{module}: Java package declaration mismatch")
         require("class MainActivity" in java,
                 f"{module}: MainActivity class missing")
+        if module == "IceWindow":
+            require("\\\\n" not in java,
+                    "IceWindow: literal escaped newline found in Java source")
+            for token in ("KEY_ADJACENT", "togglePreferredMode()",
+                          "KeyEvent.KEYCODE_M", "KeyEvent.KEYCODE_1",
+                          "KeyEvent.KEYCODE_9", "FLAG_ACTIVITY_LAUNCH_ADJACENT"):
+                require(token in java, f"IceWindow: missing control {token}")
+
         print(f"PASS {module} ({package})")
 
     print(f"Validated {len(APPS)} IceOS Android app modules.")
