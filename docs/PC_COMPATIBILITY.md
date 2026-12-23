@@ -56,6 +56,16 @@ IceOS has not yet completed a full build against this tree, produced a bootable 
 - Provide a recovery/rollback path before any installer is considered production-ready.
 
 
+## Source-tree verification command
+
+After syncing the BlissOS PC source tree, verify that its generic x86_64 board configuration contains the expected CPU ABI, kernel hook, Mesa GPU drivers, ALSA audio, and nl80211 wireless settings before staging IceOS:
+
+```bash
+bash build/verify_pc_source.sh --aosp-root /path/to/pc-source
+```
+
+The staging command runs this check automatically. It validates source configuration only; it does not compile Android or certify any physical computer.
+
 ## Hardware inventory command
 
 On a Linux live system, run:
