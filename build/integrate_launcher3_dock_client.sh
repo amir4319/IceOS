@@ -29,11 +29,13 @@ BP="$LAUNCHER/Android.bp"
 MANIFEST="$LAUNCHER/quickstep/AndroidManifest.xml"
 DEST_DIR="$LAUNCHER/quickstep/src/com/android/launcher3/iceos"
 DEST="$DEST_DIR/IceDockRepository.java"
+ORDER_DEST="$DEST_DIR/IceDockPinOrder.java"
 PERMISSION="com.iceos.permission.READ_DOCK_STATE"
 SOURCE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockRepository.java"
+ORDER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockPinOrder.java"
 
-for file in "$BP" "$MANIFEST" "$SOURCE"; do
+for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE"; do
   [[ -f "$file" ]] || { echo "Missing expected Android 17 Launcher3 file: $file" >&2; exit 1; }
 done
 
@@ -51,6 +53,10 @@ grep -Fq 'quickstep/AndroidManifest.xml' "$BP" || {
   echo "Quickstep manifest is not referenced by Android.bp" >&2; exit 1;
 }
 
+if [[ -f "$ORDER_DEST" ]] && ! cmp -s "$ORDER_SOURCE" "$ORDER_DEST"; then
+  echo "Refusing to overwrite a different Launcher3 IceDock pin-order helper: $ORDER_DEST" >&2
+  exit 1
+fi
 if [[ -f "$DEST" ]] && ! cmp -s "$SOURCE" "$DEST"; then
   echo "Refusing to overwrite a different Launcher3 IceDock repository: $DEST" >&2
   exit 1
@@ -78,6 +84,9 @@ mkdir -p "$DEST_DIR"
 if [[ ! -f "$DEST" ]]; then
   cp "$SOURCE" "$DEST"
 fi
+if [[ ! -f "$ORDER_DEST" ]]; then
+  cp "$ORDER_SOURCE" "$ORDER_DEST"
+fi
 
-echo "Staged IceDockRepository into Launcher3 Quickstep."
+echo "Staged IceDockRepository and IceDockPinOrder into Launcher3 Quickstep."
 echo "This is a provider client only; the existing taskbar UI has not been modified."
