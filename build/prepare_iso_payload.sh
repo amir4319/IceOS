@@ -9,8 +9,8 @@ usage() {
 Usage:
   bash build/prepare_iso_payload.sh --apk-dir DIR --output-dir DIR
 
-Validates prebuilt APKs with Android aapt, verifies signatures with apksigner
-when available (or requires --allow-unsigned for development builds), copies
+Validates prebuilt APKs with Android aapt, requires apksigner signature verification by default (or accepts
+--allow-unsigned for explicitly marked development builds), copies
 them into OUTPUT_DIR/APKS, and writes SHA-256/package metadata.
 
 This creates a data payload only. It does not install apps into Android,
