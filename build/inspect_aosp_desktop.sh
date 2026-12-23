@@ -67,7 +67,7 @@ trap 'rm -f "$TMP"' EXIT
       dir="$AOSP_ROOT/$rel"
       [[ -d "$dir" ]] || continue
       case "$label" in
-        "Launcher3 taskbar") pattern='TaskbarManagerImpl|TaskbarActivityContext|PerDisplayTaskbarResource|TaskbarRecentAppsController|TaskbarDesktopModeController' ;;
+        "Launcher3 taskbar") pattern='TaskbarManagerImpl|TaskbarActivityContext|TaskbarModelCallbacks|TaskbarView|TaskbarViewController|TaskbarPinningController|PerDisplayTaskbarResource|TaskbarRecentAppsController|TaskbarDesktopModeController' ;;
         "Launcher3 display and desktop lifecycle") pattern='DisplayModel|onDisplayAddSystemDecorations|onDisplayRemoveSystemDecorations|DesktopVisibilityController|TaskbarDesktopModeController' ;;
         "SystemUI service") pattern='class SystemUIService|SystemUIService' ;;
         "Shell initialization") pattern='class ShellInit|interface ShellInit|WMShell' ;;
