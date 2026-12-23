@@ -50,6 +50,8 @@ jobs:
           test -f build/record_build_manifest.sh
           test -f build/stage_apps_into_aosp.sh
           test -f build/test_stage_apps_into_aosp.sh
+          test -f build/integrate_systemui_dock_client.sh
+          test -f build/test_integrate_systemui_dock_client.sh
           test -f build/test_app_modules.py
           test -f docs/EMULATOR_TESTING.md
           test -f docs/APPS.md
@@ -232,6 +234,8 @@ jobs:
           bash -n build/record_build_manifest.sh
           bash -n build/stage_apps_into_aosp.sh
           bash -n build/test_stage_apps_into_aosp.sh
+          bash -n build/integrate_systemui_dock_client.sh
+          bash -n build/test_integrate_systemui_dock_client.sh
           bash -n build/build_aosp_x86_64.sh
 
       - name: Validate helper command interfaces
@@ -246,6 +250,7 @@ jobs:
           bash build/stage_apps_into_aosp.sh --help
           python3 build/test_app_modules.py
           bash build/test_stage_apps_into_aosp.sh
+          bash build/test_integrate_systemui_dock_client.sh
           bash build/test_validate_aosp_output.sh
 
       - name: Report success
