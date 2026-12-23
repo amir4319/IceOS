@@ -2,7 +2,7 @@ name: IceOS GitHub-hosted build capacity check
 
 on:
   push:
-    branches: [main]
+    branches: [main, iceos/android17-base-customization]
     paths:
       - ".github/workflows/iceos-github-hosted-build.yml"
       - "build/**"
