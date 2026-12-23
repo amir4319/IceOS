@@ -61,6 +61,14 @@ DEST_DEVICE="$AOSP_ROOT/device/iceos/x86_64"
 STAGING_MARKER="$DEST_ROOT/.iceos-managed-staging"
 DEVICE_STAGING_MARKER="$DEST_DEVICE/.iceos-managed-staging"
 
+# Ownership markers are security boundaries; never follow a marker symlink.
+for marker in "$STAGING_MARKER" "$DEVICE_STAGING_MARKER"; do
+  if [[ -L "$marker" ]]; then
+    echo "Refusing symlinked IceOS staging ownership marker: $marker" >&2
+    exit 1
+  fi
+done
+
 APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow)
 [[ -f "$SOURCE_ROOT/apps/Android.bp" ]] || {
   echo "Missing Soong namespace declaration: apps/Android.bp" >&2
