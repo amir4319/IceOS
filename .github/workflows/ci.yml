@@ -29,7 +29,7 @@ jobs:
       - name: Compile application Java sources against Android SDK
         run: |
           mkdir -p /tmp/iceos-javac
-          find apps -name '*.java' -print0 | xargs -0 javac -source 8 -target 8 \
+          find apps platform -name '*.java' -print0 | xargs -0 javac -source 8 -target 8 \
             -classpath "$ANDROID_HOME/platforms/android-35/android.jar" \
             -d /tmp/iceos-javac
 
@@ -80,6 +80,7 @@ jobs:
           test -f apps/IceDock/AndroidManifest.xml
           test -f apps/IceDock/src/com/iceos/dock/MainActivity.java
           test -f apps/IceDock/README.md
+          test -f platform/systemui/IceDockRepository.java
           test -f apps/IceControlCenter/Android.bp
           test -f apps/IceControlCenter/AndroidManifest.xml
           test -f apps/IceControlCenter/src/com/iceos/controlcenter/MainActivity.java
@@ -158,6 +159,11 @@ jobs:
           grep -q 'name: "IceDock"' apps/IceDock/Android.bp
           grep -q 'package="com.iceos.dock"' apps/IceDock/AndroidManifest.xml
           grep -q 'class DockStateProvider extends ContentProvider' apps/IceDock/src/com/iceos/dock/DockStateProvider.java
+          grep -q 'class IceDockRepository implements AutoCloseable' platform/systemui/IceDockRepository.java
+          grep -q 'registerContentObserver' platform/systemui/IceDockRepository.java
+          grep -q 'worker.execute' platform/systemui/IceDockRepository.java
+          grep -q 'cursor.close()' platform/systemui/IceDockRepository.java
+          grep -q 'unregisterContentObserver' platform/systemui/IceDockRepository.java
           grep -q 'MatrixCursor' apps/IceDock/src/com/iceos/dock/DockStateProvider.java
           grep -q 'UnsupportedOperationException' apps/IceDock/src/com/iceos/dock/DockStateProvider.java
           grep -q 'android:protectionLevel="signature"' apps/IceDock/AndroidManifest.xml
