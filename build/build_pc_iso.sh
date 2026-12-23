@@ -3,25 +3,36 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE="${AOSP_WORKSPACE:-$HOME/iceos-aosp}"
-JOBS="${BUILD_JOBS:-$(nproc)}"
+PROFILE="${ICEOS_BUILD_PROFILE:-standard}"
+if [[ -n "${BUILD_JOBS:-}" ]]; then
+  JOBS="$BUILD_JOBS"
+elif [[ "$PROFILE" == "16gb" ]]; then
+  JOBS=1
+else
+  JOBS="$(nproc)"
+fi
 INSTALLER_SOURCE="${AAROPA_SOURCE:-bliss}"
 
 usage() {
   cat <<'USAGE'
 Usage:
-  bash build/build_pc_iso.sh [--workspace PATH] [--jobs N] [--installer-source bliss|bass]
+  ICEOS_BUILD_PROFILE=16gb bash build/build_pc_iso.sh [--workspace PATH] [--jobs N] [--installer-source bliss|bass]
 
 Builds the IceOS x86_64 PC product and its bootable ISO using the pinned
 BlissOS xylobium-x86 manifest and Ananda-Aropa bootable/aaropa integration.
 
 Options:
   --workspace PATH          Synced source tree (default: ~/iceos-aosp)
-  --jobs N                  Parallel build jobs (default: nproc)
+  --jobs N                  Parallel build jobs (default: 1 for 16gb profile, otherwise nproc)
   --installer-source NAME   Ananda-Aropa installer flavor: bliss or bass (default: bliss)
   --help                    Show this help
 
-This is a full source build. The host must pass build/host_preflight.sh --strict.
-The command does not partition or write to any attached disk.
+Profiles:
+  standard                  Conservative 64 GiB RAM host guard.
+  16gb                      Best-effort: 14 GiB visible RAM + 24 GiB swap, one build job.
+                            May still fail or be very slow on a 16 GB computer.
+
+This is a full source build. The command does not partition or write to any attached disk.
 USAGE
 }
 
@@ -49,7 +60,7 @@ done
 [[ "$(uname -s)" == "Linux" ]] || { echo "ERROR: Linux is required." >&2; exit 1; }
 [[ -d "$WORKSPACE/.repo" && -f "$WORKSPACE/build/envsetup.sh" ]] || {
   echo "ERROR: no initialized AOSP/BlissOS source tree at $WORKSPACE." >&2
-  echo "Initialize it with build/fetch_aosp.sh --sync on a capable Linux host first." >&2
+  echo "Initialize it with build/fetch_aosp.sh --sync on a capable Linux build host first." >&2
   exit 1
 }
 WORKSPACE="$(cd "$WORKSPACE" && pwd)"
@@ -67,10 +78,8 @@ if [[ -d "$WORKSPACE/bootable/newinstaller" ]]; then
   echo "Resolve the upstream installer conflict in a disposable source workspace; no source was deleted." >&2
   exit 1
 fi
-# Branding state is validated and normalized by prepare_aaropa_branding.sh
-# below; do not reject a previously IceOS-branded checkout here.
 
-bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$WORKSPACE"
+bash "$SCRIPT_DIR/host_preflight.sh" --strict --profile "$PROFILE" --path "$WORKSPACE"
 command -v xorriso >/dev/null 2>&1 || { echo "ERROR: xorriso is required for PC ISO creation." >&2; exit 1; }
 command -v file >/dev/null 2>&1 || { echo "ERROR: file is required for ISO validation." >&2; exit 1; }
 
@@ -80,18 +89,12 @@ for required in "$AAROPA_DIR/initrd_lib" "$AAROPA_DIR/iso/boot/grub/grub.cfg" "$
   [[ -e "$required" ]] || { echo "ERROR: Ananda-Aropa asset missing after preparation: $required" >&2; exit 1; }
 done
 
-# Apply the narrowly-scoped IceOS media labels. The helper is idempotent and
-# refuses unknown or partially modified upstream makefiles.
 bash "$SCRIPT_DIR/prepare_aaropa_branding.sh" "$AAROPA_MK"
-
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$WORKSPACE"
 bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$WORKSPACE"
 
-echo "Building IceOS PC ISO (iceos_x86_64-userdebug, iso_img)."
+echo "Building IceOS PC ISO (profile=$PROFILE, jobs=$JOBS, iceos_x86_64-userdebug, iso_img)."
 mkdir -p "$PRODUCT_OUT"
-# A previous build may have left an ISO in PRODUCT_OUT. Use a marker created
-# immediately before the target so only files produced/updated by this run
-# can be selected for validation and publication.
 BUILD_MARKER="$(mktemp "$WORKSPACE/.iceos-iso-build-start.XXXXXX")"
 cleanup_build_marker() {
   [[ -z "${BUILD_MARKER:-}" ]] || rm -f -- "$BUILD_MARKER"
@@ -113,8 +116,6 @@ BUILT_ISO="${BUILT_ISOS[0]}"
 if [[ "$BUILT_ISO" == "$FINAL_ISO" ]]; then
   bash "$SCRIPT_DIR/validate_pc_iso.sh" "$FINAL_ISO"
 else
-  # Validate the newly built image before publishing it. A hard link is an
-  # atomic, no-overwrite publication on the same product-output filesystem.
   bash "$SCRIPT_DIR/validate_pc_iso.sh" "$BUILT_ISO"
   ln -- "$BUILT_ISO" "$FINAL_ISO" || {
     echo "ERROR: refusing to replace an existing IceOS ISO: $FINAL_ISO" >&2

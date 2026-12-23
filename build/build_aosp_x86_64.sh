@@ -2,7 +2,14 @@
 set -Eeuo pipefail
 
 ROOT="${AOSP_WORKSPACE:-$HOME/iceos-aosp}"
-JOBS="${BUILD_JOBS:-$(nproc)}"
+PROFILE="${ICEOS_BUILD_PROFILE:-standard}"
+if [[ -n "${BUILD_JOBS:-}" ]]; then
+  JOBS="$BUILD_JOBS"
+elif [[ "$PROFILE" == "16gb" ]]; then
+  JOBS=1
+else
+  JOBS="$(nproc)"
+fi
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 if ! [[ "$JOBS" =~ ^[1-9][0-9]*$ ]]; then
@@ -22,7 +29,7 @@ if [[ ! -d "$ROOT/build/make" || ! -f "$ROOT/build/envsetup.sh" ]]; then
 fi
 
 ROOT="$(cd "$ROOT" && pwd)"
-bash "$SCRIPT_DIR/host_preflight.sh" --strict --path "$ROOT"
+bash "$SCRIPT_DIR/host_preflight.sh" --strict --profile "$PROFILE" --path "$ROOT"
 PRODUCT_OUT="$ROOT/out/target/product/x86_64_tablet"
 
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$ROOT"
@@ -31,6 +38,7 @@ bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$ROOT"
 cd "$ROOT"
 source build/envsetup.sh
 lunch iceos_x86_64-userdebug
+echo "Building with profile=$PROFILE and jobs=$JOBS."
 m -j"$JOBS"
 
 echo

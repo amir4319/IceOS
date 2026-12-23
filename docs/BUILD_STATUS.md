@@ -117,3 +117,8 @@ The ISO validator checks the ISO9660 format and requires BIOS and UEFI labels on
 The pipeline and its argument guards pass GitHub Actions CI. Latest verified run: [IceOS CI](https://github.com/amir4319/IceOS/actions/runs/51272105798), commit `8cf55cb458618aae005ecf501c6c2e3549b54fb7` (success). The documentation-only follow-up is also being checked by CI.
 
 **Actual build blocker:** GitHub-hosted CI reported 15 GiB RAM and 86 GiB free disk, below the strict 64 GiB RAM / 500 GiB free-disk guard. The user's previously reported Windows PC has 4 GiB RAM. No connected capable Linux host or paid cloud machine is available in this session. Therefore full source sync, AOSP compilation, ISO generation, QEMU boot, and physical-PC testing have not yet run. No ISO artifact is claimed.
+
+
+## Constrained 16 GB build profile
+
+A separate best-effort `16gb` profile is available for x86_64 Linux hosts with at least 14 GiB RAM visible to Linux, 24 GiB swap, and the same 500 GiB free-disk guard. It defaults to one parallel AOSP build job and two source-sync jobs. The original 64 GiB standard profile remains the default. The constrained profile is not a guarantee: heavy swapping can make builds extremely slow and the build can still fail from memory pressure or upstream issues. See [BUILD_16GB.md](BUILD_16GB.md) for setup and commands. The profile only changes host checks and parallelism; it does not reduce AOSP source requirements or convert IceOS into an Android recovery-flashable ZIP.
