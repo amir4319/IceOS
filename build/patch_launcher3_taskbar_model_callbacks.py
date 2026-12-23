@@ -24,9 +24,22 @@ if not any(present):
         mControllers = controllers;
     }""",
         """            if (hotseatItemInfos[i] == null && predictionNextIndex < predictionSize) {
-                hotseatItemInfos[i] = mPredictedItems.get(predictionNextIndex);
-                hotseatItemInfos[i].screenId = i;
-                predictionNextIndex++;
+                while (predictionNextIndex < predictionSize) {
+                    ItemInfo predictedItem = mPredictedItems.get(predictionNextIndex++);
+                    boolean pinnedInIceDock = false;
+                    for (ItemInfo dockItem : mIceDockItems) {
+                        if (com.android.launcher3.iceos.IceDockHotseatMatcher
+                                .isDuplicateForSameUser(dockItem, predictedItem)) {
+                            pinnedInIceDock = true;
+                            break;
+                        }
+                    }
+                    if (!pinnedInIceDock) {
+                        hotseatItemInfos[i] = predictedItem;
+                        hotseatItemInfos[i].screenId = i;
+                        break;
+                    }
+                }
             }""",
         "        int predictionNextIndex = 0;\n",
     )
@@ -83,17 +96,6 @@ loop_replacement = """            if (hotseatItemInfos[i] == null && dockNextInd
                                     .isDuplicateForSameUser(dockItem, existingItem)) {
                         alreadyInHotseat = true;
                         break;
-                    }
-                }
-                // Predictions are appended after IceDock pins. Skip a pin already
-                // represented by the prediction list to avoid showing it twice.
-                if (!alreadyInHotseat) {
-                    for (ItemInfo predictedItem : mPredictedItems) {
-                        if (com.android.launcher3.iceos.IceDockHotseatMatcher
-                                .isDuplicateForSameUser(dockItem, predictedItem)) {
-                            alreadyInHotseat = true;
-                            break;
-                        }
                     }
                 }
                 if (!alreadyInHotseat) {
