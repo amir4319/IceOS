@@ -88,6 +88,24 @@ class PreviewApkVerifierTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("All eight preview APK SHA-256 checksums verified", result.stdout)
 
+    def test_rejects_symlinked_apk(self) -> None:
+        apk = self.apk_dir / "IceHome-preview.apk"
+        target = self.root / "external-preview.apk"
+        apk.rename(target)
+        apk.symlink_to(target)
+        result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must not be symlinks", result.stderr)
+
+    def test_rejects_symlinked_checksum_manifest(self) -> None:
+        sums = self.apk_dir / "SHA256SUMS"
+        target = self.root / "external-SHA256SUMS"
+        sums.rename(target)
+        sums.symlink_to(target)
+        result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("not a regular file", result.stderr)
+
     def test_rejects_missing_apk(self) -> None:
         (self.apk_dir / "IcePDF-preview.apk").unlink()
         result = self.invoke()
