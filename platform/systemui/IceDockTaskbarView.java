@@ -9,6 +9,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -24,7 +25,7 @@ import java.util.List;
  * selected Android branch's desktop display/window host must own attachment,
  * bounds, insets, visibility and teardown.
  */
-public final class IceDockTaskbarView extends LinearLayout {
+public final class IceDockTaskbarView extends HorizontalScrollView {
     private static final int SURFACE_COLOR = Color.rgb(27, 31, 40);
     private static final int TILE_COLOR = Color.rgb(49, 56, 69);
     private static final int TEXT_COLOR = Color.WHITE;
@@ -33,20 +34,28 @@ public final class IceDockTaskbarView extends LinearLayout {
     private static final int TILE_DP = 52;
 
     private final PackageManager packageManager;
+    private final LinearLayout dockContents;
     private List<String> pinnedPackages = Collections.emptyList();
 
     public IceDockTaskbarView(Context context) {
         super(context);
         packageManager = context.getPackageManager();
-        setOrientation(HORIZONTAL);
-        setGravity(Gravity.CENTER_VERTICAL);
-        setPadding(dp(8), dp(6), dp(8), dp(6));
+        setHorizontalScrollBarEnabled(false);
+        setFillViewport(false);
+        setClipToPadding(false);
         setBackground(background(SURFACE_COLOR, 22));
         setFocusable(true);
         setFocusableInTouchMode(true);
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         setContentDescription("IceOS desktop taskbar");
         setMinimumHeight(dp(HEIGHT_DP));
+
+        dockContents = new LinearLayout(context);
+        dockContents.setOrientation(HORIZONTAL);
+        dockContents.setGravity(Gravity.CENTER_VERTICAL);
+        dockContents.setPadding(dp(8), dp(6), dp(8), dp(6));
+        addView(dockContents, new android.widget.FrameLayout.LayoutParams(
+                LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
     }
 
     /** Replace the dock contents while preserving the provider's explicit order. */
@@ -68,9 +77,11 @@ public final class IceDockTaskbarView extends LinearLayout {
     }
 
     private void rebuild() {
-        removeAllViews();
+        dockContents.removeAllViews();
         for (String packageName : pinnedPackages) {
-            addView(createAppTile(packageName), new LayoutParams(dp(TILE_DP), dp(TILE_DP)));
+            LayoutParams params = new LayoutParams(dp(TILE_DP), dp(TILE_DP));
+            params.rightMargin = dp(6);
+            dockContents.addView(createAppTile(packageName), params);
         }
     }
 
