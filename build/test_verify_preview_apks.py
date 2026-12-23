@@ -50,7 +50,7 @@ class PreviewApkVerifierTests(unittest.TestCase):
         for module in MODULES:
             filename = f"{module}-preview.apk"
             digest = hashlib.sha256((self.apk_dir / filename).read_bytes()).hexdigest()
-            lines.append(f"{digest}  {filename}")
+            lines.append(f"{digest}  ./{filename}")
         (self.apk_dir / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="ascii")
 
     def write_tool(self, name: str, source: str) -> None:
