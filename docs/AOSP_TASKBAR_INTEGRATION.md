@@ -57,7 +57,8 @@ The helper checks that the checkout contains the SystemUI module and its existin
 
 Android 17's SystemUI architecture documents `CoreStartable` as the process-startup extension point and Dagger map binding as the mechanism that registers it. IceOS now provides:
 
-- `IceDockCoreStartable.java`: starts the pin-state observer in the SystemUI process and logs state availability; it does not draw the taskbar or manipulate tasks.
+- `IceDockTaskbarView.java`: reusable horizontal dock surface with ordered pinned app icons, accessible labels, keyboard focusability, and app-launch clicks. It deliberately does not create a standalone overlay window.
+- `IceDockCoreStartable.java`: starts the pin-state observer and updates the taskbar view model whenever the provider changes.
 - `IceDockStartableModule.java`: feature-specific Dagger binding.
 - `build/integrate_systemui_startable.sh`: guarded helper that stages the Java classes, declares the signature permission, and includes the feature module in the reference SystemUI Dagger module.
 - `build/test_integrate_systemui_startable.sh`: fixture test for staging, Dagger inclusion, permission insertion, and idempotence.
@@ -68,7 +69,7 @@ Run after syncing the Android 17 tree:
 bash build/integrate_systemui_startable.sh --aosp-root ~/iceos-aosp
 ```
 
-This is the first actual startup integration step, but it is still source-level only until the helper is run against a complete Android 17 checkout and the SystemUI Soong target compiles. The CoreStartable currently observes pinned-package state only; it is not a visible taskbar and has no task organizer operations.
+This is still source-level integration until the helper is run against a complete Android 17 checkout and the SystemUI Soong target compiles. The CoreStartable now keeps a reusable taskbar view in sync with pinned packages, but the view is not attached to a SystemUI window, is not yet visible on screen, and has no running-task/task-organizer operations. A branch-specific desktop window host must own attachment, visibility, insets, and teardown.
 
 ## Read-only source inspection
 
