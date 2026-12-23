@@ -54,3 +54,14 @@ The next engineering stage is to select and validate a redistributable x86_64 PC
 - Default to preserving existing partitions and operating systems.
 - Require explicit confirmation for every destructive disk operation.
 - Provide a recovery/rollback path before any installer is considered production-ready.
+
+
+## Hardware inventory command
+
+On a Linux live system, run:
+
+```bash
+bash build/collect_pc_hardware.sh --output iceos-pc-hardware-report.txt
+```
+
+The report captures CPU architecture/features, RAM, firmware mode, system model, PCI/graphics/storage/network/audio controllers, USB IDs, and display nodes. It deliberately omits serial numbers, MAC addresses, disk UUIDs, and mount paths. Review the report before sharing; machine model and device inventory can still be identifying in combination.
