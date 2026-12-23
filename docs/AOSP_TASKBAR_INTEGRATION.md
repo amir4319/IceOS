@@ -1,3 +1,5 @@
+> **Superseded design note:** This document records an early SystemUI-based experiment. Do not use it as the Android 17 product integration plan. Android 17's existing desktop taskbar is owned by Launcher3 Quickstep; the current IceOS plan is documented in [Launcher3 Taskbar Integration](LAUNCHER3_TASKBAR_INTEGRATION.md). The SystemUI CoreStartable/view sources described below are scaffolding only and must not be added as a second visible taskbar.
+
 # IceOS System Taskbar Integration Plan
 
 ## Purpose
