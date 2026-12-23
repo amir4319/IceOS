@@ -102,3 +102,12 @@ Verified on 2026-12-23:
 
 This validates repository scripts and Java compilation against Android SDK APIs only. It does not validate a full Launcher3 Soong build, a booted IceOS PC image, or compatibility on physical computers.
 
+
+
+## AOSP build and PC ISO test launch
+
+The full build has not been started in this ChatGPT session because no connected Linux build host with the required 64 GB RAM, 500 GB free workspace, and toolchain is available. The user's previously reported 4 GB Windows PC cannot run the selected full source build. No paid cloud machine has been provisioned.
+
+The repository now has a dedicated ISO structural gate at `build/validate_pc_iso.sh`, with fixture coverage in `build/test_validate_pc_iso.sh` and CI integration. It requires a real ISO9660 image, a readable El Torito boot catalog, and the UEFI fallback loader. See [PC ISO testing](PC_ISO_TESTING.md).
+
+**Important gap:** the current `build/iceos.sh` produces and validates the AOSP product output (including `system.img`); it does not yet create a bootable PC ISO. The exact upstream BlissOS xylobium-x86 ISO packaging process must be inspected after source sync. A generic ISO wrapper must not be used in place of the upstream PC boot chain. QEMU and physical-device boot tests remain pending; no ISO or successful boot is claimed.
