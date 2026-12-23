@@ -80,6 +80,12 @@ def main():
                 f"{module}: Java package declaration mismatch")
         require("class MainActivity" in java,
                 f"{module}: MainActivity class missing")
+        if module == "IceExplorer":
+            for token in ("searchBox.setHint", "listFolderContents()",
+                          "java.util.Locale.ROOT", "contains(filter)",
+                          "موردی با این عبارت پیدا نشد"):
+                require(token in java, f"IceExplorer: missing current-folder search feature {token}")
+
         if module == "IceDock":
             provider_path = folder / "src" / Path(*package.split(".")) / "DockStateProvider.java"
             require(provider_path.is_file(), "IceDock: DockStateProvider missing")
