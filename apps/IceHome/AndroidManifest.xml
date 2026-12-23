@@ -3,7 +3,10 @@
     package="com.iceos.home">
 
     <uses-sdk android:minSdkVersion="29" />
+    <uses-permission android:name="com.iceos.permission.READ_DOCK_STATE" />
     <queries>
+        <package android:name="com.iceos.dock" />
+        <provider android:authorities="com.iceos.dock.provider" />
         <package android:name="com.iceos.explorer" />
         <package android:name="com.iceos.settings" />
         <package android:name="com.iceos.notes" />
