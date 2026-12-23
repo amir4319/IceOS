@@ -86,23 +86,9 @@ for required in "$AAROPA_DIR/initrd_lib" "$AAROPA_DIR/iso/boot/grub/grub.cfg" "$
   [[ -e "$required" ]] || { echo "ERROR: Ananda-Aropa asset missing after preparation: $required" >&2; exit 1; }
 done
 
-# The upstream Android.mk labels the image BlissOS. Change only the two exact
-# branding assignments in this local checkout so the generated media is IceOS.
-python3 - "$AAROPA_MK" <<'PY'
-from pathlib import Path
-import sys
-p = Path(sys.argv[1])
-s = p.read_text()
-replacements = {
-    "RELEASE_OS_TITLE := BlissOS": "RELEASE_OS_TITLE := IceOS",
-    "SHORTEN_RELEASE_OS_TITLE := BLISS": "SHORTEN_RELEASE_OS_TITLE := ICEOS",
-}
-for old, new in replacements.items():
-    if s.count(old) != 1:
-        raise SystemExit(f"Refusing unexpected Ananda-Aropa makefile: expected exactly one {old!r}")
-    s = s.replace(old, new, 1)
-p.write_text(s)
-PY
+# Apply the narrowly-scoped IceOS media labels. The helper is idempotent and
+# refuses unknown or partially modified upstream makefiles.
+bash "$SCRIPT_DIR/prepare_aaropa_branding.sh" "$AAROPA_MK"
 
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$WORKSPACE"
 bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$WORKSPACE"

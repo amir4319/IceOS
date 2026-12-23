@@ -76,6 +76,8 @@ jobs:
           test -f build/validate_pc_iso.sh
           test -f build/build_pc_iso.sh
           test -f build/test_build_pc_iso.sh
+          test -f build/prepare_aaropa_branding.sh
+          test -f build/test_prepare_aaropa_branding.sh
           test -f build/build_experimental_iso.sh
           test -f build/test_build_experimental_iso.sh
           test -f build/inspect_base_iso.sh
@@ -312,6 +314,8 @@ jobs:
           bash -n build/find_new_iso.sh
           bash -n build/test_find_new_iso.sh
           bash -n build/test_build_pc_iso.sh
+          bash -n build/prepare_aaropa_branding.sh
+          bash -n build/test_prepare_aaropa_branding.sh
           bash -n build/inspect_base_iso.sh
           bash -n build/test_inspect_base_iso.sh
           bash -n build/prepare_iso_payload.sh
@@ -364,6 +368,7 @@ jobs:
           bash build/test_validate_aosp_output.sh
           bash build/test_validate_pc_iso.sh
           bash build/test_build_pc_iso.sh
+          bash build/test_prepare_aaropa_branding.sh
           bash build/test_find_new_iso.sh
           bash build/test_build_experimental_iso.sh
           bash build/test_inspect_base_iso.sh
