@@ -12,7 +12,7 @@ an initialized AOSP source tree.
 It generates vendor/iceos/products/iceos_apps.mk, which the IceOS product
 configuration includes.
 
-This does not modify upstream product files, configure T530 hardware, compile
+This does not modify upstream product files, add a bare-metal PC boot chain or drivers, compile
 AOSP, or alter disk partitions.
 USAGE
 }
@@ -101,4 +101,4 @@ MAKE
 echo
 echo "IceOS app modules staged under vendor/iceos/apps."
 echo "Registered build target: iceos_x86_64-userdebug"
-echo "This is an emulator/development target, not a bootable ThinkPad T530 image."
+echo "This is an emulator/development target, not a bootable general-PC image."
