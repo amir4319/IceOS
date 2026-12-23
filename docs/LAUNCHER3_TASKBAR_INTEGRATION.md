@@ -57,6 +57,24 @@ Added `IceDockWorkspaceItemFactory` against the current BlissOS xylobium Launche
 
 The staging helper and fixture test now include this factory. This is the next concrete adapter layer, but it is not yet invoked by `TaskbarModelCallbacks`; the visible taskbar is therefore still unchanged. The next required patch is to own and close the provider observer within the per-display taskbar lifecycle, resolve the correct current user/profile, create the native items on the correct model/UI lifecycle, and merge them with existing hotseat items before `updateHotseatItemInfos` without corrupting predictions or persisted launcher state.
 
+## Per-taskbar pin controller bridge (2026-12-23)
+
+Added `IceDockTaskbarPinController` as the lifecycle-owned bridge for one
+`TaskbarModelCallbacks` instance. It observes the provider through
+`IceDockRepository`, resolves packages for an explicit Android user, converts
+the activities to native `WorkspaceItemInfo` objects, and dispatches immutable
+updates onto Launcher3's taskbar UI executor. Provider unavailability publishes
+an empty IceDock snapshot so the owner can remove stale IceDock-only entries
+without affecting AOSP-owned hotseat data.
+
+The owner is required to retain the controller for the taskbar session, call
+`start()` on the taskbar UI thread, merge the resulting items into the empty
+slots of the existing hotseat array, and call `close()` when its taskbar model
+callbacks are destroyed. The controller is now staged by the guarded integration
+script and covered by its fixture test. It is not yet instantiated by
+`TaskbarModelCallbacks`; visible IceDock taskbar integration is therefore
+still pending.
+
 ## Why this replaces the first design
 
 A separate SystemUI CoreStartable-owned dock view would create a parallel surface beside the existing Launcher3 taskbar. It would also duplicate display lifecycle, window attachment, insets, transient/stashed behavior, and taskbar navigation. The old SystemUI classes remain experimental source scaffolding only; do not wire them into the product as a second visible taskbar.
