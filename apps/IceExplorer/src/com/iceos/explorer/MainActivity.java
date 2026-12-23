@@ -270,10 +270,11 @@ public class MainActivity extends Activity {
     }
 
     private void showDocumentActions(String documentId, String name, String mime) {
-        String[] actions = {"تغییر نام", "کپی به این پوشه", "حذف"};
+        String[] actions = {"تغییر نام", "کپی به این پوشه", "انتقال به این پوشه", "حذف"};
         new AlertDialog.Builder(this).setTitle(name).setItems(actions, (dialog, which) -> {
             if (which == 0) renameDocument(documentId, name);
             else if (which == 1) copyDocumentToCurrentFolder(documentId, name);
+            else if (which == 2) moveDocumentToCurrentFolder(documentId, name);
             else confirmDelete(documentId, name);
         }).show();
     }
@@ -313,6 +314,36 @@ public class MainActivity extends Activity {
             listFolderContents();
         } catch (Exception ex) {
             status.setText("کپی انجام نشد؛ ارائه‌دهنده ممکن است این عملیات را پشتیبانی نکند.");
+        }
+    }
+
+    private void moveDocumentToCurrentFolder(String documentId, String name) {
+        if (treeUri == null || currentDocumentId == null) return;
+        try {
+            Uri source = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId);
+            Uri destination = DocumentsContract.buildDocumentUriUsingTree(
+                    treeUri, currentDocumentId);
+            DocumentsContract.Path sourcePath =
+                    DocumentsContract.findDocumentPath(getContentResolver(), source);
+            java.util.List<String> ids = sourcePath == null ? null : sourcePath.getPath();
+            if (ids == null || ids.size() < 2) {
+                status.setText("مسیر والد فایل مشخص نشد؛ انتقال ممکن نیست.");
+                return;
+            }
+            if (ids.subList(0, ids.size() - 1).contains(currentDocumentId)) {
+                status.setText("انتقال یک پوشه به داخل خودش یا زیرپوشه‌اش مجاز نیست.");
+                return;
+            }
+            String parentId = ids.get(ids.size() - 2);
+            Uri sourceParent = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentId);
+            Uri moved = DocumentsContract.moveDocument(
+                    getContentResolver(), source, sourceParent, destination);
+            status.setText(moved == null
+                    ? "ارائه‌دهنده فایل انتقال را تأیید نکرد."
+                    : "«" + name + "» به پوشهٔ فعلی منتقل شد.");
+            listFolderContents();
+        } catch (Exception ex) {
+            status.setText("انتقال انجام نشد؛ ارائه‌دهنده ممکن است این عملیات را پشتیبانی نکند.");
         }
     }
 
