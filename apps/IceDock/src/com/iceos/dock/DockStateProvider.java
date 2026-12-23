@@ -11,7 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Read-only, signature-protected bridge for a future platform SystemUI taskbar.
+ * Read-only, signature-protected bridge for the existing Launcher3 Quickstep taskbar integration.
  * The provider exposes only the user's ordered pinned package names.
  */
 public final class DockStateProvider extends ContentProvider {
