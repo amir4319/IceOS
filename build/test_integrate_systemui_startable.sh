@@ -24,11 +24,15 @@ public abstract class ReferenceSystemUIModule {}
 JAVA
 bash "$SCRIPT_DIR/integrate_systemui_startable.sh" --aosp-root "$TMP/aosp"
 DEST="$SYS/src/com/android/systemui/iceos"
-for f in IceDockRepository.java IceDockCoreStartable.java IceDockStartableModule.java; do
+for f in IceDockRepository.java IceDockTaskbarView.java IceDockCoreStartable.java IceDockStartableModule.java; do
   cmp "$ROOT/platform/systemui/$f" "$DEST/$f"
 done
 grep -q 'IceDockStartableModule.class' "$SYS/src/com/android/systemui/dagger/ReferenceSystemUIModule.java"
 grep -q 'com.iceos.permission.READ_DOCK_STATE' "$SYS/AndroidManifest.xml"
+grep -q 'setPinnedPackages(packageNames)' "$ROOT/platform/systemui/IceDockCoreStartable.java"
+grep -q 'getTaskbarView()' "$ROOT/platform/systemui/IceDockCoreStartable.java"
+grep -q 'setOnClickListener' "$ROOT/platform/systemui/IceDockTaskbarView.java"
+grep -q 'getLaunchIntentForPackage' "$ROOT/platform/systemui/IceDockTaskbarView.java"
 grep -q 'implements CoreStartable' "$ROOT/platform/systemui/IceDockCoreStartable.java"
 grep -q '@SysUISingleton' "$ROOT/platform/systemui/IceDockCoreStartable.java"
 grep -q 'repository.start()' "$ROOT/platform/systemui/IceDockCoreStartable.java"
