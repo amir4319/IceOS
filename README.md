@@ -21,7 +21,7 @@ Build Infrastructure
 
 - GitHub Actions for lightweight CI
 - Dedicated Linux cloud build host planned
-- Registered `iceos_x86_64-userdebug` product based on the upstream generic x86_64 emulator configuration, with AOSP freeform/desktop-windowing feature configuration
+- Registered `iceos_x86_64-userdebug` product based on the upstream generic x86_64 emulator configuration, with Android 17 desktop-windowing feature configuration\n- AOSP manifest baseline: `android17-release` (overridable with `AOSP_BRANCH`)
 - One-command pipeline: `bash build/iceos.sh` (add `--sync` only when ready for the large AOSP download)
 - Full AOSP source compilation has not yet been run; T530 bare-metal support remains unimplemented
 
