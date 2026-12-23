@@ -115,6 +115,9 @@ jobs:
           test -f device/iceos/x86_64/README.md
           test -f device/pc/hardware-test-matrix.json
           test -f build/validate_pc_hardware_matrix.py
+          test -f build/test_remote_iso_workflow.py
+          test -f .github/workflows/remote-pc-iso.yml
+          test -f docs/REMOTE_BUILD_RUNNER.md
           test -f device/iceos/x86_64/android.software.freeform_window_management.xml
           test -f device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml
           test -f device/iceos/x86_64/overlay/frameworks/base/packages/SystemUI/res/values/config.xml
@@ -188,6 +191,7 @@ jobs:
       - name: Validate architecture metadata
         run: |
           python3 build/validate_pc_hardware_matrix.py --self-test
+          python3 build/test_remote_iso_workflow.py
           grep -q "AOSP" README.md
           grep -q "x86_64" README.md
           grep -q "mainstream x86_64 PCs" README.md
