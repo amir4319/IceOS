@@ -34,7 +34,7 @@ while (($#)); do
     --sync) SYNC_MODE="yes" ;;
     --profile)
       [[ $# -ge 2 ]] || { echo "ERROR: --profile needs standard or 16gb." >&2; exit 2; }
-      PROFILE="$2"; shift ;;
+      PROFILE="$2"; shift 2; continue ;;
     --no-sync) SYNC_MODE="no" ;;
     --help|-h) usage; exit 0 ;;
     *) echo "ERROR: Unknown option: $1" >&2; usage >&2; exit 2 ;;
