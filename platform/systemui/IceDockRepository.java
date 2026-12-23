@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * Small public-API-only reader for IceDock's pinned-package provider.
@@ -39,6 +40,7 @@ public final class IceDockRepository implements AutoCloseable {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ContentObserver observer;
     private volatile boolean closed;
+    private boolean started;
 
     public IceDockRepository(Context context, Listener listener) {
         if (context == null) throw new IllegalArgumentException("context == null");
@@ -55,13 +57,16 @@ public final class IceDockRepository implements AutoCloseable {
     /** Register for changes and load the initial pin list. Call on the main thread. */
     public void start() {
         if (closed) throw new IllegalStateException("repository is closed");
+        if (started) return;
         resolver.registerContentObserver(PINS_URI, false, observer);
+        started = true;
         reload();
     }
 
     private void reload() {
         if (closed) return;
-        worker.execute(() -> {
+        try {
+            worker.execute(() -> {
             List<String> pins;
             try {
                 pins = readPins();
@@ -76,7 +81,10 @@ public final class IceDockRepository implements AutoCloseable {
             mainHandler.post(() -> {
                 if (!closed) listener.onPinsChanged(snapshot);
             });
-        });
+            });
+        } catch (RejectedExecutionException ignored) {
+            // close() may race with a final observer callback.
+        }
     }
 
     private List<String> readPins() {
@@ -113,7 +121,7 @@ public final class IceDockRepository implements AutoCloseable {
     @Override public void close() {
         if (closed) return;
         closed = true;
-        resolver.unregisterContentObserver(observer);
+        if (started) resolver.unregisterContentObserver(observer);
         worker.shutdownNow();
     }
 }
