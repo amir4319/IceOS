@@ -92,7 +92,7 @@ if [[ -L "$DEST_ROOT" || -L "$DEST_APPS" || -L "$DEST_PRODUCTS" || -L "$DEST_LAU
 fi
 
 mkdir -p "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_LAUNCHER3" "$DEST_DEVICE"
-printf '%s\\n' "Managed by build/stage_apps_into_aosp.sh" > "$STAGING_MARKER"
+printf '%s\n' "Managed by build/stage_apps_into_aosp.sh" > "$STAGING_MARKER"
 cp "$SOURCE_ROOT/apps/Android.bp" "$DEST_APPS/Android.bp"
 for app in "${APPS[@]}"; do
   rm -rf "$DEST_APPS/$app"
