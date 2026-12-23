@@ -121,6 +121,7 @@ jobs:
           test -f apps/IceDock/Android.bp
           test -f apps/IceDock/AndroidManifest.xml
           test -f apps/IceDock/src/com/iceos/dock/MainActivity.java
+          test -f build/test_ice_dock_ui_contract.sh
           test -f apps/IceDock/README.md
           test -f platform/systemui/IceDockRepository.java
           test -f platform/launcher3/IceDockRepository.java
@@ -327,6 +328,7 @@ jobs:
           bash -n build/integrate_launcher3_dock_client.sh
           bash -n build/test_integrate_launcher3_dock_client.sh
           bash -n build/test_upstream_launcher3_compatibility.sh
+          bash -n build/test_ice_dock_ui_contract.sh
           bash -n build/test_launcher3_dock_java_compile.sh
           bash -n build/test_launcher3_dock_profile_matcher.sh
           bash -n build/build_aosp_x86_64.sh
@@ -344,6 +346,7 @@ jobs:
           bash build/stage_apps_into_aosp.sh --help
           python3 build/test_app_modules.py
           python3 build/test_icedock_provider_contract.py
+          bash build/test_ice_dock_ui_contract.sh
           bash build/test_stage_apps_into_aosp.sh
           bash build/test_verify_pc_source.sh
           bash build/test_collect_pc_hardware.sh
