@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "project": "IceOS",
+  "target": {
+    "architecture": "x86_64",
+    "device_family": "generic_pc",
+    "upstream": "BlissOS xylobium-x86"
+  },
+  "status_policy": {
+    "allowed_values": ["not_tested", "pass", "partial", "fail", "not_applicable"],
+    "certification_rule": "A PC is not marked tested until all applicable required checks have recorded results.",
+    "no_inference": "A successful boot does not imply graphics acceleration, networking, audio, suspend, or installer support."
+  },
+  "privacy": {
+    "collect": [
+      "manufacturer_model",
+      "cpu_family_and_features",
+      "gpu_vendor_device_id",
+      "storage_controller_type",
+      "ethernet_wifi_chipset",
+      "audio_codec",
+      "firmware_mode",
+      "component_test_results"
+    ],
+    "exclude": [
+      "serial_numbers",
+      "mac_addresses",
+      "disk_uuids",
+      "volume_ids",
+      "usernames",
+      "personal_file_paths"
+    ],
+    "review_before_sharing": true
+  },
+  "test_groups": [
+    {
+      "id": "boot_firmware",
+      "required": true,
+      "checks": ["uefi_usb_boot", "cold_boot", "reboot", "recovery_path"]
+    },
+    {
+      "id": "graphics_display",
+      "required": true,
+      "checks": ["native_resolution", "display_stability", "brightness_if_supported", "external_display_if_available", "fallback_display"]
+    },
+    {
+      "id": "storage",
+      "required": true,
+      "checks": ["internal_nvme_detection", "sata_detection_if_available", "usb_storage_detection", "read_write_test_on_disposable_media_only"]
+    },
+    {
+      "id": "input_usb",
+      "required": true,
+      "checks": ["keyboard", "mouse", "touchpad_if_available", "touchscreen_if_available", "usb_hub_if_available"]
+    },
+    {
+      "id": "network",
+      "required": true,
+      "checks": ["ethernet_if_available", "wifi_if_available", "bluetooth_if_available"]
+    },
+    {
+      "id": "audio",
+      "required": true,
+      "checks": ["speaker_output", "headphone_output_if_available", "microphone_if_available"]
+    },
+    {
+      "id": "power_thermal",
+      "required": true,
+      "checks": ["idle_stability", "thermal_behavior", "suspend_resume_if_supported", "battery_reporting_if_available"]
+    },
+    {
+      "id": "installer_safety",
+      "required": true,
+      "checks": ["partition_detection_dry_run", "existing_os_preservation", "explicit_confirmation_gate"],
+      "safety_constraint": "Compatibility testing must not write to internal disks or alter partitions."
+    }
+  ],
+  "result_template": {
+    "device_label": "",
+    "tested_at_utc": "",
+    "iceos_commit": "",
+    "upstream_manifest_revision": "",
+    "firmware_mode": "unknown",
+    "ram_gib": null,
+    "cpu_family": "",
+    "gpu_vendor_device_id": "",
+    "results": {},
+    "notes": ""
+  }
+}
