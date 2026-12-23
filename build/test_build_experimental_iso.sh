@@ -53,6 +53,21 @@ if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --base-iso "$TMP/payload/base.iso" --pay
   echo "ERROR: base ISO nested in payload directory was accepted." >&2; exit 1
 fi
 rm "$TMP/payload/base.iso"
+
+# Canonical paths must catch output paths reached through a symlinked parent.
+mkdir -p "$TMP/alias-parent"
+ln -s "$TMP/payload" "$TMP/alias-parent/payload-link"
+if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --base-iso "$TMP/base.iso" --payload-dir "$TMP/payload" --output "$TMP/alias-parent/payload-link/hidden.iso" >/dev/null 2>&1; then
+  echo "ERROR: output nested through a symlinked payload parent was accepted." >&2; exit 1
+fi
+
+# Symlinks inside the mapped payload are rejected instead of being followed
+# with implementation-dependent xorriso behavior.
+ln -s "$TMP/base.iso" "$TMP/payload/base-link.iso"
+if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --base-iso "$TMP/base.iso" --payload-dir "$TMP/payload" --output "$TMP/symlink-payload.iso" >/dev/null 2>&1; then
+  echo "ERROR: payload containing a symlink was accepted." >&2; exit 1
+fi
+rm "$TMP/payload/base-link.iso"
 [[ -z "$(find "$TMP" -maxdepth 1 -name '.result.iso.iceos.*' -print -quit)" ]]
 
 mkdir -p "$TMP/fail-bin"
