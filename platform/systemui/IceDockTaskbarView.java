@@ -2,6 +2,7 @@ package com.android.systemui.iceos;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.ActivityNotFoundException;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -13,6 +14,7 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -92,7 +94,7 @@ public final class IceDockTaskbarView extends HorizontalScrollView {
         tile.setBackground(background(TILE_COLOR, 14));
         tile.setFocusable(true);
         tile.setClickable(true);
-        tile.setContentDescription(packageName);
+        tile.setContentDescription(packageLabel(packageName));
         tile.setOnClickListener(v -> launch(packageName));
 
         ImageView icon = new ImageView(getContext());
@@ -131,10 +133,19 @@ public final class IceDockTaskbarView extends HorizontalScrollView {
     }
 
     private void launch(String packageName) {
-        Intent intent = packageManager.getLaunchIntentForPackage(packageName);
-        if (intent == null) return;
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        getContext().startActivity(intent);
+        Intent intent;
+        try {
+            intent = packageManager.getLaunchIntentForPackage(packageName);
+            if (intent == null) {
+                Toast.makeText(getContext(), "برنامه در دسترس نیست", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+            getContext().startActivity(intent);
+        } catch (ActivityNotFoundException | SecurityException exception) {
+            Toast.makeText(getContext(), "اجرای برنامه ممکن نشد", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private GradientDrawable background(int color, int radiusDp) {
