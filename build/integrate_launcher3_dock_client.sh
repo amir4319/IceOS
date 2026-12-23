@@ -119,20 +119,20 @@ while True:
     if close is None:
         raise SystemExit("Unbalanced android_app module in Android.bp")
     block = bp_source[candidate:close]
-    if re.search(r'\\bname\\s*:\\s*"Launcher3QuickStep"\\s*,?', block):
+    if re.search(r'\bname\s*:\s*"Launcher3QuickStep"\s*,?', block):
         module_start, module_end = candidate, close
         break
     search_from = close
 if module_start is None:
     raise SystemExit("Could not isolate Launcher3QuickStep android_app module")
 module = bp_source[module_start:module_end]
-certificates = re.findall(r'\\bcertificate\\s*:\\s*"([^"]+)"', module)
+certificates = re.findall(r'\bcertificate\s*:\s*"([^"]+)"', module)
 if certificates and certificates != ["platform"]:
     raise SystemExit("Launcher3QuickStep has a conflicting certificate; refusing unsafe permission integration")
 if not certificates:
     module = re.sub(
-        r'(name:\\s*"Launcher3QuickStep"\\s*,?)',
-        r'\\1\\n    certificate: "platform",',
+        r'(name:\s*"Launcher3QuickStep"\s*,?)',
+        r'\1\n    certificate: "platform",',
         module, count=1)
     bp_source = bp_source[:module_start] + module + bp_source[module_end:]
 
