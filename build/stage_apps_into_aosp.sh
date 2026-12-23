@@ -58,6 +58,7 @@ DEST_APPS="$DEST_ROOT/apps"
 DEST_PRODUCTS="$DEST_ROOT/products"
 DEST_LAUNCHER3="$DEST_ROOT/platform/launcher3"
 DEST_DEVICE="$AOSP_ROOT/device/iceos/x86_64"
+STAGING_MARKER="$DEST_ROOT/.iceos-managed-staging"
 
 APPS=(IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes IcePDF IceWindow)
 [[ -f "$SOURCE_ROOT/apps/Android.bp" ]] || {
@@ -78,9 +79,23 @@ for required in AndroidProducts.mk device.mk iceos_x86_64.mk; do
   }
 done
 
+# Never merge generated files into an unrelated vendor/iceos tree. Once this
+# helper owns the destination, reruns replace each managed app directory so
+# deleted source files cannot linger in subsequent builds.
+if [[ -e "$DEST_ROOT" && ! -f "$STAGING_MARKER" ]]; then
+  echo "Refusing to modify an existing, unmanaged destination: $DEST_ROOT" >&2
+  exit 1
+fi
+if [[ -L "$DEST_ROOT" || -L "$DEST_APPS" || -L "$DEST_PRODUCTS" || -L "$DEST_LAUNCHER3" || -L "$DEST_DEVICE" ]]; then
+  echo "Refusing symlinked IceOS staging destination paths." >&2
+  exit 1
+fi
+
 mkdir -p "$DEST_APPS" "$DEST_PRODUCTS" "$DEST_LAUNCHER3" "$DEST_DEVICE"
+printf '%s\\n' "Managed by build/stage_apps_into_aosp.sh" > "$STAGING_MARKER"
 cp "$SOURCE_ROOT/apps/Android.bp" "$DEST_APPS/Android.bp"
 for app in "${APPS[@]}"; do
+  rm -rf "$DEST_APPS/$app"
   mkdir -p "$DEST_APPS/$app"
   cp -R "$SOURCE_ROOT/apps/$app/." "$DEST_APPS/$app/"
   echo "Staged $app"
