@@ -20,7 +20,11 @@ This document defines the platform boundary for turning the current IceDock shor
 5. **Window policy:** keep bounds, snapping, z-order, focus, and multi-display decisions in the platform window-management layer, not in an app overlay.
 6. **Fallback:** if the task organizer is unavailable or the desktop display exits, remove the taskbar surface and return to standard Android navigation without losing pinned shortcuts.
 
-## Read-only source inspection\n\nAfter initializing or synchronizing the selected AOSP checkout, run `bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output desktop-integration-report.md` from the IceOS repository. The helper inventories actual SystemUI, Shell, task-organizer, desktop-mode, and framework configuration source locations in that checkout. It is read-only and does not infer a supported API solely from a matching symbol. Review the report and the surrounding branch source before implementing a platform patch.\n\n## Branch-specific implementation sequence
+## Read-only source inspection
+
+After initializing or synchronizing the selected AOSP checkout, run `bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output desktop-integration-report.md` from the IceOS repository. The helper inventories actual SystemUI, Shell, task-organizer, desktop-mode, and framework configuration source locations in that checkout. It is read-only and does not infer a supported API solely from a matching symbol. Review the report and the surrounding branch source before implementing a platform patch.
+
+## Branch-specific implementation sequence
 
 - Sync and identify the exact AOSP release before selecting framework hooks. SystemUI and Shell injection points change between Android releases.
 - Inspect the selected branch's SystemUI component registration, Shell initialization, task-organizer interfaces, and existing desktop/freeform implementation.
