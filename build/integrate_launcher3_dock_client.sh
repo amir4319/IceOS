@@ -30,12 +30,14 @@ MANIFEST="$LAUNCHER/quickstep/AndroidManifest.xml"
 DEST_DIR="$LAUNCHER/quickstep/src/com/android/launcher3/iceos"
 DEST="$DEST_DIR/IceDockRepository.java"
 ORDER_DEST="$DEST_DIR/IceDockPinOrder.java"
+RESOLVER_DEST="$DEST_DIR/IceDockActivityResolver.java"
 PERMISSION="com.iceos.permission.READ_DOCK_STATE"
 SOURCE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockRepository.java"
 ORDER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockPinOrder.java"
+RESOLVER_SOURCE="$SOURCE_ROOT/platform/launcher3/IceDockActivityResolver.java"
 
-for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE"; do
+for file in "$BP" "$MANIFEST" "$SOURCE" "$ORDER_SOURCE" "$RESOLVER_SOURCE"; do
   [[ -f "$file" ]] || { echo "Missing expected Android 17 Launcher3 file: $file" >&2; exit 1; }
 done
 
@@ -55,6 +57,10 @@ grep -Fq 'quickstep/AndroidManifest.xml' "$BP" || {
 
 if [[ -f "$ORDER_DEST" ]] && ! cmp -s "$ORDER_SOURCE" "$ORDER_DEST"; then
   echo "Refusing to overwrite a different Launcher3 IceDock pin-order helper: $ORDER_DEST" >&2
+  exit 1
+fi
+if [[ -f "$RESOLVER_DEST" ]] && ! cmp -s "$RESOLVER_SOURCE" "$RESOLVER_DEST"; then
+  echo "Refusing to overwrite a different Launcher3 IceDock activity resolver: $RESOLVER_DEST" >&2
   exit 1
 fi
 if [[ -f "$DEST" ]] && ! cmp -s "$SOURCE" "$DEST"; then
@@ -130,6 +136,9 @@ fi
 if [[ ! -f "$ORDER_DEST" ]]; then
   cp "$ORDER_SOURCE" "$ORDER_DEST"
 fi
+if [[ ! -f "$RESOLVER_DEST" ]]; then
+  cp "$RESOLVER_SOURCE" "$RESOLVER_DEST"
+fi
 
-echo "Staged IceDockRepository and IceDockPinOrder into Launcher3 Quickstep."
+echo "Staged IceDockRepository, IceDockPinOrder, and IceDockActivityResolver into Launcher3 Quickstep."
 echo "This is a provider client only; the existing taskbar UI has not been modified."
