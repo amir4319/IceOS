@@ -67,6 +67,12 @@ jobs:
         run: |
           bash build/build_preview_apks.sh --output "$RUNNER_TEMP/iceos-preview-apks"
 
+      - name: Verify APK package identities and signing consistency
+        run: |
+          python3 build/verify_preview_apks.py \
+            --apk-dir "$RUNNER_TEMP/iceos-preview-apks" \
+            --build-tools "$ANDROID_HOME/build-tools/35.0.0"
+
       - name: Upload IceOS app preview APKs
         uses: actions/upload-artifact@v4
         with:
@@ -138,6 +144,7 @@ jobs:
           test -f build/validate_pc_hardware_matrix.py
           test -f build/test_remote_iso_workflow.py
           test -f build/build_preview_apks.sh
+          test -f build/verify_preview_apks.py
           test -f build/test_app_integration_contracts.py
           test -f .github/workflows/remote-pc-iso.yml
           test -f docs/REMOTE_BUILD_RUNNER.md
