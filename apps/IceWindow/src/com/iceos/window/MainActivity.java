@@ -61,6 +61,13 @@ public class MainActivity extends Activity {
         statusParams.topMargin = dp(14);
         root.addView(status, statusParams);
 
+        modeButton = button("");
+        modeButton.setOnClickListener(v -> togglePreferredMode());
+        LinearLayout.LayoutParams modeParams = new LinearLayout.LayoutParams(-1, dp(46));
+        modeParams.topMargin = dp(9);
+        root.addView(modeButton, modeParams);
+        updateModeButton();
+
         ScrollView scroll = new ScrollView(this);
         appList = new LinearLayout(this);
         appList.setOrientation(LinearLayout.VERTICAL);
@@ -116,6 +123,11 @@ public class MainActivity extends Activity {
         query.addCategory(Intent.CATEGORY_LAUNCHER);
         PackageManager pm = getPackageManager();
         launchableApps = new ArrayList<>(pm.queryIntentActivities(query, 0));
+        for (int i = launchableApps.size() - 1; i >= 0; i--) {
+            if (getPackageName().equals(launchableApps.get(i).activityInfo.packageName)) {
+                launchableApps.remove(i);
+            }
+        }
         Collections.sort(launchableApps, new Comparator<ResolveInfo>() {
             @Override public int compare(ResolveInfo a, ResolveInfo b) {
                 return String.valueOf(a.loadLabel(pm)).compareToIgnoreCase(
@@ -126,7 +138,6 @@ public class MainActivity extends Activity {
         int count = 0;
         for (ResolveInfo info : launchableApps) {
             String packageName = info.activityInfo.packageName;
-            if (getPackageName().equals(packageName)) continue;
             String label = String.valueOf(info.loadLabel(pm));
             LinearLayout row = new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -139,13 +150,18 @@ public class MainActivity extends Activity {
             TextView name = text(label, 14, Color.WHITE, true);
             row.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
 
+            Button preferred = button("اجرای پیش‌فرض");
+            row.addView(preferred, new LinearLayout.LayoutParams(-2, dp(44)));
+            preferred.setOnClickListener(v -> launch(info, isAdjacentPreferred()));
+
             Button normal = button("عادی");
-            row.addView(normal, new LinearLayout.LayoutParams(-2, dp(44)));
+            LinearLayout.LayoutParams normalParams = new LinearLayout.LayoutParams(-2, dp(44));
+            normalParams.leftMargin = dp(5);
+            row.addView(normal, normalParams);
             normal.setOnClickListener(v -> launch(info, false));
 
-            Button adjacent = button("کنار پنجره");
-            LinearLayout.LayoutParams adjacentParams =
-                    new LinearLayout.LayoutParams(-2, dp(44));
+            Button adjacent = button("مجاور");
+            LinearLayout.LayoutParams adjacentParams = new LinearLayout.LayoutParams(-2, dp(44));
             adjacentParams.leftMargin = dp(5);
             row.addView(adjacent, adjacentParams);
             adjacent.setOnClickListener(v -> launch(info, true));
@@ -156,6 +172,43 @@ public class MainActivity extends Activity {
             appList.addView(text("برنامه‌ای برای نمایش پیدا نشد.", 13,
                     0xFFD0DFED, false));
         }
+    }
+
+
+    private boolean isAdjacentPreferred() {
+        return getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_ADJACENT, true);
+    }
+
+    private void updateModeButton() {
+        if (modeButton != null) {
+            modeButton.setText(isAdjacentPreferred()
+                    ? "حالت پیش‌فرض: درخواست پنجرهٔ مجاور  •  تغییر"
+                    : "حالت پیش‌فرض: اجرای عادی  •  تغییر");
+        }
+    }
+
+    private void togglePreferredMode() {
+        boolean next = !isAdjacentPreferred();
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_ADJACENT, next).apply();
+        updateModeButton();
+        status.setText(next ? "حالت پیش‌فرض روی درخواست پنجرهٔ مجاور قرار گرفت."
+                : "حالت پیش‌فرض روی اجرای عادی قرار گرفت.");
+    }
+
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (event.isAltPressed() && keyCode >= KeyEvent.KEYCODE_1
+                && keyCode <= KeyEvent.KEYCODE_9) {
+            int index = keyCode - KeyEvent.KEYCODE_1;
+            if (index < launchableApps.size()) {
+                launch(launchableApps.get(index), isAdjacentPreferred());
+                return true;
+            }
+        }
+        if (event.isAltPressed() && keyCode == KeyEvent.KEYCODE_M) {
+            togglePreferredMode();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     private void launch(ResolveInfo info, boolean adjacent) {
