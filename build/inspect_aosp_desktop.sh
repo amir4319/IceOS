@@ -110,6 +110,26 @@ trap 'rm -f "$TMP"' EXIT
     echo "- TaskbarView.java: not found"
   fi
   echo
+  echo "## Launcher3 taskbar factory and Dagger wiring"
+  echo
+  DEDICATED=(
+    "$AOSP_ROOT/packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar"
+    "$AOSP_ROOT/packages/apps/Launcher3/quickstep/dagger"
+    "$AOSP_ROOT/packages/apps/Launcher3/quickstep/src/com/android/quickstep/dagger"
+    "$AOSP_ROOT/packages/apps/Launcher3/src/com/android/launcher3/dagger"
+  )
+  DEDICATED_FOUND=0
+  for dir in "${DEDICATED[@]}"; do
+    [[ -d "$dir" ]] || continue
+    while IFS=: read -r file line text; do
+      printf '%s:%s:%s\n' "${file#"$AOSP_ROOT/"}" "$line" "$text"
+      DEDICATED_FOUND=1
+    done < <(grep -R -n -E -m 8 'TaskbarModelCallbacksFactory|TaskbarModelCallbacks|LauncherAppComponent|QuickstepBaseAppComponent|@Provides|@Binds|@Component|@Module' "$dir" --include='*.java' --include='*.kt' 2>/dev/null | head -n 100 || true)
+  done
+  if (( ! DEDICATED_FOUND )); then
+    echo "No matching taskbar factory or Dagger declarations found in expected directories."
+  fi
+  echo
   echo "## Interpretation"
   echo
   echo "This is a source-location inventory, not proof that any API is stable or suitable."
