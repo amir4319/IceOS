@@ -26,6 +26,16 @@ The GitHub-hosted CI workflow now builds and signature-verifies installable prev
 
 All preview APKs in one artifact share a temporary debug certificate so the IceDock signature-protected provider and IceHome preview can communicate during testing. The certificate is regenerated for each CI run; uninstall an older preview set before installing APKs from a newer run if Android reports a signature conflict.
 
+Before upload, CI now independently inspects every APK with Android build-tools:
+
+- Confirms the exact package identity expected for each of the eight modules.
+- Confirms all seven ordinary apps expose a launcher activity while IceHome remains a HOME-only launcher.
+- Checks the compiled manifest and `classes.dex` are present and the APK ZIP archive is readable.
+- Verifies each APK signature and confirms all eight use the same per-run preview certificate.
+- Runs dependency-free regression tests for missing APKs, wrong package identities, corrupt archives and inconsistent certificates.
+
+The verifier is `build/verify_preview_apks.py`; its regression tests are `build/test_verify_preview_apks.py`. These checks validate packaging and metadata, not successful runtime behavior on a physical PC.
+
 These are installable application previews, not platform-signed privileged apps. They do not include the AOSP framework, kernel, drivers, Launcher3 integration, bootloader, or installer, and they are not an IceOS PC ISO. They are suitable for app-level UI and behavior checks on Android 10+ devices, not certification of the desktop OS.
 
 For a local preview build, install Android SDK platform 35 and build-tools 35.0.0, then run:
