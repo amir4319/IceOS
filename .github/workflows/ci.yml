@@ -143,6 +143,8 @@ jobs:
           test -f device/pc/hardware-test-matrix.json
           test -f build/validate_pc_hardware_matrix.py
           test -f build/test_remote_iso_workflow.py
+          test -f build/test_pc_iso_qemu.sh
+          test -f build/test_pc_iso_qemu_contract.py
           test -f build/build_preview_apks.sh
           test -f build/verify_preview_apks.py
           test -f build/test_verify_preview_apks.py
@@ -246,6 +248,11 @@ jobs:
           grep -q 'config_enterDesktopByDefaultOnFreeformDisplay' device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml
           grep -q 'android.software.freeform_window_management' device/iceos/x86_64/android.software.freeform_window_management.xml
           python3 -c 'import xml.etree.ElementTree as ET; ET.parse("device/iceos/x86_64/android.software.freeform_window_management.xml"); root=ET.parse("device/iceos/x86_64/overlay/frameworks/base/core/res/res/values/config.xml").getroot(); values={e.attrib.get("name"): (e.text or "").strip() for e in root}; assert values.get("config_supportsMultiWindow") == "true"; assert values.get("config_canInternalDisplayHostDesktops") == "true"; assert values.get("config_showHomeBehindDesktop") == "true"; assert values.get("config_isDesktopModeSupported") == "true"; assert values.get("config_enterDesktopByDefaultOnFreeformDisplay") == "true"; assert values.get("config_maxDesktopWindowingActiveTasks") == "8"; systemui=ET.parse("device/iceos/x86_64/overlay/frameworks/base/packages/SystemUI/res/values/config.xml").getroot(); assert any(e.attrib.get("name") == "config_enableDesktopFeatureSet" and (e.text or "").strip() == "true" for e in systemui)'
+
+      - name: Validate QEMU PC ISO boot-test tooling
+        run: |
+          bash -n build/test_pc_iso_qemu.sh
+          python3 build/test_pc_iso_qemu_contract.py
 
       - name: Test preview APK verifier
         run: python3 build/test_verify_preview_apks.py
