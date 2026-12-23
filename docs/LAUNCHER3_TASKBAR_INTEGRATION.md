@@ -42,20 +42,39 @@ This is data-contract hardening only. It does not insert IceDock packages into
 `TaskbarModelCallbacks`, construct Launcher3 `ItemInfo` instances, or alter
 the visible taskbar.
 
-## BlissOS xylobium branch source verification (2026-12-23)
+## Manifest-selected Android 17 Launcher3 source verification (2026-12-23)
 
-The current upstream Launcher3 source used by the selected BlissOS branch was inspected directly (repository `BlissRoms/platform_packages_apps_Launcher3`, branch `xylobium`):
+The IceOS source manifest `BlissOS/platform_manifest` branch `xylobium-x86`
+sets its default revision to `refs/heads/lineage-24.0` and maps
+`packages/apps/Launcher3` to `LineageOS/android_packages_apps_Launcher3`.
+The upstream branch was pinned for repeatable CI verification at commit
+`e8af433fa8f0dcfeb01d304e827dd3f5d990d5d1`.
 
-- `Android.bp` at `7afba8aa7c027eaf953d5a4024dffa1aba4adf4d` includes `quickstep/src/**/*.java` and defines `Launcher3QuickStep` with `certificate: "platform"`.
-- `TaskbarModelCallbacks.java` at `7b6d6b2923a5a597fdeb5cc09f4faf3693948820` builds the bounded hotseat array, applies `TaskbarRecentAppsController.updateHotseatItemInfos`, and commits through `TaskbarView.updateItems` on the taskbar UI thread.
-- The staging helper's provider client is therefore compiled by the selected Quickstep source glob and its signature permission certificate matches the upstream app target. This confirms build inclusion and signing compatibility at source level only; it does not prove that IceDock pins are rendered by the taskbar.
-- The existing model callback still needs a branch-specific integration patch that converts pins into Launcher3 `ItemInfo` objects and merges them without disturbing predictions, recents, drag/drop, profiles, or display lifecycle. No such patch is claimed yet.
+The pinned source confirms:
+
+- `Android.bp` includes `quickstep/src/**/*.java` in
+  `Launcher3QuickStepLib` and defines the `Launcher3QuickStep` app target.
+- `TaskbarModelCallbacks` contains the exact field, initialization, hotseat
+  loop, model-map iteration, taskbar-size, and close-on-destroy APIs used by
+  the guarded patcher.
+- `TaskbarActivityContext.getTaskbarSpecsEvaluator()` and
+  `TaskbarSpecsEvaluator.getMaxPinnableCount()` are available in this branch.
+- `ItemInfo.getTargetPackage()`, `AppInfo(Context, LauncherActivityInfo,
+  UserHandle)`, `AppInfo.makeWorkspaceItem(Context)`, and the
+  `IconCache.getTitleAndIcon` activity lookup API are present.
+
+CI now performs a sparse checkout of that exact upstream Launcher3 commit,
+applies the real IceDock integration script to the checked-out source,
+validates the manifest permission and platform certificate configuration,
+and reapplies the patch to confirm idempotence. This verifies patch compatibility
+with the selected upstream source layout and APIs at source level. It does not
+replace a full Soong/Quickstep compile or runtime test on a booted image.
 
 ## Native workspace-item conversion (2026-12-23)
 
 Added `IceDockWorkspaceItemFactory` against the current BlissOS xylobium Launcher3 API. The upstream `AppInfo.java` source exposes `AppInfo(Context, LauncherActivityInfo, UserHandle)` and `makeWorkspaceItem(Context)`; `ItemInfo.java` exposes the hotseat container, screen ID, rank, and cell coordinates used by the taskbar model. The factory converts already-resolved activities into immutable, ordered `WorkspaceItemInfo` entries, sets hotseat metadata, enforces a maximum count, and skips activities that disappear or belong to a different user.
 
-The staging helper and fixture test include this factory. It is now invoked by the lifecycle-owned `IceDockTaskbarPinController`, which resolves the current taskbar user and creates native items on Launcher3's model executor. The guarded `TaskbarModelCallbacks` patch owns and closes the observer with the taskbar context, then merges items into free hotseat slots before predictions. Existing persisted hotseat entries are checked by package name so an app already pinned in Launcher3 is not added a second time. Full upstream compilation and runtime validation remain outstanding.
+The staging helper and fixture test include this factory. It is now invoked by the lifecycle-owned `IceDockTaskbarPinController`, which resolves the current taskbar user and creates native items on Launcher3's model executor. The guarded `TaskbarModelCallbacks` patch owns and closes the observer with the taskbar context, then merges items into free hotseat slots before predictions. Existing persisted hotseat entries and the predicted-app list are checked by package and Android user/profile, preventing duplicate icons without consuming the prediction slot. Full upstream Soong compilation and runtime validation remain outstanding.
 
 ## Native icon and label binding (2026-12-23)
 
@@ -136,7 +155,7 @@ Review the exact branch's Launcher3 Android.bp source glob, taskbar manager, tas
 The client source is now at `platform/launcher3/IceDockRepository.java`. Run `build/integrate_launcher3_dock_client.sh` to verify the Android 17 Quickstep Soong source glob and manifest, stage the client under `packages/apps/Launcher3/quickstep/src/com/android/launcher3/iceos/`, and add the read permission. The helper refuses unknown layouts and conflicting existing files; its fixture test checks idempotence and safe rejection. The unified `build/build_aosp_x86_64.sh` pipeline now runs this guarded helper automatically after staging. The helper now explicitly sets `certificate: "platform"` on the `Launcher3QuickStep` app target, matching IceDock's platform certificate, and rejects a conflicting pre-existing certificate before modifying the manifest or staging files. Its fixture test covers the insertion, idempotence, and conflict-rejection paths. The final product build must still verify the generated APK signing certificates.
 
 ### Stage 3 — adapt the existing taskbar
-The guarded patcher now targets the inspected BlissOS xylobium `TaskbarModelCallbacks` anchors. It starts and closes the per-taskbar controller, binds native workspace items into free hotseat slots, skips duplicates already in the persisted hotseat, and leaves Launcher3 predictions and recent-task processing in place. The fixture verifies safe rejection, idempotence, and compilation of the patched callback against narrow API stubs.
+The guarded patcher now targets the manifest-selected LineageOS `lineage-24.0` `TaskbarModelCallbacks` anchors. CI applies it to the pinned upstream commit and verifies idempotence. It starts and closes the per-taskbar controller, binds native workspace items into free hotseat slots, skips duplicates already in the persisted hotseat, and leaves Launcher3 predictions and recent-task processing in place. The fixture verifies safe rejection, idempotence, and compilation of the patched callback against narrow API stubs.
 
 ### Stage 4 — build and validate
 Build the Launcher3 Quickstep target in the full AOSP tree, then boot the generic x86_64 development image. Test pin changes, missing apps, app launch, recent/running task display, desktop entry/exit, display add/remove, and narrow-screen overflow. Only after these tests may the integration be called complete.
@@ -162,7 +181,7 @@ regression test is invoked exactly once through the workflow source.
 
 ## Current limitations
 
-- The guarded source patch targets the verified BlissOS xylobium `TaskbarModelCallbacks` anchors and is covered by a synthetic fixture. It has not yet been applied to a complete synced BlissOS checkout in this environment.
+- CI applies the guarded source patch to a sparse checkout of the exact manifest-selected upstream Launcher3 commit. It has not yet been applied to a complete synced BlissOS checkout in this environment.
 - CI compiles the IceDock Launcher3 bridge and the patched callback fixture against Android SDK APIs plus narrow Launcher3 stubs. It does not compile the complete Launcher3 Quickstep module against the full Android source tree.
 - IceDock entries are merged into free hotseat slots for rendering. They are not yet integrated with Launcher3's persisted pin database, drag-and-drop persistence, or full popup/long-press model bookkeeping.
 - No full AOSP checkout, full system image, bootable ISO, or physical PC boot validation has been completed.
