@@ -137,7 +137,7 @@ regression test is invoked exactly once through the workflow source.
 
 ## Current limitations
 
-- No full AOSP checkout is available in this environment.
-- No Launcher3 source patch has yet been applied to a real Android 17 tree in this environment; the helper will stage the client when the full build is run on a compatible checkout.
-- The current standalone IceDock activity remains a pin editor, not the persistent system taskbar.
-- No IceOS image or bootable ISO has been produced yet.
+- The guarded source patch now targets the verified BlissOS xylobium `TaskbarModelCallbacks` anchors and is covered by a synthetic fixture. It has not yet been applied to a complete synced BlissOS checkout in this environment.
+- CI validates source staging, patch anchors, coordinate assignment, idempotence, and rejection of unsupported layouts. It does not compile the patched Launcher3 Quickstep module against the complete Android source tree.
+- IceDock entries are merged into free hotseat slots for rendering. They are not yet integrated with Launcher3's persisted pin database, drag-and-drop persistence, or full popup/long-press model bookkeeping.
+- No full AOSP checkout, full system image, bootable ISO, or physical PC boot validation has been completed.
