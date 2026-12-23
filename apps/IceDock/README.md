@@ -20,4 +20,5 @@ The current implementation is a standalone activity. It is not a persistent syst
 - `DockStateProvider` exposes the ordered pinned package list at `content://com.iceos.dock.provider/pins`.
 - The provider is read-only and requires the signature-level permission `com.iceos.permission.READ_DOCK_STATE`; the intended future SystemUI consumer must be signed with the same platform certificate.
 - Rows contain only `package_name` and `position`. The provider does not expose app data, launch arbitrary activities, or accept writes.
+- Query cursors register the pins URI for change notifications; the IceDock activity notifies observers whenever the pinned list changes, so a SystemUI host can refresh without polling.
 - This is a data bridge only. It does not create a persistent taskbar or provide running-task control; those remain platform-side AOSP work.
