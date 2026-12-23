@@ -43,6 +43,14 @@ if [[ -z "$OUTPUT" ]]; then OUTPUT="$(pwd)/IceOS-Experimental-x86_64.iso"; fi
 mkdir -p "$(dirname "$OUTPUT")"
 OUTPUT="$(cd "$(dirname "$OUTPUT")" && pwd)/$(basename "$OUTPUT")"
 [[ "$BASE_ISO" != "$OUTPUT" ]] || { echo "ERROR: output must not overwrite the base ISO." >&2; exit 2; }
+# The mapped payload must not contain either input ISO or the output/staging
+# directory; otherwise xorriso could recursively include large or changing files.
+case "$BASE_ISO/" in
+  "$PAYLOAD_DIR/"*) echo "ERROR: base ISO must be outside the payload directory." >&2; exit 2 ;;
+esac
+case "$OUTPUT/" in
+  "$PAYLOAD_DIR/"*) echo "ERROR: output must be outside the payload directory." >&2; exit 2 ;;
+esac
 [[ ! -e "$OUTPUT" ]] || { echo "ERROR: refusing to overwrite existing output: $OUTPUT" >&2; exit 2; }
 
 bash "$SCRIPT_DIR/validate_pc_iso.sh" "$BASE_ISO"
