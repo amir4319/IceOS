@@ -46,6 +46,7 @@ public final class DockStateProvider extends ContentProvider {
 
         MatrixCursor cursor = new MatrixCursor(
                 new String[] { COLUMN_PACKAGE, COLUMN_POSITION });
+        cursor.setNotificationUri(getContext().getContentResolver(), PINS_URI);
         int position = 0;
         for (String packageName : packages) {
             cursor.addRow(new Object[] { packageName, position++ });
