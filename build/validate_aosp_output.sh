@@ -20,8 +20,8 @@ if [[ ! -d "$PRODUCT_DIR" ]]; then
 fi
 
 SYSTEM_IMAGE="$PRODUCT_DIR/system.img"
-if [[ ! -s "$SYSTEM_IMAGE" ]]; then
-  echo "ERROR: system.img is missing or empty in: $PRODUCT_DIR" >&2
+if [[ -L "$SYSTEM_IMAGE" || ! -f "$SYSTEM_IMAGE" || ! -s "$SYSTEM_IMAGE" ]]; then
+  echo "ERROR: system.img must be a non-empty regular file, not a symlink: $SYSTEM_IMAGE" >&2
   exit 1
 fi
 
