@@ -25,23 +25,54 @@ jobs:
           free -h
           df -h "$RUNNER_TEMP"
 
-      - name: Download Android 17 PC ISO
+      - name: Download and validate Android 17 PC ISO
         shell: bash
         run: |
           set -Eeuo pipefail
-          URL="https://sourceforge.net/projects/capivaos/files/android-17/lineage-pc-combined-20261222-1705.iso/download"
-          OUT="$RUNNER_TEMP/lineage-pc-combined-20261222-1705.iso"
-          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 \
-            --user-agent "Mozilla/5.0 IceOS-ISO-fetch/1.0" \
-            --output "$OUT" "$URL"
-          test -s "$OUT"
-          SIZE="$(stat -c '%s' "$OUT")"
-          echo "Downloaded bytes: $SIZE"
-          file "$OUT"
-          sha256sum "$OUT" | tee "$RUNNER_TEMP/iso-sha256.txt"
-          printf 'bytes=%s\n' "$SIZE" > "$RUNNER_TEMP/iso-report.txt"
+          NAME="lineage-pc-combined-20261222-1705.iso"
+          OUT="$RUNNER_TEMP/$NAME"
+          TMP="$RUNNER_TEMP/download.tmp"
+          URLS=(
+            "https://downloads.sourceforge.net/project/capivaos/android-17/$NAME"
+            "https://master.dl.sourceforge.net/project/capivaos/android-17/$NAME"
+            "https://sourceforge.net/projects/capivaos/files/android-17/$NAME/download?use_mirror=master"
+            "https://download.capivapp.com.br/ISO/lineageos-pc-latest.iso"
+          )
+          VALID=0
+          for URL in "${URLS[@]}"; do
+            echo "::group::Trying $URL"
+            rm -f "$TMP"
+            if curl --fail --location --retry 2 --retry-all-errors --connect-timeout 30 \
+              --max-time 5400 --user-agent "Mozilla/5.0 IceOS-ISO-fetch/1.1" \
+              --output "$TMP" "$URL"; then
+              SIZE="$(stat -c '%s' "$TMP")"
+              echo "Received bytes: $SIZE"
+              file "$TMP"
+              if [ "$SIZE" -ge 1073741824 ]; then
+                MAGIC="$(od -An -tc -j 32769 -N 5 "$TMP" | tr -d ' \n')"
+                echo "ISO9660 signature at sector 16: '$MAGIC'"
+                if [ "$MAGIC" = "CD001" ]; then
+                  mv "$TMP" "$OUT"
+                  printf 'source=%s\nbytes=%s\n' "$URL" "$SIZE" > "$RUNNER_TEMP/iso-report.txt"
+                  sha256sum "$OUT" | tee "$RUNNER_TEMP/iso-sha256.txt"
+                  VALID=1
+                  echo "::endgroup::"
+                  break
+                fi
+              fi
+              echo "Rejected: response is not a validated ISO image."
+            else
+              echo "Download failed from this endpoint."
+            fi
+            echo "::endgroup::"
+          done
+          if [ "$VALID" -ne 1 ]; then
+            echo "No endpoint returned a valid ISO image." | tee "$RUNNER_TEMP/iso-report.txt"
+            exit 1
+          fi
 
-      - name: Inspect ISO structure
+      - name: Inspect validated ISO
+        if: success()
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -49,9 +80,9 @@ jobs:
           sudo apt-get install -y xorriso
           ISO="$RUNNER_TEMP/lineage-pc-combined-20261222-1705.iso"
           xorriso -indev "$ISO" -toc 2>&1 | tee "$RUNNER_TEMP/iso-toc.txt"
-          xorriso -indev "$ISO" -find / -maxdepth 2 -type f -print 2>&1 | head -n 160 | tee "$RUNNER_TEMP/iso-files.txt"
+          xorriso -indev "$ISO" -report_el_torito plain 2>&1 | tee "$RUNNER_TEMP/iso-boot.txt"
 
-      - name: Upload inspection report only
+      - name: Upload inspection reports only
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -60,6 +91,6 @@ jobs:
             ${{ runner.temp }}/iso-report.txt
             ${{ runner.temp }}/iso-sha256.txt
             ${{ runner.temp }}/iso-toc.txt
-            ${{ runner.temp }}/iso-files.txt
+            ${{ runner.temp }}/iso-boot.txt
           if-no-files-found: ignore
           retention-days: 3
