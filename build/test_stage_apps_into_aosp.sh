@@ -13,8 +13,16 @@ if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/not-aosp" >/dev/
   exit 1
 fi
 
+# An initialized but emulator-only AOSP tree must be rejected.
+mkdir -p "$TMP/aosp-no-pc/build"
+: > "$TMP/aosp-no-pc/build/envsetup.sh"
+if bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$TMP/aosp-no-pc" >/dev/null 2>&1; then
+  echo "Staging unexpectedly accepted an emulator-only AOSP tree." >&2
+  exit 1
+fi
+
 mkdir -p "$TMP/aosp/build" "$TMP/aosp/device/generic/x86_64_tablet"
- : > "$TMP/aosp/build/envsetup.sh"
+: > "$TMP/aosp/build/envsetup.sh"
 : > "$TMP/aosp/device/generic/x86_64_tablet/bliss_x86_64_tablet.mk"
 : > "$TMP/aosp/device/generic/x86_64_tablet/BoardConfig.mk"
 printf '%s\n' 'upstream sentinel: must remain unchanged' > "$TMP/aosp/device/UPSTREAM_SENTINEL"
@@ -55,6 +63,7 @@ for module in IceHome IceExplorer IceSettings IceDock IceControlCenter IceNotes 
   grep -q "    $module" "$TMP/aosp/vendor/iceos/products/iceos_apps.mk"
 done
 grep -q 'PRODUCT_NAME := iceos_x86_64' "$TMP/aosp/device/iceos/x86_64/iceos_x86_64.mk"
+grep -q 'device/generic/x86_64_tablet/bliss_x86_64_tablet.mk' "$TMP/aosp/device/iceos/x86_64/iceos_x86_64.mk"
 grep -q 'upstream sentinel: must remain unchanged' "$TMP/aosp/device/UPSTREAM_SENTINEL"
 
 echo "IceOS AOSP staging integration test passed."
