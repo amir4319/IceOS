@@ -46,7 +46,9 @@ public class MainActivity extends Activity {
 
     private void open(String label, String action) {
         try {
-            Intent intent = new Intent(action);
+            Intent intent = "iceos-updater".equals(action)
+                    ? new Intent().setClassName("com.iceos.updater", "com.iceos.updater.MainActivity")
+                    : new Intent(action);
             if (intent.resolveActivity(getPackageManager()) == null) {
                 Toast.makeText(this, label + " در این نسخه در دسترس نیست.", Toast.LENGTH_SHORT).show();
                 return;
@@ -157,6 +159,8 @@ public class MainActivity extends Activity {
                 "صدا و خروجی صوتی", Settings.ACTION_SOUND_SETTINGS);
         addCard(grid, "▤", "باتری",
                 "مصرف انرژی دستگاه", Intent.ACTION_POWER_USAGE_SUMMARY);
+        addCard(grid, "↻", "به‌روزرسانی IceOS",
+                "انتخاب و بررسی بستهٔ به‌روزرسانی", "iceos-updater");
         addCard(grid, "⚙", "تنظیمات اصلی",
                 "همه تنظیمات اندروید", Settings.ACTION_SETTINGS);
 
