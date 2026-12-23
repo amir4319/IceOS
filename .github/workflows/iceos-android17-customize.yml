@@ -51,6 +51,7 @@ jobs:
           test -s "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
           while IFS= read -r cfg; do
             grep -Iq . "$cfg" || continue
+            chmod u+w "$cfg"
             sed -i -E 's/LineageOS/IceOS/g; s/LINEAGE_PC/ICEOS_PC/g; s/lineage-pc/IceOS-PC/g' "$cfg"
           done < "$RUNNER_TEMP/iceos-patch/boot-config-files.txt"
           xorriso_args=(-indev "$RUNNER_TEMP/android17-base.iso" -outdev "$RUNNER_TEMP/IceOS-Android17-PC.iso" -boot_image any replay -volid ICEOS_PC)
