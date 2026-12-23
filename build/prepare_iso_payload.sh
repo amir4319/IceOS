@@ -34,24 +34,36 @@ done
 mapfile -d '' APKS < <(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print0 | sort -z)
 (("${#APKS[@]}" > 0)) || { echo "ERROR: no APK files found in $APK_DIR" >&2; exit 1; }
 
+mkdir -p "$OUTPUT_DIR"
+OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
+if find "$OUTPUT_DIR" -mindepth 1 -maxdepth 1 -print -quit | grep -q .; then
+  echo "ERROR: output directory must be empty; refusing to overwrite existing files." >&2
+  exit 1
+fi
+
 command -v aapt >/dev/null 2>&1 || { echo "ERROR: Android aapt is required on PATH." >&2; exit 1; }
 if (( ALLOW_UNSIGNED == 0 )); then
   command -v apksigner >/dev/null 2>&1 || { echo "ERROR: apksigner is required; use --allow-unsigned only for local development." >&2; exit 1; }
 fi
 
-mkdir -p "$OUTPUT_DIR/APKS"
-OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
+mkdir "$OUTPUT_DIR/APKS"
 APK_DIR="$(cd "$APK_DIR" && pwd)"
 MANIFEST="$OUTPUT_DIR/iceos-apks.tsv"
 : > "$MANIFEST"
 printf 'file\tpackage\tsha256\tsignature\n' >> "$MANIFEST"
 
+declare -A SEEN_PACKAGES=()
 for apk in "${APKS[@]}"; do
   filename="$(basename "$apk")"
   [[ "$filename" =~ ^[A-Za-z0-9._-]+\.apk$ ]] || { echo "ERROR: unsafe APK filename: $filename" >&2; exit 1; }
   badging="$(aapt dump badging "$apk" 2>/dev/null)" || { echo "ERROR: aapt cannot read APK: $filename" >&2; exit 1; }
   package="$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<<"$badging" | head -n1)"
   [[ "$package" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$ ]] || { echo "ERROR: invalid or missing package name in $filename" >&2; exit 1; }
+  if [[ -n "${SEEN_PACKAGES[$package]:-}" ]]; then
+    echo "ERROR: duplicate Android package name '$package' in $filename and ${SEEN_PACKAGES[$package]}." >&2
+    exit 1
+  fi
+  SEEN_PACKAGES["$package"]="$filename"
   signature="unsigned-development"
   if (( ALLOW_UNSIGNED == 0 )); then
     apksigner verify --verbose "$apk" >/dev/null 2>&1 || { echo "ERROR: APK signature verification failed: $filename" >&2; exit 1; }
