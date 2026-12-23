@@ -50,5 +50,14 @@ mkdir -p "$TMP/duplicates"; : > "$TMP/input/duplicate.apk"
 if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/input" --output-dir "$TMP/duplicates" >/dev/null 2>&1; then
   echo "ERROR: duplicate package names were accepted." >&2; exit 1
 fi
+[[ -d "$TMP/duplicates" ]] && [[ -z "$(find "$TMP/duplicates" -mindepth 1 -print -quit)" ]]
+[[ -z "$(find "$TMP" -maxdepth 1 -name '.duplicates.iceos.*' -print -quit)" ]]
+
+mkdir -p "$TMP/unsigned-input"
+printf 'synthetic-development-apk\n' > "$TMP/unsigned-input/notes.apk"
+PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/unsigned-input" --output-dir "$TMP/unsigned-output" --allow-unsigned
+grep -q 
+^notes.apk\tcom.iceos.notes\t[0-9a-f]\\{64\\}\tunsigned-development
+ "$TMP/unsigned-output/iceos-apks.tsv"
 
 echo "ISO APK payload argument and packaging tests passed."
