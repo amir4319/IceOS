@@ -13,6 +13,7 @@ mkdir -p "$STUBS/com/android/launcher3/icons/cache" \
   "$STUBS/com/android/launcher3/icons" \
   "$STUBS/com/android/launcher3/model/data" \
   "$STUBS/com/android/launcher3/util" \
+  "$STUBS/com/android/launcher3/taskbar" \
   "$OUT"
 
 cat > "$STUBS/com/android/launcher3/LauncherSettings.java" <<'JAVA'
