@@ -91,6 +91,7 @@ done
 
 bash "$SCRIPT_DIR/prepare_aaropa_branding.sh" "$AAROPA_MK"
 bash "$SCRIPT_DIR/stage_apps_into_aosp.sh" --aosp-root "$WORKSPACE"
+bash "$SCRIPT_DIR/integrate_systemui_startable.sh" --aosp-root "$WORKSPACE"
 bash "$SCRIPT_DIR/integrate_launcher3_dock_client.sh" --aosp-root "$WORKSPACE"
 
 echo "Building IceOS PC ISO (profile=$PROFILE, jobs=$JOBS, iceos_x86_64-userdebug, iso_img)."
