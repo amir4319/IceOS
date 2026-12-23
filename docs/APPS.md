@@ -7,7 +7,7 @@ This registry tracks source prototypes in the repository. Presence in this list 
 | IceHome | Launcher-style home screen, clock, tiles, dock-like row, installed-app drawer, persistent two/three-column layout, four saved wallpaper palettes, Ctrl+Alt keyboard shortcuts including Ctrl+Alt+W for IceWindow, long-press launch menu with adjacent-window request | Desktop window management, app icon grid with drag/drop, settings-backed customization |
 | IceExplorer | User-selected folder and file access through Storage Access Framework | Copy/move, search, tabs, thumbnails |
 | IceSettings | Settings dashboard linking to Android settings pages | IceOS-specific settings and hardware integration |
-| IceDock | Configurable app shortcut bar, installed-app picker, persistent pinned shortcuts, launch and confirmed unpin actions | Persistent system overlay/taskbar service, running-app indicators, drag/drop, autohide |
+| IceDock | Configurable app shortcut bar, installed-app picker, persistent pinned shortcuts, launch/unpin actions, read-only signature-protected DockStateProvider for ordered pin state | Persistent SystemUI taskbar, running-app indicators, task actions, drag/drop, autohide |
 | IceControlCenter | Quick links to Android connectivity, display, sound, and battery settings | Direct system toggles and privileged system-service integration |
 | IceNotes | Touch/stylus sketch canvas, pressure-aware strokes, line/rectangle/ellipse tools, undo/redo, PNG export | Editable note format, multipage, shape snapping, PDF annotation |
 | IcePDF | PDF open/render/page navigation, per-page in-memory annotation and undo state, pen/line/rectangle/ellipse markup, undo/redo, annotated-page PNG export | Write annotations back into a PDF, persistent annotation storage across app restarts, text and shape tools |
@@ -22,7 +22,7 @@ The IceWindow platform-integration roadmap and current boundaries are documented
 - This SDK compilation is not an AOSP Soong build; the modules still have not been built inside an AOSP source tree.
 - A registered `iceos_x86_64-userdebug` development product now inherits AOSP's generic x86_64 emulator product and includes the staged app package list plus the AOSP freeform/desktop-windowing overlay.
 - This is not a T530 hardware product and does not imply bare-metal PC support.
-- None of these modules has yet been built, installed, or tested on the ThinkPad T530.
+- None of these modules has yet been built, installed, or tested on the ThinkPad T530.\n- IceDock now exposes a read-only pin-state provider for a future platform SystemUI consumer; it is not itself a taskbar.
 - `bash build/stage_apps_into_aosp.sh --aosp-root PATH` stages the current app modules under `vendor/iceos/apps`, copies the x86_64 product including its desktop resource overlay, and generates `vendor/iceos/products/iceos_apps.mk`.
 - Include that generated makefile from a real IceOS product makefile before compiling. The helper does not modify upstream AOSP product files; the IceOS product's own `device.mk` declares its overlay and freeform feature.
 
