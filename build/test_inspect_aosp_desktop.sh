@@ -46,7 +46,7 @@ cat > "$AOSP/packages/apps/Launcher3/quickstep/dagger/QuickstepBindings.java" <<
   @Provides TaskbarModelCallbacksFactory provideFactory() { return new TaskbarModelCallbacksFactory(); }
 }
 JAVA
-cat > "$AOSP/packages/apps/Launcher3/src/com/android/launcher3/dagger/LauncherAppComponent.java" <<'JAVA'
+cat > "$AOSP/packages/apps/Launcher3/quickstep/dagger/LauncherAppComponent.java" <<'JAVA'
 @Component interface LauncherAppComponent { TaskbarModelCallbacksFactory taskbarModelCallbacksFactory(); }
 JAVA
 printf '%s\n' 'class DisplayModel {}' > "$AOSP/packages/apps/Launcher3/quickstep/src/com/android/quickstep/DisplayModel.kt"
