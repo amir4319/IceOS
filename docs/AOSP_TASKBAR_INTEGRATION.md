@@ -39,6 +39,10 @@ reloadPinnedPackages(); // initial state; do not wait for the first notification
 
 `reloadPinnedPackages()` should query the URI, read `package_name` and `position`, close the returned Cursor in a `finally` block or try-with-resources, and rebuild the pinned section on the UI thread. Unregister the observer when the host is destroyed. The provider's query cursor also carries the notification URI. This contract is deliberately limited to pinned shortcuts; running-task state and task operations must come from the selected AOSP Shell/TaskOrganizer implementation.
 
+## SystemUI pin-state client scaffold
+
+`platform/systemui/IceDockRepository.java` is a public-API-only SystemUI-side reader for the signature-protected provider. It registers a `ContentObserver`, reads the ordered package list off the main thread, closes its cursor, delivers immutable results on the main thread, and unregisters/shuts down on close. It intentionally does not implement task actions or depend on unverified Shell internals. CI compiles this source against the Android SDK; it is not yet wired into AOSP SystemUI.
+
 ## Read-only source inspection
 
 After initializing or synchronizing the selected AOSP checkout, run `bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output desktop-integration-report.md` from the IceOS repository. The helper inventories actual SystemUI, Shell, task-organizer, desktop-mode, and framework configuration source locations in that checkout. It is read-only and does not infer a supported API solely from a matching symbol. Review the report and the surrounding branch source before implementing a platform patch.
