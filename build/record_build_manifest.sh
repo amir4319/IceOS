@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 ROOT="${AOSP_WORKSPACE:-$HOME/iceos-aosp}"
-OUT="${1:-$ROOT/out/target/product/generic_x86_64}"
+OUT="${1:-$ROOT/out/target/product/x86_64_tablet}"
 REPORT="${ICEOS_BUILD_REPORT:-$ROOT/iceos-build-report.txt}"
 
 if [[ ! -d "$ROOT/.repo" ]]; then
@@ -12,7 +12,7 @@ fi
 
 mkdir -p "$(dirname "$REPORT")"
 {
-  echo "IceOS AOSP Build Report"
+  echo "IceOS generic x86_64 PC Build Report"
   echo "Generated (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "Workspace: $ROOT"
   echo "Product output: $OUT"
@@ -30,7 +30,7 @@ mkdir -p "$(dirname "$REPORT")"
     echo "Product output directory not found."
   fi
   echo
-  echo "LIMITATION: This report does not certify emulator boot, PC boot, or T530 compatibility."
+  echo "LIMITATION: This report records build artifacts only; it does not certify PC hardware compatibility or live boot."
 } > "$REPORT"
 
 echo "Build report written to: $REPORT"
