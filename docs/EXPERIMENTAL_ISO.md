@@ -4,7 +4,7 @@ This route is a constrained alternative to compiling all of AOSP. It takes an ex
 
 ## Create a derivative ISO
 
-Install `xorriso` and `file` on a Linux host, then run:
+Install `xorriso`, `file`, and `realpath` on a Linux host, then run:
 
 ```bash
 mkdir -p iceos-payload
@@ -15,7 +15,7 @@ bash build/build_experimental_iso.sh \
   --output IceOS-Experimental-x86_64.iso
 ```
 
-The script refuses to overwrite the input or an existing output. It first checks that the base ISO is ISO9660 and has BIOS and UEFI El Torito entries, adds the payload under `/ICEOS`, asks xorriso to replay the recognized boot setup, and validates the resulting ISO structure again. It builds into a temporary directory on the output filesystem and publishes the image only after validation succeeds; failed builds leave no final ISO, and publication refuses to replace a destination created concurrently. The replay operation is deliberately performed after the file mapping; xorriso documents this ordering for preserving boot-image references. See the [xorriso manual](https://manpages.debian.org/unstable/xorriso/xorriso.1.en.html).
+The script resolves input and output-parent paths to their physical locations before checking containment, refuses symbolic links anywhere inside the mapped payload, and refuses to overwrite the input or an existing output. It first checks that the base ISO is ISO9660 and has BIOS and UEFI El Torito entries, adds the payload under `/ICEOS`, asks xorriso to replay the recognized boot setup, and validates the resulting ISO structure again. It builds into a temporary directory on the output filesystem and publishes the image only after validation succeeds; failed builds leave no final ISO, and publication refuses to replace a destination created concurrently. The replay operation is deliberately performed after the file mapping; xorriso documents this ordering for preserving boot-image references. See the [xorriso manual](https://manpages.debian.org/unstable/xorriso/xorriso.1.en.html).
 
 ## Important limitations
 
