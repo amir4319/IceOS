@@ -11,7 +11,7 @@ For the Android 17 baseline, IceOS should extend the existing Launcher3 Quickste
 - `packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar/TaskbarDesktopModeController.kt`
 - `packages/apps/Launcher3/quickstep/src/com/android/quickstep/DisplayModel.kt`
 
-The branch source and its tests are authoritative. These paths are candidate integration points, not proof that a particular private method or constructor is stable.
+The branch source and its tests are authoritative. The exact Android 17 release Soong file confirms `quickstep/src/**/*.java` is included in `Launcher3QuickStepLib`; the guarded helper checks that source glob and target module before staging. These paths are candidate integration points, not proof that a particular private method or constructor is stable.
 
 ## Why this replaces the first design
 
@@ -43,7 +43,7 @@ bash build/inspect_aosp_desktop.sh --aosp-root ~/iceos-aosp --output launcher3-d
 Review the exact branch's Launcher3 Android.bp source glob, taskbar manager, taskbar view/hotseat, pin storage, recents controller, and display lifecycle.
 
 ### Stage 2 — stage the client
-Add an IceOS Launcher3-side repository under `packages/apps/Launcher3/quickstep/src/com/android/launcher3/iceos/`. A guarded helper must verify the expected source tree and refuse to overwrite unrelated files. It may add the read permission only after confirming the correct Quickstep manifest and signing path.
+The client source is now at `platform/launcher3/IceDockRepository.java`. Run `build/integrate_launcher3_dock_client.sh` to verify the Android 17 Quickstep Soong source glob and manifest, stage the client under `packages/apps/Launcher3/quickstep/src/com/android/launcher3/iceos/`, and add the read permission. The helper refuses unknown layouts and conflicting existing files; its fixture test checks idempotence and safe rejection. The target product's signing compatibility still must be verified.
 
 ### Stage 3 — adapt the existing taskbar
 Patch the exact Android 17 Launcher3 taskbar model/view to render the IceDock package order. Keep the patch minimal and branch-specific. Do not invent a generic hook or modify a source file until its actual contents have been inspected.
