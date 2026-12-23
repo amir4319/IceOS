@@ -8,7 +8,7 @@ This registry tracks source prototypes in the repository. Presence in this list 
 | IceExplorer | User-selected folder and file access through Storage Access Framework, current-folder name search, copy/move-to-current-folder | Recursive search, move, tabs, thumbnails |
 | IceSettings | Settings dashboard linking to Android settings pages | IceOS-specific settings and hardware integration |
 | IceDock | Configurable app shortcut bar, installed-app picker, persistent pinned shortcuts, launch/unpin actions, read-only signature-protected DockStateProvider for ordered pin state | Persistent SystemUI taskbar, running-app indicators, task actions, drag/drop, autohide |
-| IceControlCenter | Quick links to Android connectivity, display, sound, and battery settings | Direct system toggles and privileged system-service integration |
+| IceControlCenter | Dark adaptive dashboard with two-column shortcut cards for network, Wi-Fi, Bluetooth, display, sound, battery and system settings; handles unavailable settings destinations without crashing | Direct system toggles and privileged system-service integration |
 | IceNotes | Touch/stylus sketch canvas, pressure-aware strokes, line/rectangle/ellipse tools, undo/redo, PNG export | Editable note format, multipage, shape snapping, PDF annotation |
 | IcePDF | PDF open/render/page navigation, per-page annotation and undo state persisted per document, pen/line/rectangle/ellipse markup, undo/redo, annotated-page PNG export, full multipage flattened PDF export | Editable/vector-preserving PDF modification, text annotations, configurable pen colors/widths, eraser, editable/vector-preserving PDF modification |
 | IceWindow | Installed-app discovery, normal launch and Android adjacent-window launch requests | Privileged floating-window manager, taskbar integration, guaranteed split-screen placement; these require platform WindowManager integration |
@@ -34,7 +34,7 @@ Before upload, CI now independently inspects every APK with Android build-tools:
 - Verifies each APK signature and confirms all eight use the same per-run preview certificate.
 - Runs dependency-free regression tests for missing APKs, wrong package identities, corrupt archives and inconsistent certificates.
 
-The verifier is `build/verify_preview_apks.py`; its regression tests are `build/test_verify_preview_apks.py`. These checks validate packaging and metadata, not successful runtime behavior on a physical PC.
+The verifier is `build/verify_preview_apks.py`; its regression tests are `build/test_verify_preview_apks.py`. IceControl Center also has a source-level behavior contract test at `build/test_control_center_contract.py`. These checks validate packaging and declared behavior, not successful runtime behavior on a physical PC.
 
 These are installable application previews, not platform-signed privileged apps. They do not include the AOSP framework, kernel, drivers, Launcher3 integration, bootloader, or installer, and they are not an IceOS PC ISO. They are suitable for app-level UI and behavior checks on Android 10+ devices, not certification of the desktop OS.
 
@@ -51,7 +51,7 @@ bash build/build_preview_apks.sh --output ./iceos-preview-apks
 - This SDK compilation is not an AOSP Soong build; the modules still have not been built inside an AOSP source tree.
 - A registered `iceos_x86_64-userdebug` development product now inherits AOSP's generic x86_64 emulator product and includes the staged app package list plus the AOSP freeform/desktop-windowing overlay.
 - This is not a T530 hardware product and does not imply bare-metal PC support.
-- None of these modules has yet been built, installed, or tested on the ThinkPad T530.\n- IceDock now exposes a read-only pin-state provider for a future platform SystemUI consumer; it is not itself a taskbar.
+- None of these modules has yet been installed and runtime-tested on a broad physical-PC hardware matrix.\n- IceDock now exposes a read-only pin-state provider for a future platform SystemUI consumer; it is not itself a taskbar.
 - `bash build/stage_apps_into_aosp.sh --aosp-root PATH` stages the current app modules under `vendor/iceos/apps`, copies the x86_64 product including its desktop resource overlay, and generates `vendor/iceos/products/iceos_apps.mk`.
 - Include that generated makefile from a real IceOS product makefile before compiling. The helper does not modify upstream AOSP product files; the IceOS product's own `device.mk` declares its overlay and freeform feature.
 
