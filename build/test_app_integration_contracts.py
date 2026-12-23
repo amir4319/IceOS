@@ -61,7 +61,7 @@ def verify_soong_signing(module: str) -> None:
 def verify_product_registration() -> None:
     staging = (ROOT / "build" / "stage_apps_into_aosp.sh").read_text(encoding="utf-8")
     app_array = re.search(r"APPS=\(([^)]*)\)", staging)
-    if not app_array or set(app_array.group(1).split()) != set(MODULES):
+    if not app_array or app_array.group(1).split() != list(MODULES):
         fail("AOSP staging list must contain exactly the eight IceOS app modules")
     if "PRODUCT_SOONG_NAMESPACES += vendor/iceos/apps" not in staging:
         fail("AOSP staging must register vendor/iceos/apps as a Soong namespace")
