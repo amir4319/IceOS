@@ -58,7 +58,24 @@ def verify_soong_signing(module: str) -> None:
         fail(f"{module}: expected platform_apis true for the AOSP build")
 
 
+def verify_product_registration() -> None:
+    staging = (ROOT / "build" / "stage_apps_into_aosp.sh").read_text(encoding="utf-8")
+    app_array = re.search(r"APPS=\\(([^)]*)\\)", staging)
+    if not app_array or set(app_array.group(1).split()) != set(MODULES):
+        fail("AOSP staging list must contain exactly the eight IceOS app modules")
+    if "PRODUCT_SOONG_NAMESPACES += vendor/iceos/apps" not in staging:
+        fail("AOSP staging must register vendor/iceos/apps as a Soong namespace")
+    if "PRODUCT_PACKAGES +=" not in staging:
+        fail("AOSP staging must add the app modules to PRODUCT_PACKAGES")
+    product = (ROOT / "device" / "iceos" / "x86_64" / "iceos_x86_64.mk").read_text(
+        encoding="utf-8"
+    )
+    if "vendor/iceos/products/iceos_apps.mk" not in product:
+        fail("IceOS product must inherit the generated app registration makefile")
+
+
 def main() -> None:
+    verify_product_registration()
     parsed: dict[str, ET.Element] = {}
     packages: set[str] = set()
 
