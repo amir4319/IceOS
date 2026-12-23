@@ -33,12 +33,21 @@ AAPT
 cat > "$TMP/bin/apksigner" <<'SIGNER'
 #!/usr/bin/env bash
 [[ "$1" == "verify" ]]
+[[ "$(basename "$3")" != "bad-signature.apk" ]]
 SIGNER
 chmod +x "$TMP/bin/aapt" "$TMP/bin/apksigner"
 printf 'synthetic-not-an-apk\n' > "$TMP/input/home.apk"
 PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/input" --output-dir "$TMP/success"
 grep -q $'^home.apk\tcom.iceos.home\t[0-9a-f]\{64\}\tverified$' "$TMP/success/iceos-apks.tsv"
 cmp "$TMP/input/home.apk" "$TMP/success/APKS/home.apk"
+
+mkdir -p "$TMP/signature-failure-input" "$TMP/signature-failure-output"
+printf 'synthetic-invalid-signature-apk\\n' > "$TMP/signature-failure-input/bad-signature.apk"
+if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/signature-failure-input" --output-dir "$TMP/signature-failure-output" >/dev/null 2>&1; then
+  echo "ERROR: APK with rejected signature was accepted." >&2; exit 1
+fi
+[[ -d "$TMP/signature-failure-output" ]] && [[ -z "$(find "$TMP/signature-failure-output" -mindepth 1 -print -quit)" ]]
+[[ -z "$(find "$TMP" -maxdepth 1 -name '.signature-failure-output.iceos.*' -print -quit)" ]]
 
 mkdir -p "$TMP/collision"; echo keep > "$TMP/collision/keep.txt"
 if PATH="$TMP/bin:$PATH" bash "$SCRIPT" --apk-dir "$TMP/input" --output-dir "$TMP/collision" >/dev/null 2>&1; then
