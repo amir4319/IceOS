@@ -46,6 +46,7 @@ jobs:
           java -cp /tmp/iceos-pin-test IceDockPinOrderTest
           javac -source 8 -target 8 -d /tmp/iceos-pin-test platform/launcher3/IceDockPinMerge.java build/tests/IceDockPinMergeTest.java
           java -cp /tmp/iceos-pin-test IceDockPinMergeTest
+          bash build/test_launcher3_dock_java_compile.sh
 
       - name: Check required project files
         run: |
@@ -127,6 +128,7 @@ jobs:
           test -f build/test_integrate_systemui_startable.sh
           test -f build/integrate_launcher3_dock_client.sh
           test -f build/test_integrate_launcher3_dock_client.sh
+          test -f build/test_launcher3_dock_java_compile.sh
           test -f docs/LAUNCHER3_TASKBAR_INTEGRATION.md
           test -f apps/IceControlCenter/Android.bp
           test -f apps/IceControlCenter/AndroidManifest.xml
@@ -292,6 +294,7 @@ jobs:
           bash -n build/test_integrate_systemui_startable.sh
           bash -n build/integrate_launcher3_dock_client.sh
           bash -n build/test_integrate_launcher3_dock_client.sh
+          bash -n build/test_launcher3_dock_java_compile.sh
           bash -n build/build_aosp_x86_64.sh
 
       - name: Validate helper command interfaces
