@@ -36,7 +36,7 @@ Future targets:
 - IceSettings: System settings
 - IceControl Center: Quick settings
 - IceNotification: Notification center
-- IceWindow: Window management
+- IceWindow: Multi-window launch controller prototype; full privileged WindowManager integration remains planned
 - IceInstaller: Graphical installer
 - IceRecovery: Recovery environment
 - IceUpdate: System updates
