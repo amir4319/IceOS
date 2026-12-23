@@ -1,6 +1,6 @@
 # IceOS System Update Architecture
 
-Status: first IceUpdater UI scaffold added; not yet a working OTA installer.
+Status: IceUpdater UI and fail-closed signed-bundle verifier added; not yet a working OTA installer.
 
 ## User-facing requirement
 
@@ -33,6 +33,24 @@ The update action is globally reachable regardless of the current desktop/app/wi
 
 Stable, Beta and Developer Preview channels are selectable in IceSettings. Each channel uses separately signed metadata and explicit version ordering. Stable is the default. Channel changes never silently downgrade the OS. A release manifest includes product, architecture, build fingerprint, version, channel, payload type, size, SHA-256, signer/key ID, minimum updater version, source-build constraints, release notes and rollback compatibility.
 
+## Signed bundle format (verifier v1)
+
+The current verifier accepts a ZIP archive containing exactly three entries:
+- `META-INF/iceos-update.json`: UTF-8 JSON, maximum 64 KiB.
+- `META-INF/iceos-update.sig`: Base64-encoded 64-byte Ed25519 signature over the exact manifest bytes.
+- `payload.bin`: the update payload whose size and SHA-256 are covered by the signed manifest.
+
+Required manifest fields:
+- `format_version`: string `"1"`.
+- `product`: exact running `Build.PRODUCT` or `Build.DEVICE`.
+- `architecture`: `"x86_64"`.
+- `payload_type`: `"full"`, `"incremental"` or `"recovery"`.
+- `source_fingerprint`: exact installed fingerprint for incremental payloads; `"*"` or exact fingerprint for full/recovery payloads.
+- `target_build_timestamp`: must be newer than the running Android build timestamp.
+- `target_version`, `channel`, `key_id`, `payload_size`, `payload_sha256`, and optional `release_notes`.
+
+The trusted public key is expected at `/system/etc/security/iceos-release-ed25519.pub`, containing Base64-encoded X.509 SubjectPublicKeyInfo DER for Ed25519. The manifest `key_id` is the lowercase/uppercase-insensitive SHA-256 hex fingerprint of those DER bytes. The private key must remain offline and must never be committed.
+
 ## Security and reliability
 
 - Verify metadata and payload cryptographically before apply; HTTPS is transport security, not package authenticity.
@@ -51,11 +69,13 @@ Stable, Beta and Developer Preview channels are selectable in IceSettings. Each 
 - Added streamed SHA-256 calculation with an 8 GiB inspection ceiling; file bytes are not loaded into memory as a whole.
 - Added `IceUpdater` to `PRODUCT_PACKAGES` in the IceOS x86_64 product.
 - Added direct IceUpdater launch entries in IceSettings, IceExplorer and IceControlCenter; the updater also declares a launcher activity.
-- The app explicitly reports that signature, product/source compatibility and installation are not yet verified. It does not write partitions, invoke update_engine, or execute bundle content.
+- Added a ZIP bundle verifier that checks a detached Ed25519 signature over the exact manifest bytes, binds the manifest key ID to the SHA-256 fingerprint of the installed trusted public key, checks product/architecture/source fingerprint/target build timestamp, and hashes the payload before reporting verification.
+- The verifier fails closed when the trusted public key is missing or malformed. The product image does not yet provision this key, so no release bundle can currently pass verification on a stock IceOS image.
+- The app stages the selected file temporarily in app-private cache, inspects it, and deletes the temporary copy. It does not write partitions, invoke update_engine, or execute bundle content.
 
 ### Not implemented / not supported yet
-- Release trust-root provisioning and cryptographic signature verification.
-- Bounded signed-manifest parsing, product/architecture/source-build/downgrade policy.
+- Provisioning the actual release public key into the product image and securely managing key rotation/revocation.
+- Build-time Soong compile and runtime verification tests against valid, invalid, tampered, wrong-product, wrong-architecture, stale-source and downgrade test bundles.
 - Privileged updater service, policy/permission integration and progress IPC.
 - update_engine or recovery backend for the actual PC partition layout.
 - Global shortcuts in Home, notifications and desktop; only Settings, Explorer and Control Center currently have direct in-app shortcuts.
