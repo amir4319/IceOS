@@ -49,6 +49,12 @@ grep -Fq '"src/**/*.java"' "$BP" || {
   exit 1
 }
 
+# Check for conflicts before changing the AOSP manifest.
+if [[ -f "$DEST" ]] && ! cmp -s "$SOURCE" "$DEST"; then
+  echo "Refusing to overwrite a different existing file: $DEST" >&2
+  exit 1
+fi
+
 python3 - "$MANIFEST" "$PERMISSION" <<'PY'
 import pathlib, sys, xml.etree.ElementTree as ET
 path = pathlib.Path(sys.argv[1])
@@ -66,10 +72,6 @@ path.write_text(text.replace("<application", line + "    <application", 1), enco
 PY
 
 mkdir -p "$DEST_DIR"
-if [[ -f "$DEST" ]] && ! cmp -s "$SOURCE" "$DEST"; then
-  echo "Refusing to overwrite a different existing file: $DEST" >&2
-  exit 1
-fi
 cp "$SOURCE" "$DEST"
 echo "Integrated IceDockRepository source and read permission into SystemUI."
 echo "Next: build SystemUI and wire repository lifecycle into the selected desktop host."
