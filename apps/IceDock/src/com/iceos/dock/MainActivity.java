@@ -27,7 +27,6 @@ import java.util.Set;
 public class MainActivity extends Activity {
     private static final String PREFS = "ice_dock";
     private static final String KEY_PINS = "pinned_packages";
-    private static final int MAX_PINS = 9;
     private LinearLayout pinRow;
     private TextView status;
 
@@ -64,7 +63,7 @@ public class MainActivity extends Activity {
         scrollParams.topMargin = dp(8);
         root.addView(scroll, scrollParams);
 
-        status = label("Alt+1 تا Alt+9: اجرای میان‌برها  •  Alt+A: افزودن برنامه  •  نگه‌داشتن: حذف", 11, 0xFFD1DFEC, false);
+        status = label("Alt+1 تا Alt+9: اجرای میان‌برها  •  Alt+A: افزودن  •  نگه‌داشتن: جابه‌جایی یا حذف", 11, 0xFFD1DFEC, false);
         LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
         statusParams.topMargin = dp(6);
         root.addView(status, statusParams);
@@ -153,23 +152,12 @@ public class MainActivity extends Activity {
     private Set<String> getPins() {
         String stored = getSharedPreferences(PREFS, MODE_PRIVATE)
                 .getString(KEY_PINS, "com.iceos.home,com.iceos.explorer,com.iceos.settings,com.iceos.window");
-        Set<String> pins = new LinkedHashSet<>();
-        if (stored != null && !stored.trim().isEmpty()) {
-            for (String item : stored.split(",")) {
-                if (!item.trim().isEmpty()) pins.add(item.trim());
-            }
-        }
-        return pins;
+        return new LinkedHashSet<>(DockPinList.parse(stored));
     }
 
     private void savePins(Set<String> pins) {
-        StringBuilder value = new StringBuilder();
-        for (String pkg : pins) {
-            if (value.length() > 0) value.append(',');
-            value.append(pkg);
-        }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                .putString(KEY_PINS, value.toString()).apply();
+                .putString(KEY_PINS, DockPinList.serialize(pins)).apply();
         getContentResolver().notifyChange(DockStateProvider.PINS_URI, null);
         renderPins();
     }
@@ -223,12 +211,12 @@ public class MainActivity extends Activity {
                             int action = actionIds.get(which);
                             int current = ordered.indexOf(pkg);
                             if (current < 0) return;
-                            if (action == 0 && current > 0) {
-                                Collections.swap(ordered, current, current - 1);
-                            } else if (action == 1 && current < ordered.size() - 1) {
-                                Collections.swap(ordered, current, current + 1);
+                            if (action == 0) {
+                                DockPinList.move(ordered, pkg, -1);
+                            } else if (action == 1) {
+                                DockPinList.move(ordered, pkg, 1);
                             } else if (action == 2) {
-                                ordered.remove(current);
+                                DockPinList.remove(ordered, pkg);
                             }
                             savePins(new LinkedHashSet<>(ordered));
                         }).show();
@@ -285,7 +273,7 @@ public class MainActivity extends Activity {
         ArrayList<ResolveInfo> available = new ArrayList<>();
         ArrayList<String> names = new ArrayList<>();
         Set<String> pins = getPins();
-        if (pins.size() >= MAX_PINS) {
+        if (pins.size() >= DockPinList.MAX_PINS) {
             Toast.makeText(this, "حداکثر ۹ میان‌بر قابل ثبت است.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -302,8 +290,14 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("افزودن به IceDock")
                 .setItems(names.toArray(new String[0]), (dialog, which) -> {
                     Set<String> updated = getPins();
-                    if (updated.size() >= MAX_PINS) {
+                    if (updated.size() >= DockPinList.MAX_PINS) {
                         Toast.makeText(this, "حداکثر ۹ میان‌بر قابل ثبت است.",
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (!DockPinList.add(new ArrayList<>(updated),
+                            available.get(which).activityInfo.packageName)) {
+                        Toast.makeText(this, "این برنامه قبلاً اضافه شده است.",
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }
