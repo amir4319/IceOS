@@ -21,13 +21,13 @@ Build Infrastructure
 
 - GitHub Actions for lightweight CI
 - Dedicated Linux cloud build host planned
-- Registered `iceos_x86_64-userdebug` product based on the upstream generic x86_64 emulator configuration
+- Registered `iceos_x86_64-userdebug` product based on the upstream generic x86_64 emulator configuration, with AOSP freeform/desktop-windowing feature configuration
 - One-command pipeline: `bash build/iceos.sh` (add `--sync` only when ready for the large AOSP download)
 - Full AOSP source compilation has not yet been run; T530 bare-metal support remains unimplemented
 
 Project Status
 
-The repository now contains build-preparation scripts, a registered generic x86_64 development product, CI checks (including Java compilation against the Android 35 SDK), and Java source prototypes for IceHome, IceExplorer, IceSettings, IceDock, IceControlCenter, IceNotes, IcePDF, and IceWindow. These application modules have not yet been compiled against AOSP or tested on the T530. No bootable ISO or complete OS image has been produced yet.
+The repository now contains build-preparation scripts, a registered generic x86_64 development product with an AOSP desktop-windowing overlay, CI checks (including Java compilation against the Android 35 SDK), and Java source prototypes for IceHome, IceExplorer, IceSettings, IceDock, IceControlCenter, IceNotes, IcePDF, and IceWindow. These application modules have not yet been compiled against AOSP or tested on the T530. No bootable ISO or complete OS image has been produced yet.
 
 Safety
 
