@@ -33,12 +33,12 @@ if ! grep -Eqi 'El Torito boot img|El Torito images' "$REPORT"; then
   echo "ERROR: no El Torito boot entry was reported." >&2
   exit 6
 fi
-if ! grep -Eqi 'BIOS' "$REPORT"; then
+if ! grep -Eqi '^[[:space:]]*El Torito boot img[[:space:]]*:.*BIOS' "$REPORT"; then
   cat "$REPORT" >&2
   echo "ERROR: BIOS El Torito boot entry is missing." >&2
   exit 7
 fi
-if ! grep -Eqi 'UEFI|EFI' "$REPORT"; then
+if ! grep -Eqi '^[[:space:]]*El Torito boot img[[:space:]]*:.*(UEFI|EFI)' "$REPORT"; then
   cat "$REPORT" >&2
   echo "ERROR: UEFI El Torito boot entry is missing." >&2
   exit 8
