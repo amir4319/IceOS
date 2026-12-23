@@ -41,6 +41,7 @@ jobs:
 
       - name: Check required project files
         run: |
+          set -euxo pipefail
           test -f README.md
           test -f docs/ARCHITECTURE.md
           test -f docs/T530_HARDWARE.md
