@@ -22,7 +22,7 @@ This document defines the platform boundary for turning the current IceDock shor
 
 ## Dock-state observer contract
 
-The platform-side host must declare `<uses-permission android:name="com.iceos.permission.READ_DOCK_STATE" />` and be signed with the same platform certificate as IceDock. The provider exports only the ordered package list; the provider itself never launches applications or performs task actions.
+The platform-side host must declare `<uses-permission android:name="com.iceos.permission.READ_DOCK_STATE" />` and be signed with the same platform certificate as IceDock. The provider exports only the ordered package list; the provider itself never launches applications or performs task actions. When IceDock resumes, it checks pinned packages for an available launcher intent, removes unavailable entries, preserves the remaining order, and notifies observers only if the list changed.
 
 A minimal observer can use the public ContentResolver contract:
 
