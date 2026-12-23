@@ -33,7 +33,7 @@ Android 17's persistent desktop taskbar is implemented in Launcher3 Quickstep, n
 
 ## Build resource requirements and guard
 
-The official Android 17 AOSP host requirements specify a 64-bit x86_64 Linux workstation, at least 64 GB RAM, and at least 400 GB free disk space for checkout plus build output. See the [official AOSP setup requirements](https://source.android.com/docs/setup/start/requirements).
+The official Android 17 AOSP host requirements specify a 64-bit x86_64 Linux workstation, at least 64 GB RAM, and at least 500 GB free disk space for checkout plus build output. See the [official AOSP setup requirements](https://source.android.com/docs/setup/start/requirements).
 
 `build/host_preflight.sh` reports host resources. Its `--strict` mode returns a blocking error when architecture, RAM, or free disk space is below the published minimum. The unified pipeline, direct build helper, and explicit source-sync path invoke strict preflight before expensive work. This prevents accidental full sync/build attempts on low-resource machines. A report-only invocation remains available without `--strict`.
 
