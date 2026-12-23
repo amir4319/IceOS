@@ -163,3 +163,8 @@ A release must not be called a complete IceOS desktop release until the applicab
 11. Android app compatibility is tested; Call of Duty Mobile is reported only with actual test evidence.
 12. Package signatures, permissions, and user/profile isolation are validated.
 13. Build provenance, checksums, limitations and known issues are published.
+
+
+## Global manual system updates
+
+IceOS must provide a single trusted manual update pipeline reachable from every normal UI surface (desktop, Settings, Explorer, Control Center, notifications and app launcher). Local update bundles are staged and verified centrally; UI surfaces never write partitions. Support signed full and incremental OS payloads, offline/recovery packages where supported, and separately managed signed app updates. Verify product, architecture, source fingerprint, version, signer, digest and package integrity before applying. Use update_engine with A/B slot verification and rollback where available; on non-A/B PC layouts use a recovery/offline path only when a safe rollback strategy exists. Preserve user data by default. Stable/Beta/Developer Preview channels use separately signed release metadata. A global entry point does not grant root privileges to ordinary apps; system-wide updates require authorized administrator approval. See `docs/ICEOS_UPDATE_SYSTEM.md`. This is a product requirement, not a claim that the updater is already implemented.
