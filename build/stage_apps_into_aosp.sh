@@ -90,7 +90,8 @@ PRODUCT_PACKAGES += \
     IceDock \
     IceControlCenter \
     IceNotes \
-    IcePDF
+    IcePDF \\
+    IceWindow
 MAKE
 
 echo
