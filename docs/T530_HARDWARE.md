@@ -1,21 +1,7 @@
-# ThinkPad T530 hardware validation
+# Historical ThinkPad T530 notes — target retired
 
-Run the inventory script from a Linux live USB or installed Linux system:
+The ThinkPad T530 is no longer the reference or target device for IceOS. The active target is mainstream x86_64 PCs with Intel or AMD processors.
 
-```bash
-chmod +x build/collect_t530_hardware.sh
-./build/collect_t530_hardware.sh
-```
+This file remains for historical repository compatibility only. No T530-specific kernel, device tree, firmware configuration, or installer is maintained.
 
-It creates `iceos-hardware-report.txt` in the current directory.
-
-## Current validation status
-
-- Target device: Lenovo ThinkPad T530.
-- CPU architecture: expected x86_64; must be confirmed by the report.
-- Graphics: Intel HD Graphics 4000 is common on T530 configurations, but the exact PCI ID and working kernel driver must be confirmed.
-- Wi-Fi, Ethernet, audio, webcam, trackpad, hotkeys and suspend: configuration-dependent and not yet validated.
-- UEFI and legacy boot: both must be tested without modifying the internal disk.
-- No disk formatting, partition changes, bootloader installation or Windows modification is part of this inventory step.
-
-Do not publish the generated report publicly without reviewing it for serial numbers, MAC addresses and other device identifiers.
+Use [PC compatibility](PC_COMPATIBILITY.md) for the current hardware strategy and test matrix. Hardware reports should be collected from each candidate PC and must omit serial numbers, MAC addresses, disk UUIDs, and other unique identifiers.
