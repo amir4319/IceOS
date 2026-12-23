@@ -83,6 +83,33 @@ trap 'rm -f "$TMP"' EXIT
     if (( ! found )); then echo "No matching source files found in expected directories."; fi
     echo
   done
+  echo "## Launcher3 taskbar integration seam"
+  echo
+  CALLBACKS="$AOSP_ROOT/packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar/TaskbarModelCallbacks.java"
+  TASKBAR_VIEW="$AOSP_ROOT/packages/apps/Launcher3/quickstep/src/com/android/launcher3/taskbar/TaskbarView.java"
+  if [[ -f "$CALLBACKS" ]]; then
+    for symbol in "commitItemsToUI" "updateHotseatItemInfos" "commitHotseatItemUpdates" "getTaskbarSpecsEvaluator" "getTaskbarUiThread"; do
+      if grep -Fq "$symbol" "$CALLBACKS"; then
+        echo "- TaskbarModelCallbacks: found `$symbol`"
+      else
+        echo "- TaskbarModelCallbacks: MISSING `$symbol` (review this branch before patching)"
+      fi
+    done
+  else
+    echo "- TaskbarModelCallbacks.java: not found"
+  fi
+  if [[ -f "$TASKBAR_VIEW" ]]; then
+    for symbol in "updateItems(" "mHotseatIconsContainer" "mRecentsAppIconContainer"; do
+      if grep -Fq "$symbol" "$TASKBAR_VIEW"; then
+        echo "- TaskbarView: found `$symbol`"
+      else
+        echo "- TaskbarView: MISSING `$symbol` (review this branch before patching)"
+      fi
+    done
+  else
+    echo "- TaskbarView.java: not found"
+  fi
+  echo
   echo "## Interpretation"
   echo
   echo "This is a source-location inventory, not proof that any API is stable or suitable."
