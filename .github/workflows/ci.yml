@@ -157,7 +157,12 @@ jobs:
           grep -q 'showAppPicker()' apps/IceDock/src/com/iceos/dock/MainActivity.java
           grep -q 'savePins(Set<String>' apps/IceDock/src/com/iceos/dock/MainActivity.java
           grep -q 'com.iceos.window' apps/IceDock/src/com/iceos/dock/MainActivity.java
-          grep -q 'setOnLongClickListener' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'launchPinnedAt(int index)' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_1' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_9' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_A' apps/IceDock/src/com/iceos/dock/MainActivity.java\n          grep -q 'Alt+1' apps/IceDock/README.md
+          grep -q 'setOnLongClickListener' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'launchPinnedAt(int index)' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'KeyEvent.KEYCODE_1' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'KeyEvent.KEYCODE_9' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'KeyEvent.KEYCODE_A' apps/IceDock/src/com/iceos/dock/MainActivity.java
+          grep -q 'Alt+1' apps/IceDock/README.md
           grep -q 'android.intent.category.LAUNCHER' apps/IceDock/AndroidManifest.xml
           grep -q 'com.iceos.home' apps/IceDock/AndroidManifest.xml
           grep -q 'name: "IceControlCenter"' apps/IceControlCenter/Android.bp
@@ -188,7 +193,13 @@ jobs:
           grep -q 'name: "IceWindow"' apps/IceWindow/Android.bp
           grep -q 'package="com.iceos.window"' apps/IceWindow/AndroidManifest.xml
           grep -q 'FLAG_ACTIVITY_LAUNCH_ADJACENT' apps/IceWindow/src/com/iceos/window/MainActivity.java
-          grep -q 'queryIntentActivities' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'KEY_ADJACENT' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'togglePreferredMode()' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'launch(selected, isAdjacentPreferred())' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_M' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'KeyEvent.KEYCODE_9' apps/IceWindow/src/com/iceos/window/MainActivity.java\n          grep -q 'Alt+1' apps/IceWindow/README.md
+          grep -q 'queryIntentActivities' apps/IceWindow/src/com/iceos/window/MainActivity.java
+          grep -q 'KEY_ADJACENT' apps/IceWindow/src/com/iceos/window/MainActivity.java
+          grep -q 'togglePreferredMode()' apps/IceWindow/src/com/iceos/window/MainActivity.java
+          grep -q 'launch(selected, isAdjacentPreferred())' apps/IceWindow/src/com/iceos/window/MainActivity.java
+          grep -q 'KeyEvent.KEYCODE_M' apps/IceWindow/src/com/iceos/window/MainActivity.java
+          grep -q 'KeyEvent.KEYCODE_9' apps/IceWindow/src/com/iceos/window/MainActivity.java
+          grep -q 'Alt+1' apps/IceWindow/README.md
 
       - name: Validate shell scripts
         run: |
