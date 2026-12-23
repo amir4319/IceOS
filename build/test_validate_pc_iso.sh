@@ -40,6 +40,27 @@ if PATH="$TMP/bin:$PATH" bash "$ROOT/build/validate_pc_iso.sh" "$TMP/iceos.iso" 
   exit 1
 fi
 
+# Mentioning both architectures in unrelated report text must not satisfy the
+# boot-entry checks: the labels must occur on actual El Torito entry records.
+cat > "$TMP/bin/xorriso" <<'SH'
+#!/usr/bin/env bash
+echo 'Summary: BIOS and UEFI support expected by this test'
+SH
+if PATH="$TMP/bin:$PATH" bash "$ROOT/build/validate_pc_iso.sh" "$TMP/iceos.iso" >/dev/null 2>&1; then
+  echo "FAIL: architecture names outside El Torito entry records were accepted." >&2
+  exit 1
+fi
+
+cat > "$TMP/bin/xorriso" <<'SH'
+#!/usr/bin/env bash
+echo 'El Torito boot img : 1 BIOS y none'
+echo 'Summary: UEFI boot is expected'
+SH
+if PATH="$TMP/bin:$PATH" bash "$ROOT/build/validate_pc_iso.sh" "$TMP/iceos.iso" >/dev/null 2>&1; then
+  echo "FAIL: UEFI text outside an El Torito entry was accepted." >&2
+  exit 1
+fi
+
 if PATH="$TMP/bin:$PATH" bash "$ROOT/build/validate_pc_iso.sh" "$TMP/missing.iso" >/dev/null 2>&1; then
   echo "FAIL: missing ISO was accepted." >&2
   exit 1
