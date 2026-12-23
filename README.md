@@ -17,6 +17,10 @@ Architecture
 - HarmonyOS-inspired IceOS interface
 - Desktop, tablet and gaming profiles
 
+Low-Resource Build
+
+A separate GitHub Actions workflow builds the eight IceOS application modules into debug APKs without requiring a local AOSP build machine. See [Low-Resource Build Guide](docs/LOW_RESOURCE_BUILD.md). This produces APKs only, not a bootable ISO or a full AOSP image.
+
 Build Infrastructure
 
 - GitHub Actions for lightweight CI
