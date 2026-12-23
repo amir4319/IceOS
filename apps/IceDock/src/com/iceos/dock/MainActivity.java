@@ -295,14 +295,14 @@ public class MainActivity extends Activity {
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    if (!DockPinList.add(new ArrayList<>(updated),
+                    List<String> ordered = new ArrayList<>(updated);
+                    if (!DockPinList.add(ordered,
                             available.get(which).activityInfo.packageName)) {
                         Toast.makeText(this, "این برنامه قبلاً اضافه شده است.",
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    updated.add(available.get(which).activityInfo.packageName);
-                    savePins(updated);
+                    savePins(new LinkedHashSet<>(ordered));
                 }).setNegativeButton("بستن", null).show();
     }
 }
