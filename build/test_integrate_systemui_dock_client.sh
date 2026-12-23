@@ -63,18 +63,28 @@ if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$TMP/unsupp
 fi
 cmp "$SYS/AndroidManifest.xml" "$UNSUPPORTED/AndroidManifest.xml"
 
-# Reject symlinked SystemUI source parents before any write.
-SYMLINK_AOSP="$TMP/symlink-aosp"
-SYMLINK_SYS="$SYMLINK_AOSP/frameworks/base/packages/SystemUI"
-OUTSIDE="$TMP/outside-systemui"
-mkdir -p "$SYMLINK_AOSP/frameworks/base/packages" "$OUTSIDE"
-ln -s "$OUTSIDE" "$SYMLINK_AOSP/frameworks/base/packages/SystemUI"
-printf '%s\\n' 'outside SystemUI sentinel' > "$OUTSIDE/KEEP_ME"
-if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$SYMLINK_AOSP" >/dev/null 2>&1; then
-  echo "Integration unexpectedly accepted a symlinked SystemUI directory." >&2
-  exit 1
-fi
-grep -q 'outside SystemUI sentinel' "$OUTSIDE/KEEP_ME"
-test "$(find "$OUTSIDE" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1
+# Reject symlinked SystemUI parents and source descendants before any write.
+for relative in \
+  "frameworks" \
+  "frameworks/base" \
+  "frameworks/base/packages" \
+  "frameworks/base/packages/SystemUI" \
+  "frameworks/base/packages/SystemUI/src" \
+  "frameworks/base/packages/SystemUI/src/com" \
+  "frameworks/base/packages/SystemUI/src/com/android" \
+  "frameworks/base/packages/SystemUI/src/com/android/systemui"; do
+  SYMLINK_AOSP="$TMP/symlink-aosp-${relative//\//-}"
+  OUTSIDE="$TMP/outside-${relative//\//-}"
+  TARGET="$SYMLINK_AOSP/$relative"
+  mkdir -p "$OUTSIDE" "$(dirname "$TARGET")"
+  ln -s "$OUTSIDE" "$TARGET"
+  printf '%s\\n' 'outside SystemUI sentinel' > "$OUTSIDE/KEEP_ME"
+  if bash "$SCRIPT_DIR/integrate_systemui_dock_client.sh" --aosp-root "$SYMLINK_AOSP" >/dev/null 2>&1; then
+    echo "Integration unexpectedly accepted symlinked path: $relative" >&2
+    exit 1
+  fi
+  grep -q 'outside SystemUI sentinel' "$OUTSIDE/KEEP_ME"
+  test "$(find "$OUTSIDE" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1
+done
 
 echo "IceOS SystemUI client integration test passed."
