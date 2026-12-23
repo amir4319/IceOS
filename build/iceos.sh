@@ -19,7 +19,7 @@ Options:
 
 Without --sync, the script requires an already initialized AOSP source tree.
 It stages IceOS apps/product, builds iceos_x86_64-userdebug, validates system.img,
-and records a build manifest. This is an emulator/development image, not a T530 PC OS.
+and records a build manifest. This is an emulator/development image, not a bare-metal PC OS.
 USAGE
 }
 
@@ -73,4 +73,4 @@ AOSP_WORKSPACE="$WORKSPACE" \
 
 echo
 echo "IceOS x86_64 development build pipeline completed."
-echo "This does not create or validate a ThinkPad T530 installer."
+echo "This does not create or validate a generic-PC installer or live ISO."
