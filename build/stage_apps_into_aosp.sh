@@ -79,8 +79,10 @@ for app in "${APPS[@]}"; do
 done
 
 cp -R "$SOURCE_ROOT/device/iceos/x86_64/." "$DEST_DEVICE/"
-cp "$SOURCE_ROOT/platform/systemui/IceDockRepository.java" "$DEST_PLATFORM/IceDockRepository.java"
-echo "Staged SystemUI dock-state client scaffold"
+for source in IceDockRepository.java IceDockCoreStartable.java IceDockStartableModule.java; do
+  cp "$SOURCE_ROOT/platform/systemui/$source" "$DEST_PLATFORM/$source"
+done
+echo "Staged SystemUI dock-state client and CoreStartable sources"
 echo "Staged IceOS x86_64 development product"
 
 cat > "$DEST_PRODUCTS/iceos_apps.mk" <<'MAKE'
