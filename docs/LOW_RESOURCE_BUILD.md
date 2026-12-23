@@ -9,7 +9,7 @@ and no paid build server is available.
 The repository therefore has a second, deliberately limited build lane:
 GitHub Actions compiles the eight standalone IceOS Java application modules into
 debug APKs using the Android SDK and Gradle. This does **not** compile AOSP,
-does not create a bootable ISO, and does not provide privileged SystemUI features.
+does not create a bootable ISO, and does not build the Launcher3 Quickstep taskbar integration or privileged desktop features.
 
 ## Run it
 
