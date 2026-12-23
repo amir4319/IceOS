@@ -54,6 +54,15 @@ grep -q 'updateHotseatItemInfos' "$REPORT"
 grep -q 'commitHotseatItemUpdates' "$REPORT"
 grep -q 'mHotseatIconsContainer' "$REPORT"
 grep -q 'mRecentsAppIconContainer' "$REPORT"
+grep -q 'TaskbarModelCallbacks: found commitItemsToUI' "$REPORT"
+grep -q 'TaskbarModelCallbacks: found updateHotseatItemInfos' "$REPORT"
+grep -q 'TaskbarModelCallbacks: found commitHotseatItemUpdates' "$REPORT"
+grep -q 'TaskbarView: found mHotseatIconsContainer' "$REPORT"
+grep -q 'TaskbarView: found mRecentsAppIconContainer' "$REPORT"
+if grep -q 'MISSING' "$REPORT"; then
+  echo "Inspector reported a missing taskbar seam in the complete fixture" >&2
+  exit 1
+fi
 grep -q 'DisplayModel.kt' "$REPORT"
 grep -q 'SystemUIService.java' "$REPORT"
 grep -q 'ShellInit.java' "$REPORT"
